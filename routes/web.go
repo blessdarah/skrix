@@ -38,6 +38,9 @@ import (
 	"app/handlers/language"
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
+	"app/handlers/scholarshipawards"
+	"app/handlers/scholarshipnominationdecisions"
+	"app/handlers/scholarshipnominations"
 	"app/handlers/scholarshipschemes"
 	"app/handlers/scholarshipschemesubmissions"
 	"app/handlers/semesters"
@@ -137,6 +140,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Put("/scholarships/{scheme}", scholarshipschemes.Update).Name("scholarships.update")
 				route.Delete("/scholarships/{scheme}", scholarshipschemes.Destroy).Name("scholarships.destroy")
 				route.Post("/scholarships/{scheme}/submission", scholarshipschemesubmissions.Store).Name("scholarship-submissions.store")
+				route.Get("/scholarships/{scheme}/nominations/create", scholarshipnominations.Create).Name("scholarship-nominations.create")
+				route.Post("/scholarships/{scheme}/nominations", scholarshipnominations.Store).Name("scholarship-nominations.store")
+				route.Get("/scholarships/{scheme}/nominations/{nomination}", scholarshipnominations.Show).Name("scholarship-nominations.show")
+				route.Post("/scholarships/{scheme}/nominations/{nomination}/decision", scholarshipnominationdecisions.Store).Name("scholarship-nomination-decisions.store")
+				route.Delete("/scholarships/{scheme}/awards/{award}", scholarshipawards.Destroy).Name("scholarship-awards.destroy")
 				route.Post("/fee-structure-copies", feestructurecopies.Store).Name("fee-structure-copies.store")
 			})
 		})

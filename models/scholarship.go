@@ -78,3 +78,62 @@ type ScholarshipScheme struct {
 func (s ScholarshipScheme) Editable() bool {
 	return s.Status == SchemeDraft || s.Status == SchemeReturned
 }
+
+type NominationStatus string
+
+const (
+	NominationPending NominationStatus = "pending"
+	NominationDecided NominationStatus = "decided"
+)
+
+// ScholarshipNomination is a batch of students a Dean or the Bursar puts
+// forward for a scheme. The Bursar approves some or all of them within the
+// budget; the rest go back.
+type ScholarshipNomination struct {
+	ID                  int64            `json:"id"`
+	ScholarshipSchemeID int64            `json:"scholarship_scheme_id"`
+	NominatedByID       int64            `json:"nominated_by_id"`
+	Note                *string          `json:"note"`
+	Status              NominationStatus `json:"status" db:",default"`
+	DecidedByID         *int64           `json:"decided_by_id"`
+	DecidedAt           *time.Time       `json:"decided_at"`
+	DecisionComment     *string          `json:"decision_comment"`
+	CreatedAt           time.Time        `json:"created_at"`
+	UpdatedAt           time.Time        `json:"updated_at"`
+
+	NominatedBy *User              `json:"nominated_by,omitzero" model:"belongs_to"`
+	DecidedBy   *User              `json:"decided_by,omitzero" model:"belongs_to"`
+	Awards      []ScholarshipAward `json:"awards,omitzero" model:"has_many,foreign_key=scholarship_nomination_id"`
+}
+
+type AwardStatus string
+
+const (
+	AwardNominated AwardStatus = "nominated"
+	AwardApproved  AwardStatus = "approved"
+	AwardReturned  AwardStatus = "returned"
+	AwardRevoked   AwardStatus = "revoked"
+)
+
+// ScholarshipAward is one student's discount under a scheme, against their
+// invoice for the scheme's year. It reaches the invoice only once approved.
+type ScholarshipAward struct {
+	ID                      int64       `json:"id"`
+	ScholarshipSchemeID     int64       `json:"scholarship_scheme_id"`
+	ScholarshipNominationID *int64      `json:"scholarship_nomination_id"`
+	UserID                  int64       `json:"user_id"`
+	InvoiceID               int64       `json:"invoice_id"`
+	Amount                  int64       `json:"amount"`
+	Status                  AwardStatus `json:"status" db:",default"`
+	ApprovedByID            *int64      `json:"approved_by_id"`
+	ApprovedAt              *time.Time  `json:"approved_at"`
+	RevokedByID             *int64      `json:"revoked_by_id"`
+	RevokedAt               *time.Time  `json:"revoked_at"`
+	RevokeReason            *string     `json:"revoke_reason"`
+	CreatedAt               time.Time   `json:"created_at"`
+	UpdatedAt               time.Time   `json:"updated_at"`
+
+	User    *User              `json:"user,omitzero" model:"belongs_to"`
+	Invoice *Invoice           `json:"invoice,omitzero" model:"belongs_to"`
+	Scheme  *ScholarshipScheme `json:"scheme,omitzero" model:"belongs_to,foreign_key=scholarship_scheme_id"`
+}

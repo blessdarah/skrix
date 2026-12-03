@@ -23,4 +23,5 @@ var All = []db.Migration{
 	{Name: "2026_12_03_400100_create_ledger_tables", Run: createLedgerTables},
 	{Name: "2026_12_03_400200_create_holds_table", Run: createHoldsTable},
 	{Name: "2026_12_03_400300_create_scholarship_schemes_table", Run: createScholarshipSchemesTable},
+	{Name: "2026_12_03_400400_create_scholarship_awards_tables", Run: createScholarshipAwardsTables},
 }

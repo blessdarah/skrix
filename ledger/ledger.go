@@ -268,6 +268,29 @@ func Refund(ctx context.Context, userID, amount int64, memo string, by int64) er
 	})
 }
 
+// AddLines adds lines to an issued invoice and posts each to the ledger: a
+// discount as a credit, anything else as a charge.
+func AddLines(ctx context.Context, invoice models.Invoice, lines []models.InvoiceLine, by *int64) error {
+	for _, line := range lines {
+		line.InvoiceID = invoice.ID
+		if err := model.Create(ctx, &line); err != nil {
+			return err
+		}
+		kind := models.EntryCharge
+		if line.Kind == models.LineDiscount {
+			kind = models.EntryAdjustment
+		}
+		if err := post(ctx, models.LedgerEntry{
+			UserID: invoice.UserID, Kind: kind, Amount: line.Amount,
+			InvoiceID: &invoice.ID, InvoiceLineID: &line.ID, CreatedByID: by,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func post(ctx context.Context, entry models.LedgerEntry) error {
 	entry.PostedAt = time.Now()
 

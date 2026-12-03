@@ -49,6 +49,8 @@ interface Props<Row> {
     footerNote?: ReactNode;
     onExport?: () => void;
     bulkActions?: (selected: Array<string | number>, clear: () => void) => ReactNode;
+    /** Rows ticked when the table first shows. */
+    defaultSelected?: Array<string | number>;
     pagination?: Pagination;
     onRowClick?: (row: Row) => void;
     empty?: ReactNode;
@@ -72,12 +74,13 @@ export function RecordsTable<Row>({
     footerNote,
     onExport,
     bulkActions,
+    defaultSelected = [],
     pagination,
     onRowClick,
     empty,
 }: Props<Row>) {
     const { t } = useTranslation();
-    const [selected, setSelected] = useState<Array<string | number>>([]);
+    const [selected, setSelected] = useState<Array<string | number>>(defaultSelected);
     const selectable = Boolean(bulkActions);
     const keys = rows.map(rowKey);
     const allSelected = keys.length > 0 && keys.every((key) => selected.includes(key));
@@ -89,7 +92,12 @@ export function RecordsTable<Row>({
     const clear = () => setSelected([]);
 
     return (
-        <div className="relative flex flex-col overflow-hidden rounded-lg border border-border bg-bg shadow-raised">
+        <div
+            className={cn(
+                'relative flex flex-col overflow-hidden rounded-lg border border-border bg-bg shadow-raised',
+                selectable && selected.length > 0 && 'pb-16',
+            )}
+        >
             <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
                 {tabs && <SegmentedTabs {...tabs} size="sm" />}
                 <div className="ml-auto flex items-center gap-2">
@@ -237,8 +245,10 @@ export function RecordsTable<Row>({
             {pagination && rows.length > 0 && <PaginationFooter {...pagination} note={footerNote} />}
 
             {selectable && selected.length > 0 && (
-                <div className="frost-dark absolute bottom-16 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-lg py-2 pr-2 pl-4 text-sm text-white shadow-dark-float">
-                    <span className="font-semibold">{t('common.selected', { count: selected.length })}</span>
+                <div className="frost-dark absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-lg py-2 pr-2 pl-4 text-sm text-white shadow-dark-float">
+                    <span className="font-semibold whitespace-nowrap">
+                        {t('common.selected', { count: selected.length })}
+                    </span>
                     <span aria-hidden className="h-5 w-px bg-white/20" />
                     {bulkActions?.(selected, clear)}
                     <button

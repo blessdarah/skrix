@@ -67,6 +67,8 @@ type InvoiceLine struct {
 	Amount    int64     `json:"amount"`
 	DueOn     date.Date `json:"due_on"`
 	Position  int16     `json:"position"`
+
+	ScholarshipAwardID *int64 `json:"scholarship_award_id"`
 }
 
 type PaymentChannel string

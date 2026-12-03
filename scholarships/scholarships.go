@@ -6,6 +6,7 @@ package scholarships
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"unicode"
@@ -114,4 +115,14 @@ func Code(ctx context.Context, yearID int64, name string) (string, error) {
 
 func Link(scheme models.ScholarshipScheme) string {
 	return "/staff/money/scholarships/" + strconv.FormatInt(scheme.ID, 10)
+}
+
+// Find is the scheme a request's {scheme} path names.
+func Find(r *web.Request) (models.ScholarshipScheme, error) {
+	id, err := strconv.ParseInt(r.PathValue("scheme"), 10, 64)
+	if err != nil {
+		return models.ScholarshipScheme{}, &web.Error{Status: http.StatusNotFound}
+	}
+
+	return model.Query[models.ScholarshipScheme]().WhereEq("id", id).Sole(r)
 }

@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/database/factories"
 	"app/ledger"
 	"app/models"
 )
@@ -15,7 +16,8 @@ import (
 // demoFees prices the BSc for the current year, invoices the demo student
 // with the first instalment past due, and records part of it paid at the desk,
 // which leaves them on a fee hold. Two scholarship schemes, one approved and
-// one a draft, start the Scholarships list.
+// one a draft, start the Scholarships list, with four Level 300 classmates
+// to nominate for the approved one.
 func demoFees(ctx context.Context, facultyID int64, student, bursar models.User) error {
 	year, err := model.Query[models.AcademicYear]().WhereEq("is_current", true).Sole(ctx)
 	if err != nil {
@@ -88,9 +90,27 @@ func demoFees(ctx context.Context, facultyID int64, student, bursar models.User)
 	if _, err := ledger.Issue(ctx, student, structure, programme.ID, 200, models.CategoryNational, &bursar.ID); err != nil {
 		return err
 	}
-	_, err = ledger.Record(ctx, ledger.Receipt{
+	if _, err := ledger.Record(ctx, ledger.Receipt{
 		UserID: student.ID, Amount: 100000, Channel: models.ChannelCash, Status: models.PaymentSucceeded, RecordedBy: &bursar.ID,
-	})
+	}); err != nil {
+		return err
+	}
 
-	return err
+	// Level 300 classmates the Merit Award's rules match, to nominate.
+	for i, name := range []string{"Mbah Precious Lum", "Che Ignatius Ndze", "Fobang Rita Akwa", "Tangwa Kelvin Mbu"} {
+		classmate, err := factories.User.Create(ctx, func(u *models.User) {
+			u.Name, u.Email = name, "student"+strconv.Itoa(i+2)+"@example.com"
+		})
+		if err != nil {
+			return err
+		}
+		if err := assign(ctx, classmate, "student", models.ScopeSelf, nil); err != nil {
+			return err
+		}
+		if _, err := ledger.Issue(ctx, classmate, structure, programme.ID, 300, models.CategoryNational, &bursar.ID); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

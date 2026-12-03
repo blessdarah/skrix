@@ -14,6 +14,8 @@ interface Line {
     id: number;
     label: string;
     note: string | null;
+    kind: 'charge' | 'discount' | 'penalty';
+    scholarship_award_id: number | null;
     amount: number;
 }
 
@@ -85,7 +87,7 @@ export default function Fees({ year, statement, holds }: Props) {
     const overdue = statement.rows.find((row) => row.state === 'overdue');
     const feeHold = holds?.find((hold) => hold.kind === 'financial');
     const held = feeHold && feeHold.blocks.map((block) => t(`student.fees.holdWhat.${block}`)).join(', ');
-    const discounts = statement.rows.flatMap((row) => row.discounts.map((line) => ({ line, row })));
+    const discounts = bursaries(statement.rows.flatMap((row) => row.discounts.map((line) => ({ line, row }))));
     const yearTotal = statement.total - statement.discounts;
     const paidShare = yearTotal > 0 ? (statement.paid / yearTotal) * 100 : 0;
     const discountShare = yearTotal > 0 ? (statement.discounts / (yearTotal + statement.discounts)) * 100 : 0;
@@ -184,18 +186,24 @@ export default function Fees({ year, statement, holds }: Props) {
                                 </p>
                             </section>
 
-                            {discounts.map(({ line, row }) => (
-                                <section key={line.id} className="flex gap-3 rounded-xl border border-border bg-bg p-4">
+                            {discounts.map((bursary) => (
+                                <section
+                                    key={bursary.key}
+                                    className="flex gap-3 rounded-xl border border-border bg-bg p-4"
+                                >
                                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-cat-lilac-bg text-cat-lilac-text">
                                         <Star className="size-4" aria-hidden />
                                     </span>
                                     <span className="flex flex-col gap-0.5">
                                         <span className="text-md font-semibold">
-                                            {line.label}{' '}
-                                            <span className="text-cat-lilac-text">{amount(line.amount)}</span>
+                                            {bursary.label}{' '}
+                                            <span className="text-cat-lilac-text">{amount(bursary.amount)}</span>
                                         </span>
                                         <span className="text-sm text-text-muted">
-                                            {[line.note, t('student.fees.appliedTo', { label: row.label })]
+                                            {[
+                                                bursary.note,
+                                                t('student.fees.appliedTo', { label: bursary.rows.join(', ') }),
+                                            ]
                                                 .filter(Boolean)
                                                 .join(' · ')}
                                         </span>
@@ -233,10 +241,10 @@ export default function Fees({ year, statement, holds }: Props) {
                                             <StateIcon state={row.state} />
                                             <span className="flex min-w-0 flex-col">
                                                 <span className="font-semibold">{row.label}</span>
-                                                {row.discounts.length > 0 && (
+                                                {bursaries(row.discounts.map((line) => ({ line, row }))).length > 0 && (
                                                     <span className="text-sm text-cat-lilac-text">
                                                         {amount(row.charged)} −{' '}
-                                                        {row.discounts
+                                                        {bursaries(row.discounts.map((line) => ({ line, row })))
                                                             .map((d) => `${amount(-d.amount)} ${d.label}`)
                                                             .join(', ')}
                                                     </span>
@@ -350,3 +358,29 @@ function StateIcon({ state }: { state: RowState }) {
 }
 
 Fees.layout = StudentLayout;
+
+interface Bursary {
+    key: string;
+    label: string;
+    note: string | null;
+    amount: number;
+    rows: string[];
+}
+
+/** One entry per award, netting out an award that was revoked. */
+function bursaries(lines: { line: Line; row: Row }[]): Bursary[] {
+    const byAward = new Map<string, Bursary>();
+    for (const { line, row } of lines) {
+        const key = line.scholarship_award_id ? `award-${line.scholarship_award_id}` : `line-${line.id}`;
+        const bursary = byAward.get(key) ?? { key, label: line.label, note: line.note, amount: 0, rows: [] };
+        bursary.amount += line.amount;
+        if (line.kind === 'discount') {
+            bursary.label = line.label;
+            bursary.note = line.note;
+            if (!bursary.rows.includes(row.label)) bursary.rows.push(row.label);
+        }
+        byAward.set(key, bursary);
+    }
+
+    return [...byAward.values()].filter((bursary) => bursary.amount < 0);
+}
