@@ -97,7 +97,7 @@ func TestSchemeInputIsChecked(t *testing.T) {
 
 func TestOnlyFinanceStaffSeeSchemesAndOnlyTheBursarSetsThem(t *testing.T) {
 	client := tests.New(t)
-	year := client.Create(factories.AcademicYear)
+	year := client.Create(factories.AcademicYear, func(y *models.AcademicYear) { y.IsCurrent = true })
 	bursar, _ := staffWith(t, client, "bursar", models.ScopeUniversity, nil)
 	faculty := client.Create(factories.Faculty)
 	dean, _ := staffWith(t, client, "dean", models.ScopeFaculty, &faculty.ID)
@@ -115,7 +115,8 @@ func TestOnlyFinanceStaffSeeSchemesAndOnlyTheBursarSetsThem(t *testing.T) {
 	client.ActingAs(&dean).PutJSON(path, meritScheme(year.ID, nil)).AssertForbidden()
 	client.ActingAs(&dean).PostJSON("/staff/money/scholarships", meritScheme(year.ID, nil)).AssertForbidden()
 
-	client.ActingAs(&hod).Get("/staff/money/scholarships").AssertInertia("Money/Scholarships").AssertProp("locked", true)
+	client.ActingAs(&bursar).Get("/staff/money/scholarships").AssertProp("money.counts.scholarships", 1)
+	client.ActingAs(&hod).Get("/staff/money/scholarships").AssertInertia("Money/Scholarships").AssertProp("locked", true).AssertProp("money.counts.scholarships", 0)
 	client.ActingAs(&hod).Get(path).AssertForbidden()
 
 	client.ActingAs(&bursar).Delete(path).AssertFlash("status", "schemeDiscarded")

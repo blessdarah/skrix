@@ -83,8 +83,14 @@ func moneyPanel(r *web.Request) (map[string]any, error) {
 		if structures, err = visible.WhereEq("academic_year_id", year.ID).Count(r); err != nil {
 			return nil, err
 		}
-		if schemes, err = model.Query[models.ScholarshipScheme]().WhereEq("academic_year_id", year.ID).Count(r); err != nil {
+		canView, err := auth.Can(r, access.Can(r, models.Finance, models.View))
+		if err != nil {
 			return nil, err
+		}
+		if canView {
+			if schemes, err = model.Query[models.ScholarshipScheme]().WhereEq("academic_year_id", year.ID).Count(r); err != nil {
+				return nil, err
+			}
 		}
 		if semester, err = currentSemester(r, year.ID); err != nil {
 			return nil, err
