@@ -90,6 +90,10 @@ func demoInstitution(ctx context.Context) error {
 		}
 	}
 
+	if err := demoCatalogue(ctx, computing, maths, people["hodCsc"], int16(time.Now().Year()+1)); err != nil {
+		return err
+	}
+
 	return demoCalendar(ctx, science.ID)
 }
 

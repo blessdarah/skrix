@@ -11,11 +11,13 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/access"
 	"app/audit"
+	"app/events"
 	"app/models"
 )
 
@@ -53,7 +55,11 @@ func Submit(r *web.Request, submission Submission, comment *string) (models.Appr
 			return err
 		}
 
-		return record(ctx, &request, "submitted", user, nil, comment)
+		if err := record(ctx, &request, "submitted", user, nil, comment); err != nil {
+			return err
+		}
+
+		return changed(ctx, request)
 	})
 	if err != nil {
 		return request, err
@@ -102,7 +108,11 @@ func Approve(r *web.Request, request *models.ApprovalRequest, comment *string) e
 			return err
 		}
 
-		return recordAt(ctx, request.ID, step, "approved", user, assignment, comment)
+		if err := recordAt(ctx, request.ID, step, "approved", user, assignment, comment); err != nil {
+			return err
+		}
+
+		return changed(ctx, *request)
 	})
 	if err != nil {
 		return err
@@ -133,7 +143,11 @@ func Return(r *web.Request, request *models.ApprovalRequest, comment string) err
 			return err
 		}
 
-		return recordAt(ctx, request.ID, step, "returned", user, assignment, &comment)
+		if err := recordAt(ctx, request.ID, step, "returned", user, assignment, &comment); err != nil {
+			return err
+		}
+
+		return changed(ctx, *request)
 	})
 	if err != nil {
 		return err
@@ -166,7 +180,11 @@ func Resubmit(r *web.Request, request *models.ApprovalRequest, comment *string) 
 			return err
 		}
 
-		return recordAt(ctx, request.ID, 0, "resubmitted", user, nil, comment)
+		if err := recordAt(ctx, request.ID, 0, "resubmitted", user, nil, comment); err != nil {
+			return err
+		}
+
+		return changed(ctx, *request)
 	})
 	if err != nil {
 		return err
@@ -311,6 +329,15 @@ func recordAt(ctx context.Context, requestID int64, step int, action string, use
 	}
 
 	return model.Create(ctx, &entry)
+}
+
+func changed(ctx context.Context, request models.ApprovalRequest) error {
+	return event.Dispatch(ctx, events.ApprovalChanged{
+		RequestID:   request.ID,
+		SubjectType: request.SubjectType,
+		SubjectID:   request.SubjectID,
+		Status:      request.Status,
+	})
 }
 
 func subject(request models.ApprovalRequest) *audit.Subject {

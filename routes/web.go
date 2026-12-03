@@ -8,10 +8,19 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/academicrules"
 	"app/handlers/academicyears"
 	"app/handlers/activerole"
 	"app/handlers/appointments"
 	"app/handlers/campuses"
+	"app/handlers/courseimportchecks"
+	"app/handlers/courseimports"
+	"app/handlers/courses"
+	"app/handlers/curricula"
+	"app/handlers/curriculumcourses"
+	"app/handlers/curriculumpublications"
+	"app/handlers/curriculumsubmissions"
+	"app/handlers/curriculumterms"
 	"app/handlers/departments"
 	"app/handlers/faculties"
 	"app/handlers/files"
@@ -22,6 +31,8 @@ import (
 	"app/handlers/institution"
 	"app/handlers/institutionlogo"
 	"app/handlers/language"
+	"app/handlers/programmeoptions"
+	"app/handlers/programmes"
 	"app/handlers/semesters"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
@@ -76,6 +87,29 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Put("/semesters/{semester}", semesters.Update).Name("semesters.update")
 				route.Post("/years/{year}/windows", windows.Store).Name("windows.store")
 				route.Put("/windows/{window}", windows.Update).Name("windows.update")
+
+				route.Get("/courses", courses.Index).Name("courses")
+				route.Post("/courses", courses.Store).Name("courses.store")
+				route.Put("/courses/{course}", courses.Update).Name("courses.update")
+				route.Post("/course-import-checks", courseimportchecks.Store).Name("course-import-checks.store")
+				route.Post("/course-imports", courseimports.Store).Name("course-imports.store")
+
+				route.Get("/programmes", programmes.Index).Name("programmes")
+				route.Post("/programmes", programmes.Store).Name("programmes.store")
+				route.Put("/programmes/{programme}", programmes.Update).Name("programmes.update")
+				route.Post("/programmes/{programme}/options", programmeoptions.Store).Name("programme-options.store")
+				route.Put("/options/{option}", programmeoptions.Update).Name("programme-options.update")
+
+				route.Post("/programmes/{programme}/curricula", curricula.Store).Name("curricula.store")
+				route.Get("/curricula/{curriculum}", curricula.Show).Name("curricula.show")
+				route.Post("/curricula/{curriculum}/courses", curriculumcourses.Store).Name("curriculum-courses.store")
+				route.Delete("/curriculum-courses/{entry}", curriculumcourses.Destroy).Name("curriculum-courses.destroy")
+				route.Put("/curricula/{curriculum}/terms", curriculumterms.Update).Name("curriculum-terms.update")
+				route.Post("/curricula/{curriculum}/submission", curriculumsubmissions.Store).Name("curriculum-submissions.store")
+				route.Post("/curricula/{curriculum}/publication", curriculumpublications.Store).Name("curriculum-publications.store")
+
+				route.Get("/rules", academicrules.Edit).Name("rules")
+				route.Put("/rules", academicrules.Update).Name("rules.update")
 			})
 		})
 

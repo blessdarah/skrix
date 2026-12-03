@@ -88,7 +88,7 @@ function Rail() {
     return (
         <nav
             aria-label={t('staff.zones.modules')}
-            className="sticky top-0 flex h-dvh w-[84px] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-sand-950 py-4 text-sand-300"
+            className="sticky top-0 z-40 flex h-dvh w-[84px] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-sand-950 py-4 text-sand-300"
         >
             <Link
                 href="/staff"
@@ -184,6 +184,9 @@ function RailButton({ label, icon: Icon }: { label: string; icon: LucideIcon }) 
 const academicsLinks: Array<{ label: TranslationKey; href: string }> = [
     { label: 'staff.academicsPanel.structure', href: '/staff/academics/structure' },
     { label: 'staff.academicsPanel.calendar', href: '/staff/academics/calendar' },
+    { label: 'staff.academicsPanel.courses', href: '/staff/academics/courses' },
+    { label: 'staff.academicsPanel.programmes', href: '/staff/academics/programmes' },
+    { label: 'staff.academicsPanel.rules', href: '/staff/academics/rules' },
 ];
 
 export function AcademicsLayout({ children }: { children: ReactNode }) {
