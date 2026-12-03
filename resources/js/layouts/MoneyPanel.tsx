@@ -30,7 +30,12 @@ export function MoneyPanel() {
                             count: panel?.counts.feeStructures,
                         },
                         { label: 'staff.moneyPanel.paymentChannels', icon: Smartphone },
-                        { label: 'staff.moneyPanel.scholarships', icon: Award },
+                        {
+                            label: 'staff.moneyPanel.scholarships',
+                            icon: Award,
+                            href: '/staff/money/scholarships',
+                            count: panel?.counts.scholarships,
+                        },
                     ],
                 },
                 {

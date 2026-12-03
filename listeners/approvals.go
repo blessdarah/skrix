@@ -67,3 +67,32 @@ func SyncFeeStructure(ctx context.Context, e events.ApprovalChanged) error {
 
 	return err
 }
+
+// SyncScholarshipScheme keeps a scheme's status in step with its approval
+// request.
+func SyncScholarshipScheme(ctx context.Context, e events.ApprovalChanged) error {
+	if e.SubjectType != models.SchemeSubject {
+		return nil
+	}
+
+	status := map[models.ApprovalStatus]models.SchemeStatus{
+		models.ApprovalPending:  models.SchemeSubmitted,
+		models.ApprovalReturned: models.SchemeReturned,
+		models.ApprovalApproved: models.SchemeApproved,
+	}[e.Status]
+	if status == "" {
+		return nil
+	}
+
+	// Only the scheme's own request moves it, and an approved one never
+	// changes, so a stale duplicate request can't reopen it.
+	_, err := model.Query[models.ScholarshipScheme]().
+		WhereEq("id", e.SubjectID).
+		WhereNe("status", models.SchemeApproved).
+		WhereGroup(func(q *model.Builder[models.ScholarshipScheme]) *model.Builder[models.ScholarshipScheme] {
+			return q.WhereNull("approval_request_id").OrWhereEq("approval_request_id", e.RequestID)
+		}).
+		Update(ctx, db.Values{"status": status, "approval_request_id": e.RequestID})
+
+	return err
+}
