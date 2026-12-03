@@ -31,6 +31,9 @@ func TestTheRoleCatalogueFollowsTheBRDMatrix(t *testing.T) {
 	client := tests.New(t)
 
 	registrar := roleNamed(t, client, "registrar")
+	if !registrar.Grants(models.Foundation, models.View) || registrar.Grants(models.CampusLife, models.Enter) {
+		t.Error("entering a domain should include seeing it, and nothing more")
+	}
 	if !registrar.Grants(models.Assessment, models.Publish) || registrar.Grants(models.Assessment, models.Enter) {
 		t.Errorf("registrar should publish results without entering them, got %v", registrar.Permissions.V)
 	}

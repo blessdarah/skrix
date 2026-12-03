@@ -1,5 +1,11 @@
-import { CircleAlert } from 'lucide-react';
-import { type InputHTMLAttributes, type ReactNode, useId } from 'react';
+import { ChevronDown, CircleAlert } from 'lucide-react';
+import {
+    type InputHTMLAttributes,
+    type ReactNode,
+    type SelectHTMLAttributes,
+    type TextareaHTMLAttributes,
+    useId,
+} from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -56,5 +62,46 @@ export function TextInput({ invalid = false, mono = false, leading, className, .
             />
             {invalid && <CircleAlert aria-hidden className="size-4 shrink-0 text-danger" />}
         </div>
+    );
+}
+
+const wellClasses = (invalid: boolean) =>
+    cn(
+        'surface-well rounded-md border shadow-well text-base text-text outline-none',
+        'focus:border-primary focus:shadow-[0_0_0_3px_#3451D129]',
+        invalid ? 'border-danger' : 'border-sand-300',
+    );
+
+export function SelectInput({
+    invalid = false,
+    className,
+    children,
+    ...rest
+}: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+    return (
+        <span className={cn('relative block', className)}>
+            <select
+                aria-invalid={invalid || undefined}
+                className={cn(wellClasses(invalid), 'h-10 w-full appearance-none pr-9 pl-3')}
+                {...rest}
+            >
+                {children}
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute top-3 right-3 size-4 text-text-subtle" />
+        </span>
+    );
+}
+
+export function TextArea({
+    invalid = false,
+    className,
+    ...rest
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
+    return (
+        <textarea
+            aria-invalid={invalid || undefined}
+            className={cn(wellClasses(invalid), 'min-h-24 w-full px-3 py-2 placeholder:text-text-subtle', className)}
+            {...rest}
+        />
     );
 }

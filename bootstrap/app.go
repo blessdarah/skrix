@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
 	"app/access"
@@ -62,13 +63,50 @@ func share(r *web.Request) (inertia.Props, error) {
 	if err != nil {
 		return nil, err
 	}
+	institution, err := institutionProps(r)
+	if err != nil {
+		return nil, err
+	}
 
 	return inertia.Props{
-		"name":    config.From(r).App.Name,
-		"status":  r.Session().Get("status"),
-		"locale":  locale.From(r),
-		"locales": locale.Supported,
-		"auth":    identity,
+		"name":        config.From(r).App.Name,
+		"status":      r.Session().Get("status"),
+		"locale":      locale.From(r),
+		"locales":     locale.Supported,
+		"auth":        identity,
+		"institution": institution,
+	}, nil
+}
+
+func institutionProps(r *web.Request) (map[string]any, error) {
+	institution, err := models.CurrentInstitution(r)
+	if err != nil {
+		return nil, err
+	}
+
+	var logo *string
+	if institution.LogoPath != nil {
+		url, err := storage.Use("public").URL(r, *institution.LogoPath)
+		if err != nil {
+			return nil, err
+		}
+		logo = &url
+	}
+
+	canSetUp := false
+	if models.CurrentUser(r) != nil {
+		if canSetUp, err = auth.Can(r, access.CanUniversityWide(r, models.Foundation, models.Enter)); err != nil {
+			return nil, err
+		}
+	}
+
+	return map[string]any{
+		"name":          institution.Name,
+		"shortName":     institution.ShortName,
+		"logoUrl":       logo,
+		"modules":       institution.Modules.V,
+		"setupComplete": institution.SetupCompletedAt != nil,
+		"canSetUp":      canSetUp,
 	}, nil
 }
 

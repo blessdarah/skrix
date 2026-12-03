@@ -10,4 +10,9 @@ var All = []db.Migration{
 	{Name: "2026_12_03_100100_create_roles_table", Run: createRolesTable},
 	{Name: "2026_12_03_100200_create_role_assignments_table", Run: createRoleAssignmentsTable},
 	{Name: "2026_12_03_100300_create_audit_events_table", Run: createAuditEventsTable},
+	{Name: "2026_12_03_200000_create_stored_files_table", Run: createStoredFilesTable},
+	{Name: "2026_12_03_200100_create_institutions_table", Run: createInstitutionsTable},
+	{Name: "2026_12_03_200200_create_faculties_and_departments_tables", Run: createFacultiesAndDepartmentsTables},
+	{Name: "2026_12_03_200300_create_calendar_tables", Run: createCalendarTables},
+	{Name: "2026_12_03_200400_create_approval_tables", Run: createApprovalTables},
 }
