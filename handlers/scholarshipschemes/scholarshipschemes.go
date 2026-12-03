@@ -317,13 +317,27 @@ func Show(r *web.Request) *web.Response {
 	if props["history"], err = audit.Trail(r, *subject(scheme), 50); err != nil {
 		return web.Fail(err)
 	}
-	if props["awards"], err = scholarships.Awards(r, scheme.ID, nil); err != nil {
+	awards, err := scholarships.Awards(r, scheme.ID, nil)
+	if err != nil {
 		return web.Fail(err)
 	}
-	if props["nominations"], err = model.Query[models.ScholarshipNomination]().With("nominated_by", "awards").
-		WhereEq("scholarship_scheme_id", scheme.ID).OrderByDesc("id").Get(r); err != nil {
+	batches := []any{0}
+	for _, a := range awards {
+		if a.NominationID != nil {
+			batches = append(batches, *a.NominationID)
+		}
+	}
+	nominations, err := model.Query[models.ScholarshipNomination]().With("nominated_by", "awards").
+		WhereIn("id", batches).OrderByDesc("id").Get(r)
+	if err != nil {
 		return web.Fail(err)
 	}
+	for i := range nominations {
+		nominations[i].Awards = slices.DeleteFunc(nominations[i].Awards, func(award models.ScholarshipAward) bool {
+			return !slices.ContainsFunc(awards, func(row scholarships.AwardRow) bool { return row.ID == award.ID })
+		})
+	}
+	props["awards"], props["nominations"] = awards, nominations
 	if props["budget"], err = scholarships.BudgetOf(r, scheme); err != nil {
 		return web.Fail(err)
 	}

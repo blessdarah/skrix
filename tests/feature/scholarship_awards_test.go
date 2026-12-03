@@ -101,6 +101,15 @@ func TestADeanNominatesAndTheBursarApprovesWithinTheBudget(t *testing.T) {
 		t.Fatalf("discounts %d, due now %d; want 100000 and 30000", s.Discounts, s.DueNow)
 	}
 	client.ActingAs(&a.bursar).PostJSON(decision, map[string]any{"approve": []int64{}}).AssertInvalid("approve")
+
+	theirs := client.ActingAs(&otherDean).Get(a.path()).AssertInertia("Money/Scholarship")
+	if got := theirs.Prop[[]any]("awards"); len(got) != 0 {
+		t.Fatalf("another faculty's dean sees %d recipients, want none", len(got))
+	}
+	client.ActingAs(&otherDean).Get(a.path() + "/nominations/" + itoa(nomination.ID)).AssertNotFound()
+	if got := client.ActingAs(&a.dean).Get(a.path()).Prop[[]any]("awards"); len(got) != 2 {
+		t.Fatalf("the nominating dean sees %d awards, want 2", len(got))
+	}
 }
 
 func TestRevokingAnAwardChargesItsDiscountBack(t *testing.T) {

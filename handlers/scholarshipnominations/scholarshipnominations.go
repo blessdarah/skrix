@@ -107,6 +107,9 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if len(awards) == 0 {
+		return web.Fail(&web.Error{Status: http.StatusNotFound})
+	}
 	budget, err := scholarships.BudgetOf(r, scheme)
 	if err != nil {
 		return web.Fail(err)

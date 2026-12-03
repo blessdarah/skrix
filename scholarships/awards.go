@@ -82,19 +82,12 @@ func Candidates(r *web.Request, scheme models.ScholarshipScheme) ([]Candidate, e
 		left join departments d on d.id = p.department_id
 		where i.academic_year_id = ? and i.status = 'open' and s.status = 'approved'`
 	args := []any{scheme.AcademicYearID}
-	switch {
-	case active == nil:
-		return []Candidate{}, nil
-	case active.ScopeType == models.ScopeUniversity:
-	case active.ScopeType == models.ScopeFaculty && active.ScopeID != nil:
-		query += " and d.faculty_id = ?"
-		args = append(args, *active.ScopeID)
-	case active.ScopeType == models.ScopeDepartment && active.ScopeID != nil:
-		query += " and d.id = ?"
-		args = append(args, *active.ScopeID)
-	default:
+	reach, ok := within(active)
+	if !ok {
 		return []Candidate{}, nil
 	}
+	query += reach.sql
+	args = append(args, reach.args...)
 	rows, err := db.Select[Candidate](r, query+" order by u.name, i.id", args...)
 	if err != nil {
 		return nil, err
@@ -488,7 +481,15 @@ type AwardRow struct {
 }
 
 // Awards lists a scheme's awards, or one nomination's, by student name.
-func Awards(ctx context.Context, schemeID int64, nominationID *int64) ([]AwardRow, error) {
+func Awards(r *web.Request, schemeID int64, nominationID *int64) ([]AwardRow, error) {
+	active, err := access.Active(r)
+	if err != nil {
+		return nil, err
+	}
+	reach, ok := within(active)
+	if !ok {
+		return []AwardRow{}, nil
+	}
 	query := `
 		select a.id, a.user_id, u.name, a.scholarship_nomination_id as nomination_id, i.number as invoice,
 			p.name as programme, i.level, i.category, a.amount, a.status, a.approved_at, a.revoked_at, a.revoke_reason
@@ -496,12 +497,36 @@ func Awards(ctx context.Context, schemeID int64, nominationID *int64) ([]AwardRo
 		join users u on u.id = a.user_id
 		join invoices i on i.id = a.invoice_id
 		left join programmes p on p.id = i.programme_id
-		where a.scholarship_scheme_id = ?`
-	args := []any{schemeID}
+		left join departments d on d.id = p.department_id
+		where a.scholarship_scheme_id = ?` + reach.sql
+	args := append([]any{schemeID}, reach.args...)
 	if nominationID != nil {
 		query += " and a.scholarship_nomination_id = ?"
 		args = append(args, *nominationID)
 	}
 
-	return db.Select[AwardRow](ctx, query+" order by u.name, a.id", args...)
+	return db.Select[AwardRow](r, query+" order by u.name, a.id", args...)
+}
+
+type clause struct {
+	sql  string
+	args []any
+}
+
+// within limits student rows, joined to their programme's department as d,
+// to the active role's reach: everyone university-wide, a faculty's or a
+// department's own students below that, and nobody for any other scope.
+func within(active *models.RoleAssignment) (clause, bool) {
+	switch {
+	case active == nil:
+		return clause{}, false
+	case active.ScopeType == models.ScopeUniversity:
+		return clause{}, true
+	case active.ScopeType == models.ScopeFaculty && active.ScopeID != nil:
+		return clause{" and d.faculty_id = ?", []any{*active.ScopeID}}, true
+	case active.ScopeType == models.ScopeDepartment && active.ScopeID != nil:
+		return clause{" and d.id = ?", []any{*active.ScopeID}}, true
+	default:
+		return clause{}, false
+	}
 }
