@@ -38,8 +38,19 @@ interface Payment {
     paid_at: string;
 }
 
+type HoldBlock = 'registration' | 'results' | 'transcripts' | 'exams' | 'halls';
+
+interface Hold {
+    id: number;
+    kind: 'financial' | 'academic';
+    reason: string;
+    blocks: HoldBlock[];
+    placed_at: string;
+}
+
 interface Props {
     year: { id: number; name: string } | null;
+    holds: Hold[] | null;
     statement: {
         invoices: Array<{ id: number; number: string; level: number | null; programme?: { name: string } }> | null;
         rows: Row[];
@@ -66,12 +77,14 @@ const channels: Record<Payment['channel'], TranslationKey> = {
     cash: 'student.fees.channels.cash',
 };
 
-export default function Fees({ year, statement }: Props) {
+export default function Fees({ year, statement, holds }: Props) {
     const { t } = useTranslation();
     const amount = useAmount();
     const day = useDay();
     const invoice = statement.invoices?.[0];
     const overdue = statement.rows.find((row) => row.state === 'overdue');
+    const feeHold = holds?.find((hold) => hold.kind === 'financial');
+    const held = feeHold && feeHold.blocks.map((block) => t(`student.fees.holdWhat.${block}`)).join(', ');
     const discounts = statement.rows.flatMap((row) => row.discounts.map((line) => ({ line, row })));
     const yearTotal = statement.total - statement.discounts;
     const paidShare = yearTotal > 0 ? (statement.paid / yearTotal) * 100 : 0;
@@ -98,11 +111,13 @@ export default function Fees({ year, statement }: Props) {
                     <p className="text-base text-text-muted">
                         {statement.rows.length === 0
                             ? t('student.fees.noInvoiceLead')
-                            : overdue
-                              ? t('student.fees.overdueLead', { label: overdue.label })
-                              : statement.left === 0
-                                ? t('student.fees.allPaidLead')
-                                : t('student.fees.onTrackLead')}
+                            : overdue && held
+                              ? t('student.fees.overdueHoldLead', { label: overdue.label, what: held })
+                              : overdue
+                                ? t('student.fees.overdueLead', { label: overdue.label })
+                                : statement.left === 0
+                                  ? t('student.fees.allPaidLead')
+                                  : t('student.fees.onTrackLead')}
                     </p>
                 </header>
 
@@ -116,9 +131,19 @@ export default function Fees({ year, statement }: Props) {
                     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
                         <aside className="flex flex-col gap-4 lg:order-2">
                             <section className="rounded-xl border border-border bg-bg p-5 shadow-raised">
-                                <p className="text-sm text-text-muted">
-                                    {statement.due_now > 0 ? t('student.fees.dueNow') : t('student.fees.leftToPay')}
-                                </p>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className="text-sm text-text-muted">
+                                        {statement.due_now > 0 ? t('student.fees.dueNow') : t('student.fees.leftToPay')}
+                                    </p>
+                                    {held && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                                            <span className="size-1.5 rounded-full bg-red-600" aria-hidden />
+                                            {t('student.fees.onHold', {
+                                                what: t(`student.fees.holdWhat.${feeHold.blocks[0]}`),
+                                            })}
+                                        </span>
+                                    )}
+                                </div>
                                 <p
                                     className={cn(
                                         'mt-0.5 font-display text-2xl font-semibold tracking-tight tabular-nums',
@@ -236,16 +261,19 @@ export default function Fees({ year, statement }: Props) {
                                             <span className="hidden md:block">
                                                 <span
                                                     className={cn(
-                                                        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                                        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
                                                         states[row.state].pill,
                                                     )}
                                                 >
                                                     <span
                                                         className={cn('size-1.5 rounded-full', states[row.state].dot)}
                                                     />
-                                                    {t(states[row.state].label)}
+                                                    {row.state === 'overdue' && feeHold
+                                                        ? t('student.fees.overdueHold')
+                                                        : t(states[row.state].label)}
                                                     {row.state !== 'paid' &&
                                                         row.paid > 0 &&
+                                                        !(row.state === 'overdue' && feeHold) &&
                                                         ` · ${t('student.fees.partly')}`}
                                                 </span>
                                             </span>

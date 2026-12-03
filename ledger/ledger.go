@@ -12,8 +12,10 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 
+	"app/events"
 	"app/models"
 )
 
@@ -231,10 +233,15 @@ func settle(ctx context.Context, payment *models.Payment, status models.PaymentS
 		return nil
 	}
 
-	return post(ctx, models.LedgerEntry{
+	err := post(ctx, models.LedgerEntry{
 		UserID: payment.UserID, Kind: models.EntryPayment, Amount: -payment.Amount,
 		PaymentID: &payment.ID, CreatedByID: payment.RecordedByID,
 	})
+	if err != nil {
+		return err
+	}
+
+	return event.Dispatch(ctx, events.PaymentSucceeded{UserID: payment.UserID, PaymentID: payment.ID})
 }
 
 // Adjust corrects a balance with a reason: positive to charge more, negative

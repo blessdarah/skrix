@@ -7,11 +7,12 @@ import (
 	"go.laravel.com/web"
 
 	"app/calendar"
+	"app/holds"
 	"app/ledger"
 	"app/models"
 )
 
-// Index is the signed-in person's own fee statement for the year of their
+// Index is the signed-in person's own fee statement, with any holds, for the year of their
 // latest invoice, or the current year before they have one.
 func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
@@ -37,8 +38,14 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
+	active, err := holds.Active(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Student/Fees", inertia.Props{
 		"year":      year,
 		"statement": statement,
+		"holds":     active,
 	})
 }
