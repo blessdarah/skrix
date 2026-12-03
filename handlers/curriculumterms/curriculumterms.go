@@ -52,11 +52,14 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	term := models.CurriculumTerm{CurriculumID: curriculum.ID, Level: form.Level, Semester: form.Semester, MinCredits: form.MinCredits, MaxCredits: form.MaxCredits}
-	_, err = model.Upsert(r, []models.CurriculumTerm{term}, []string{"curriculum_id", "level", "semester"}, "min_credits", "max_credits")
+	err = curricula.Change(r, curriculum, department, func(tx *web.Request) error {
+		if _, err := model.Upsert(tx, []models.CurriculumTerm{term}, []string{"curriculum_id", "level", "semester"}, "min_credits", "max_credits"); err != nil {
+			return err
+		}
+
+		return audit.Record(tx, audit.Entry{Action: "curriculum.credits_set", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, After: term})
+	})
 	if err != nil {
-		return web.Fail(err)
-	}
-	if err := audit.Record(r, audit.Entry{Action: "curriculum.credits_set", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, After: term}); err != nil {
 		return web.Fail(err)
 	}
 

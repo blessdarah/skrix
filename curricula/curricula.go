@@ -115,6 +115,24 @@ func Submit(r *web.Request, curriculum models.Curriculum, comment *string) error
 	})
 }
 
+// Change applies an edit while holding the curriculum's row, so an edit and
+// a submit can't interleave: whichever runs second sees the other's result,
+// and nothing changes once the curriculum is with its approvers.
+func Change(r *web.Request, curriculum models.Curriculum, department models.Department, edit func(tx *web.Request) error) error {
+	return db.Transaction(r, func(ctx context.Context) error {
+		tx := r.WithContext(ctx)
+		current, err := model.Query[models.Curriculum]().WhereEq("id", curriculum.ID).LockForUpdate().Sole(ctx)
+		if err != nil {
+			return err
+		}
+		if err := MayEdit(tx, current, department); err != nil {
+			return err
+		}
+
+		return edit(tx)
+	})
+}
+
 func isHead(r *web.Request, department models.Department) error {
 	active, err := access.Active(r)
 	if err != nil {

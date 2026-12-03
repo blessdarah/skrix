@@ -92,7 +92,16 @@ func Equivalents(ctx context.Context, courseIDs []int64) (map[int64][]int64, err
 }
 
 // checkLoops refuses prerequisites that lead back to the course.
+// prerequisiteLock is the key of a transaction-scoped advisory lock that
+// serialises prerequisite changes, so two saves can't each pass the loop
+// check against the old graph and together store a cycle.
+const prerequisiteLock = 7_310_001
+
 func checkLoops(ctx context.Context, courseID int64, prerequisites []Prerequisite) error {
+	if _, err := db.Exec(ctx, "select pg_advisory_xact_lock($1)", prerequisiteLock); err != nil {
+		return err
+	}
+
 	edges, err := model.Query[models.CoursePrerequisite]().WhereNe("course_id", courseID).Get(ctx)
 	if err != nil {
 		return err

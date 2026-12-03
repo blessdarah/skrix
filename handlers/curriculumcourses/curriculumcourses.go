@@ -64,10 +64,14 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	entry := models.CurriculumCourse{CurriculumID: curriculum.ID, CourseID: form.CourseID, Level: form.Level, Semester: form.Semester, Kind: form.Kind}
-	if err := model.Create(r, &entry); err != nil {
-		return web.Fail(err)
-	}
-	if err := audit.Record(r, audit.Entry{Action: "curriculum.course_added", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, After: entry}); err != nil {
+	err = curricula.Change(r, curriculum, department, func(tx *web.Request) error {
+		if err := model.Create(tx, &entry); err != nil {
+			return err
+		}
+
+		return audit.Record(tx, audit.Entry{Action: "curriculum.course_added", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, After: entry})
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -92,10 +96,14 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := model.Delete(r, &entry); err != nil {
-		return web.Fail(err)
-	}
-	if err := audit.Record(r, audit.Entry{Action: "curriculum.course_removed", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, Before: entry}); err != nil {
+	err = curricula.Change(r, curriculum, department, func(tx *web.Request) error {
+		if err := model.Delete(tx, &entry); err != nil {
+			return err
+		}
+
+		return audit.Record(tx, audit.Entry{Action: "curriculum.course_removed", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, Before: entry})
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
