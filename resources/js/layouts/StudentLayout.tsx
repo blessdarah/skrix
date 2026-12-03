@@ -10,7 +10,7 @@ import { type TranslationKey, useTranslation } from '@/lib/i18n';
 const tabs: Array<{ label: TranslationKey; icon: LucideIcon; href?: string }> = [
     { label: 'student.nav.home', icon: House, href: '/student' },
     { label: 'student.nav.courses', icon: BookOpen },
-    { label: 'student.nav.fees', icon: Wallet },
+    { label: 'student.nav.fees', icon: Wallet, href: '/student/fees' },
     { label: 'student.nav.results', icon: Award },
     { label: 'student.nav.requests', icon: ClipboardList },
 ];
