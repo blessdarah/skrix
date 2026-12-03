@@ -15,12 +15,22 @@ export interface AuthProps {
     activeRoleId: number | null;
 }
 
+export interface InstitutionProps {
+    name: string;
+    shortName: string;
+    logoUrl: string | null;
+    modules: string[];
+    setupComplete: boolean;
+    canSetUp: boolean;
+}
+
 export interface SharedProps {
     name: string;
     status: string | null;
     locale: Locale;
     locales: Locale[];
     auth: AuthProps;
+    institution: InstitutionProps;
     [key: string]: unknown;
 }
 

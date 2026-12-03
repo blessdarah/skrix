@@ -16,7 +16,7 @@ const (
 	Teaching   Domain = "teaching"
 	Assessment Domain = "assessment"
 	Finance    Domain = "finance"
-	Campus     Domain = "campus"
+	CampusLife Domain = "campus"
 	People     Domain = "people"
 )
 
@@ -58,6 +58,13 @@ type Role struct {
 	UpdatedAt   time.Time            `json:"updated_at"`
 }
 
+// Grants reports whether the role holds level in domain. Any access to a
+// domain includes seeing it.
 func (role Role) Grants(domain Domain, level Level) bool {
-	return strings.Contains(role.Permissions.V[domain], string(level))
+	held := role.Permissions.V[domain]
+	if level == View {
+		return held != ""
+	}
+
+	return strings.Contains(held, string(level))
 }
