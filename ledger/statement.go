@@ -73,12 +73,12 @@ func For(ctx context.Context, userID, academicYearID int64) (Statement, error) {
 				order = append(order, line.Position)
 			}
 			row.Amount += line.Amount
-			switch line.Kind {
-			case models.LineCharge:
-				row.Label, row.Charged, row.DueOn = line.Label, row.Charged+line.Amount, line.DueOn
-			case models.LineDiscount:
+			switch {
+			case line.Kind == models.LineDiscount || line.ScholarshipAwardID != nil:
 				row.Discounts = append(row.Discounts, line)
-			case models.LinePenalty:
+			case line.Kind == models.LineCharge:
+				row.Label, row.Charged, row.DueOn = line.Label, row.Charged+line.Amount, line.DueOn
+			case line.Kind == models.LinePenalty:
 				row.Penalties = append(row.Penalties, line)
 			}
 		}

@@ -317,6 +317,18 @@ func Show(r *web.Request) *web.Response {
 	if props["history"], err = audit.Trail(r, *subject(scheme), 50); err != nil {
 		return web.Fail(err)
 	}
+	if props["awards"], err = scholarships.Awards(r, scheme.ID, nil); err != nil {
+		return web.Fail(err)
+	}
+	if props["nominations"], err = model.Query[models.ScholarshipNomination]().With("nominated_by", "awards").
+		WhereEq("scholarship_scheme_id", scheme.ID).OrderByDesc("id").Get(r); err != nil {
+		return web.Fail(err)
+	}
+	if props["budget"], err = scholarships.BudgetOf(r, scheme); err != nil {
+		return web.Fail(err)
+	}
+	props["canNominate"] = scholarships.MayNominate(r, scheme) == nil
+	props["canRevoke"] = scholarships.MayDecide(r) == nil
 	props["scheme"] = scheme
 
 	return inertia.Render("Money/Scholarship", props)
