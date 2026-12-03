@@ -227,6 +227,8 @@ func (f *Form) Rules(r *web.Request) (validation.Rules, error) {
 		rule.Field(&f.TutorialHours, rule.Between[int16](0, 999)),
 		rule.Field(&f.PracticalHours, rule.Between[int16](0, 999)),
 		rule.Field(&f.CoordinatorID, model.Exists[models.User]().Where("status", models.UserActive)),
+		rule.Field(&f.Prerequisites, rule.Max(20)),
+		rule.Field(&f.Equivalents, rule.Max(20)),
 	), nil
 }
 

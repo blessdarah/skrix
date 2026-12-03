@@ -78,6 +78,20 @@ func TestPrerequisitesCannotLoop(t *testing.T) {
 	})).AssertInvalid("prerequisites")
 }
 
+func TestACourseLinksToAtMostTwentyCourses(t *testing.T) {
+	client := tests.New(t)
+	registrar, _ := staffWith(t, client, "registrar", models.ScopeUniversity, nil)
+	existing := client.Create(factories.Course)
+	ids := make([]int64, 21)
+	for i := range ids {
+		ids[i] = int64(i + 1)
+	}
+
+	client.ActingAs(&registrar).PutJSON("/staff/academics/courses/"+itoa(existing.ID), course(map[string]any{
+		"code": existing.Code, "department_id": existing.DepartmentID, "equivalents": ids,
+	})).AssertInvalid("equivalents")
+}
+
 func TestLecturersOnlyReadTheCourseBank(t *testing.T) {
 	client := tests.New(t)
 	lecturer, _ := staffWith(t, client, "course_coordinator", models.ScopeCourseOffering, new(int64(1)))
