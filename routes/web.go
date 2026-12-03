@@ -40,6 +40,7 @@ import (
 	"app/handlers/programmes"
 	"app/handlers/semesters"
 	"app/handlers/sessions"
+	"app/handlers/studentfees"
 	"app/handlers/welcome"
 	"app/handlers/windows"
 )
@@ -134,6 +135,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {
 			route.Inertia("/", "Student/Home").Name("home")
+			route.Get("/fees", studentfees.Index).Name("fees")
 		})
 	})
 

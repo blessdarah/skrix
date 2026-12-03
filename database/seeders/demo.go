@@ -98,7 +98,11 @@ func demoInstitution(ctx context.Context) error {
 		return err
 	}
 
-	return demoCalendar(ctx, science.ID)
+	if err := demoCalendar(ctx, science.ID); err != nil {
+		return err
+	}
+
+	return demoFees(ctx, science.ID, people["student"], people["bursar"])
 }
 
 // demoCalendar places the current year around today, so some windows are

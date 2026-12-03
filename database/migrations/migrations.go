@@ -20,4 +20,5 @@ var All = []db.Migration{
 	{Name: "2026_12_03_300200_create_curricula_tables", Run: createCurriculaTables},
 	{Name: "2026_12_03_300300_create_grading_tables", Run: createGradingTables},
 	{Name: "2026_12_03_400000_create_fee_tables", Run: createFeeTables},
+	{Name: "2026_12_03_400100_create_ledger_tables", Run: createLedgerTables},
 }
