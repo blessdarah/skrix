@@ -1,0 +1,124 @@
+{
+    "common": {
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "save": "Enregistrer",
+        "export": "Exporter",
+        "columns": "Colonnes",
+        "search": "Rechercher",
+        "clear": "Effacer",
+        "addFilter": "Filtre",
+        "saveView": "Enregistrer la vue",
+        "rows": "Lignes",
+        "previous": "Page précédente",
+        "next": "Page suivante",
+        "selected": "{count} sélectionné(s)",
+        "rangeOf": "{from}–{to} sur {total}",
+        "matches": "{count} résultat(s)",
+        "comingSoon": "Bientôt disponible",
+        "notifications": "Notifications",
+        "help": "Aide",
+        "language": "Langue",
+        "english": "English",
+        "french": "Français",
+        "signIn": "Se connecter"
+    },
+    "staff": {
+        "zones": {
+            "myWork": "Mon travail",
+            "modules": "Modules",
+            "admin": "Admin"
+        },
+        "nav": {
+            "home": "Accueil",
+            "inbox": "Boîte",
+            "academics": "Scolarité",
+            "students": "Étudiants",
+            "money": "Finances",
+            "campus": "Cités",
+            "staff": "Personnel",
+            "reports": "Rapports",
+            "setup": "Réglages"
+        },
+        "home": {
+            "title": "Bonjour",
+            "lead": "Votre espace est prêt. Les modules s'activent au fil des phases.",
+            "today": "Aujourd'hui",
+            "waiting": "En attente de vous",
+            "nothingWaiting": "Rien ne vous attend.",
+            "nothingWaitingHint": "Les validations et les dossiers renvoyés apparaîtront ici."
+        }
+    },
+    "student": {
+        "portal": "Étudiant",
+        "nav": {
+            "home": "Accueil",
+            "courses": "Cours",
+            "fees": "Frais",
+            "results": "Résultats",
+            "requests": "Demandes"
+        },
+        "home": {
+            "title": "Accueil",
+            "lead": "Vos cours, ce que vous devez et la suite, au même endroit.",
+            "empty": "Rien à faire pour le moment.",
+            "emptyHint": "Quand les inscriptions ouvrent ou que les résultats sont publiés, vous le verrez ici en premier."
+        }
+    },
+    "apply": {
+        "portal": "Admissions",
+        "nav": {
+            "programmes": "Filières",
+            "howToApply": "Comment postuler",
+            "fees": "Frais",
+            "keyDates": "Dates clés",
+            "help": "Aide"
+        },
+        "home": {
+            "title": "Postulez chez nous",
+            "lead": "Cinq courtes étapes, environ 20 minutes. Arrêtez quand vous voulez : tout est enregistré. Vous ne payez qu'à la dernière étape.",
+            "start": "Commencer ma candidature",
+            "needTitle": "Ce qu'il vous faut",
+            "needSlips": "Relevés GCE A/O Level, ou Bac et Probatoire",
+            "needBirth": "Acte de naissance",
+            "needId": "Carte nationale d'identité ou passeport",
+            "needPhoto": "Une photo d'identité",
+            "needFee": "Les frais de dossier, par MTN MoMo ou Orange Money",
+            "needFiles": "Fichiers de 2 Mo maximum : PDF, JPG ou PNG."
+        }
+    },
+    "status": {
+        "draft": "Brouillon",
+        "submitted": "Soumis",
+        "returned": "Renvoyé",
+        "approved": "Validé",
+        "published": "Publié",
+        "blocked": "Bloqué"
+    },
+    "upload": {
+        "choose": "Choisir un fichier",
+        "replace": "Remplacer",
+        "remove": "Retirer",
+        "hint": "Jusqu'à {size}",
+        "tooLarge": "Ce fichier fait {size}. La limite est de {limit}.",
+        "compressing": "Réduction en cours…"
+    },
+    "import": {
+        "title": "Importer un tableur",
+        "chooseFile": "Choisissez un fichier CSV ou Excel. Nous vérifions chaque ligne avant d'enregistrer quoi que ce soit.",
+        "check": "Vérifier le fichier",
+        "checking": "Vérification…",
+        "ready": "{count} lignes prêtes à importer",
+        "errors": "{count} lignes à corriger",
+        "row": "Ligne",
+        "problem": "Problème",
+        "fixAndRetry": "Corrigez ces lignes dans votre fichier et vérifiez à nouveau, ou importez les lignes prêtes.",
+        "importReady": "Importer {count} lignes",
+        "allGood": "Toutes les lignes sont correctes."
+    },
+    "table": {
+        "empty": "Rien pour le moment",
+        "noMatches": "Aucun enregistrement ne correspond à ces filtres",
+        "clearFilters": "Effacer les filtres"
+    }
+}

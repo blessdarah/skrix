@@ -1,0 +1,163 @@
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BarChart3,
+    Bell,
+    BookOpen,
+    Building2,
+    CircleHelp,
+    GraduationCap,
+    House,
+    Inbox,
+    type LucideIcon,
+    Settings,
+    UserRound,
+    Users,
+    Wallet,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { cn } from '@/lib/cn';
+import { type TranslationKey, useTranslation } from '@/lib/i18n';
+
+interface RailItem {
+    label: TranslationKey;
+    icon: LucideIcon;
+    href?: string;
+}
+
+const zones: Array<{ label: TranslationKey; items: RailItem[] }> = [
+    {
+        label: 'staff.zones.myWork',
+        items: [
+            { label: 'staff.nav.home', icon: House, href: '/staff' },
+            { label: 'staff.nav.inbox', icon: Inbox },
+        ],
+    },
+    {
+        label: 'staff.zones.modules',
+        items: [
+            { label: 'staff.nav.academics', icon: BookOpen },
+            { label: 'staff.nav.students', icon: GraduationCap },
+            { label: 'staff.nav.money', icon: Wallet },
+            { label: 'staff.nav.campus', icon: Building2 },
+            { label: 'staff.nav.staff', icon: Users },
+            { label: 'staff.nav.reports', icon: BarChart3 },
+        ],
+    },
+    { label: 'staff.zones.admin', items: [{ label: 'staff.nav.setup', icon: Settings }] },
+];
+
+/** The context panel only appears on module pages; Home keeps the full width. */
+export function StaffLayout({ children, panel }: { children: ReactNode; panel?: ReactNode }) {
+    return (
+        <div className="flex min-h-dvh bg-surface">
+            <Rail />
+            {panel && (
+                <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border bg-bg md:block">
+                    {panel}
+                </aside>
+            )}
+            <main className="min-w-0 grow px-6 py-8 lg:px-10">
+                <div className="mb-6 flex justify-end">
+                    <LanguageToggle />
+                </div>
+                {children}
+            </main>
+        </div>
+    );
+}
+
+function Rail() {
+    const { t } = useTranslation();
+    const { url } = usePage();
+    const path = url.split('?')[0].replace(/\/$/, '');
+
+    return (
+        <nav
+            aria-label={t('staff.zones.modules')}
+            className="sticky top-0 flex h-dvh w-[84px] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-sand-950 py-4 text-sand-300"
+        >
+            <Link
+                href="/staff"
+                className="mb-3 flex size-10 items-center justify-center rounded-md bg-primary text-white"
+                aria-label="Home"
+            >
+                <GraduationCap className="size-5" />
+            </Link>
+            {zones.map((zone, index) => (
+                <div
+                    key={zone.label}
+                    className={cn(
+                        'flex w-full flex-col items-center gap-1',
+                        index > 0 && 'mt-3 border-t border-white/10 pt-3',
+                    )}
+                >
+                    <span className="mb-1 text-[10px] font-semibold tracking-caps text-sand-500 uppercase">
+                        {t(zone.label)}
+                    </span>
+                    {zone.items.map((item) => (
+                        <RailLink key={item.label} item={item} active={item.href === path} />
+                    ))}
+                </div>
+            ))}
+            <div className="mt-auto flex flex-col items-center gap-2 pt-4">
+                <RailButton label={t('common.help')} icon={CircleHelp} />
+                <RailButton label={t('common.notifications')} icon={Bell} />
+                <span className="flex size-9 items-center justify-center rounded-full bg-sand-800 text-sand-300">
+                    <UserRound className="size-4" aria-hidden />
+                </span>
+            </div>
+        </nav>
+    );
+}
+
+function RailLink({ item, active }: { item: RailItem; active: boolean }) {
+    const { t } = useTranslation();
+    const label = t(item.label);
+    const content = (
+        <>
+            <item.icon className="size-5" aria-hidden />
+            <span className="text-[11px] leading-none font-medium">{label}</span>
+        </>
+    );
+    const classes = 'flex w-[68px] flex-col items-center gap-1.5 rounded-md py-2 transition';
+
+    if (!item.href) {
+        return (
+            <span
+                aria-disabled
+                title={`${label} · ${t('common.comingSoon')}`}
+                className={cn(classes, 'cursor-not-allowed opacity-40')}
+            >
+                {content}
+            </span>
+        );
+    }
+
+    return (
+        <Link
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+                classes,
+                active ? 'bg-white/10 text-white shadow-nav-active' : 'hover:bg-white/5 hover:text-white',
+            )}
+        >
+            {content}
+        </Link>
+    );
+}
+
+function RailButton({ label, icon: Icon }: { label: string; icon: LucideIcon }) {
+    return (
+        <button
+            type="button"
+            aria-label={label}
+            title={label}
+            className="flex size-9 items-center justify-center rounded-md hover:bg-white/5 hover:text-white"
+        >
+            <Icon className="size-[18px]" />
+        </button>
+    );
+}
