@@ -68,14 +68,88 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	departments, editable, err := departmentsFor(r)
+	usedIn, err := catalogue.UsedIn(r, ids)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	all, err := model.Query[models.Course]().OrderBy("code").Limit(2000).Get(r)
+	glance, err := catalogue.Summarise(r)
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	props, err := formProps(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	props["courses"], props["equivalents"], props["usedIn"], props["filters"] = courses, equivalents, usedIn, filters
+	props["glance"] = glance
+
+	return inertia.Render("Academics/Courses", props)
+}
+
+// Show is a course's record: its facts, prerequisites, the programmes that
+// use it and its history.
+func Show(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, access.Can(r, models.Foundation, models.View)); err != nil {
+		return web.Fail(err)
+	}
+	course, err := model.Query[models.Course]().With("department.faculty", "coordinator", "prerequisites").
+		WhereEq("id", r.PathValue("course")).Sole(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	equivalents, err := catalogue.Equivalents(r, []int64{course.ID})
+	if err != nil {
+		return web.Fail(err)
+	}
+	related := equivalents[course.ID]
+	for _, p := range course.Prerequisites {
+		related = append(related, p.RequiredCourseID)
+	}
+	linked := []models.Course{}
+	if len(related) > 0 {
+		if linked, err = model.Query[models.Course]().WhereIn("id", related).OrderBy("code").Get(r); err != nil {
+			return web.Fail(err)
+		}
+	}
+
+	placements, err := catalogue.Placements(r, course.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	rules, err := models.CurrentAcademicRules(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	history, err := audit.Trail(r, audit.Subject{Type: "course", ID: course.ID}, 50)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	props, err := formProps(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	props["course"], props["equivalents"], props["linked"] = course, equivalents, linked
+	props["placements"], props["history"] = placements, history
+	props["assessment"] = map[string]int16{"ca": rules.CAWeight, "exam": rules.ExamWeight}
+
+	return inertia.Render("Academics/Course", props)
+}
+
+// formProps is what the course drawer needs: departments, which of them the
+// person may change, every course to pick from and who may coordinate.
+func formProps(r *web.Request) (inertia.Props, error) {
+	departments, editable, err := departmentsFor(r)
+	if err != nil {
+		return nil, err
+	}
+
+	all, err := model.Query[models.Course]().OrderBy("code").Limit(2000).Get(r)
+	if err != nil {
+		return nil, err
 	}
 	options := make([]option, len(all))
 	for i, c := range all {
@@ -86,22 +160,14 @@ func Index(r *web.Request) *web.Response {
 	if len(editable) > 0 {
 		users, err := model.Query[models.User]().WhereEq("status", models.UserActive).OrderBy("name").Limit(500).Get(r)
 		if err != nil {
-			return web.Fail(err)
+			return nil, err
 		}
 		for _, u := range users {
 			people = append(people, person{u.ID, u.Name})
 		}
 	}
 
-	return inertia.Render("Academics/Courses", inertia.Props{
-		"courses":     courses,
-		"equivalents": equivalents,
-		"filters":     filters,
-		"departments": departments,
-		"editable":    editable,
-		"options":     options,
-		"people":      people,
-	})
+	return inertia.Props{"departments": departments, "editable": editable, "options": options, "people": people}, nil
 }
 
 // departmentsFor lists every department, and the ones whose courses the

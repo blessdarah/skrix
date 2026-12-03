@@ -16,6 +16,7 @@ import (
 	"app/access"
 	"app/audit"
 	"app/curricula"
+	"app/handlers/programmes"
 	"app/models"
 )
 
@@ -166,18 +167,20 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
-	return inertia.Render("Academics/Curriculum", inertia.Props{
-		"curriculum": curriculum,
-		"department": department,
-		"levels":     programme.Levels(),
-		"problems":   problems,
-		"steps":      steps,
-		"history":    history,
-		"courses":    options,
-		"canEdit":    canEdit,
-		"canSubmit":  canSubmit,
-		"canPublish": canPublish,
-	})
+	changes, err := audit.Trail(r, audit.Subject{Type: "curriculum", ID: curriculum.ID}, 50)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	props, err := programmes.Record(r, programme)
+	if err != nil {
+		return web.Fail(err)
+	}
+	props["curriculum"], props["levels"], props["problems"] = curriculum, programme.Levels(), problems
+	props["steps"], props["history"], props["changes"], props["courses"] = steps, history, changes, options
+	props["canEdit"], props["canSubmit"], props["canPublish"] = canEdit, canSubmit, canPublish
+
+	return inertia.Render("Academics/Programme", props)
 }
 
 func isHeadOf(r *web.Request, department models.Department) bool {

@@ -21,11 +21,15 @@ import (
 type Problem struct {
 	Row     int    `json:"row"`
 	Problem string `json:"problem"`
+	// Column names the cell at fault, when one cell is.
+	Column string            `json:"column,omitempty"`
+	Cells  map[string]string `json:"cells,omitempty"`
 }
 
 // Report is what an import would do: how many rows are ready, and what is
 // wrong with the rest.
 type Report struct {
+	Rows   int       `json:"rows"`
 	Ready  int       `json:"ready"`
 	Errors []Problem `json:"errors"`
 }
@@ -71,6 +75,7 @@ func ReadCourses(ctx context.Context, in io.Reader, may func(models.Department) 
 		courses  []models.Course
 		problems []Problem
 		seen     = map[string]int{}
+		rows     = map[int]map[string]string{}
 	)
 	for line := 2; ; line++ {
 		record, err := reader.Read()
@@ -78,7 +83,7 @@ func ReadCourses(ctx context.Context, in io.Reader, may func(models.Department) 
 			break
 		}
 		if err != nil {
-			problems = append(problems, Problem{line, "This row can't be read as CSV."})
+			problems = append(problems, Problem{Row: line, Problem: "This row can't be read as CSV."})
 			continue
 		}
 		cell := func(name string) string {
@@ -91,23 +96,29 @@ func ReadCourses(ctx context.Context, in io.Reader, may func(models.Department) 
 			continue
 		}
 
-		course, problem := parseCourse(cell, byCode)
+		cells := make(map[string]string, len(columns))
+		for _, name := range columns {
+			cells[name] = cell(name)
+		}
+		rows[line] = cells
+
+		course, column, problem := parseCourse(cell, byCode)
 		if problem == "" {
 			if first, dup := seen[course.Code]; dup {
-				problem = fmt.Sprintf("%s also appears on row %d.", course.Code, first)
-			} else if department := byCode[cell("department")]; !may(department) {
-				problem = fmt.Sprintf("You can't add courses to %s.", department.Code)
+				column, problem = "code", fmt.Sprintf("%s also appears on row %d.", course.Code, first)
+			} else if department := byCode[strings.ToUpper(cell("department"))]; !may(department) {
+				column, problem = "department", fmt.Sprintf("You can't add courses to %s.", department.Code)
 			}
 		}
 		if problem != "" {
-			problems = append(problems, Problem{line, problem})
+			problems = append(problems, Problem{Row: line, Problem: problem, Column: column, Cells: cells})
 			continue
 		}
 		seen[course.Code] = line
 		courses = append(courses, course)
 	}
 
-	courses, err = existing(ctx, courses, departments, may, &problems, seen)
+	courses, err = existing(ctx, courses, departments, may, &problems, seen, rows)
 	slices.SortFunc(problems, func(a, b Problem) int { return a.Row - b.Row })
 
 	return courses, problems, err
@@ -115,7 +126,7 @@ func ReadCourses(ctx context.Context, in io.Reader, may func(models.Department) 
 
 // existing points rows at courses already in the bank, and refuses rows that
 // would move a course out of a department the importer can't change.
-func existing(ctx context.Context, courses []models.Course, departments []models.Department, may func(models.Department) bool, problems *[]Problem, seen map[string]int) ([]models.Course, error) {
+func existing(ctx context.Context, courses []models.Course, departments []models.Department, may func(models.Department) bool, problems *[]Problem, seen map[string]int, rows map[int]map[string]string) ([]models.Course, error) {
 	if len(courses) == 0 {
 		return courses, nil
 	}
@@ -142,7 +153,11 @@ func existing(ctx context.Context, courses []models.Course, departments []models
 			continue
 		}
 		if !may(byID[was.DepartmentID]) {
-			*problems = append(*problems, Problem{seen[courses[i].Code], fmt.Sprintf("%s belongs to %s, which you can't change.", was.Code, byID[was.DepartmentID].Code)})
+			line := seen[courses[i].Code]
+			*problems = append(*problems, Problem{
+				Row: line, Column: "code", Cells: rows[line],
+				Problem: fmt.Sprintf("%s belongs to %s, which you can't change.", was.Code, byID[was.DepartmentID].Code),
+			})
 			courses[i].ID = -1
 			continue
 		}
@@ -155,22 +170,22 @@ func existing(ctx context.Context, courses []models.Course, departments []models
 	return slices.DeleteFunc(courses, func(c models.Course) bool { return c.ID == -1 }), nil
 }
 
-func parseCourse(cell func(string) string, departments map[string]models.Department) (models.Course, string) {
+func parseCourse(cell func(string) string, departments map[string]models.Department) (models.Course, string, string) {
 	code := strings.ToUpper(cell("code"))
 	if !codePattern.MatchString(code) {
-		return models.Course{}, "The code must be 2 to 20 letters, digits or dashes."
+		return models.Course{}, "code", "The code must be 2 to 20 letters, digits or dashes."
 	}
 	title := cell("title")
 	if title == "" || len(title) > 255 {
-		return models.Course{}, "The title is missing or longer than 255 characters."
+		return models.Course{}, "title", "The title is missing or longer than 255 characters."
 	}
 	department, ok := departments[strings.ToUpper(cell("department"))]
 	if !ok {
-		return models.Course{}, fmt.Sprintf("There's no department with the code %q.", cell("department"))
+		return models.Course{}, "department", fmt.Sprintf("There's no department with the code %q.", cell("department"))
 	}
 	credits, err := strconv.Atoi(cell("credits"))
 	if err != nil || credits < 1 || credits > 30 {
-		return models.Course{}, "Credits must be a whole number from 1 to 30."
+		return models.Course{}, "credits", "Credits must be a whole number from 1 to 30."
 	}
 
 	hours := [3]int16{}
@@ -181,7 +196,7 @@ func parseCourse(cell func(string) string, departments map[string]models.Departm
 		}
 		n, err := strconv.Atoi(value)
 		if err != nil || n < 0 || n > 999 {
-			return models.Course{}, strings.ReplaceAll(name, "_", " ") + " must be a whole number from 0 to 999."
+			return models.Course{}, name, strings.ReplaceAll(name, "_", " ") + " must be a whole number from 0 to 999."
 		}
 		hours[i] = int16(n)
 	}
@@ -194,5 +209,5 @@ func parseCourse(cell func(string) string, departments map[string]models.Departm
 		course.TitleFr = &fr
 	}
 
-	return course, ""
+	return course, "", ""
 }

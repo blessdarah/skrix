@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { AcademicsPanel } from '@/layouts/AcademicsPanel';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { cn } from '@/lib/cn';
@@ -63,7 +64,7 @@ export function StaffLayout({ children, panel }: { children: ReactNode; panel?: 
         <div className="flex min-h-dvh bg-surface">
             <Rail />
             {panel && (
-                <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border bg-bg md:block">
+                <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border bg-sand-50 md:block">
                     {panel}
                 </aside>
             )}
@@ -181,42 +182,6 @@ function RailButton({ label, icon: Icon }: { label: string; icon: LucideIcon }) 
     );
 }
 
-const academicsLinks: Array<{ label: TranslationKey; href: string }> = [
-    { label: 'staff.academicsPanel.structure', href: '/staff/academics/structure' },
-    { label: 'staff.academicsPanel.calendar', href: '/staff/academics/calendar' },
-    { label: 'staff.academicsPanel.courses', href: '/staff/academics/courses' },
-    { label: 'staff.academicsPanel.programmes', href: '/staff/academics/programmes' },
-    { label: 'staff.academicsPanel.rules', href: '/staff/academics/rules' },
-];
-
 export function AcademicsLayout({ children }: { children: ReactNode }) {
     return <StaffLayout panel={<AcademicsPanel />}>{children}</StaffLayout>;
-}
-
-function AcademicsPanel() {
-    const { t } = useTranslation();
-    const path = usePage().url.split('?')[0];
-
-    return (
-        <nav aria-label={t('staff.academicsPanel.title')} className="flex flex-col gap-1 p-4">
-            <span className="mb-2 px-3 text-xs font-semibold tracking-caps text-text-muted uppercase">
-                {t('staff.academicsPanel.title')}
-            </span>
-            {academicsLinks.map((link) => (
-                <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={path === link.href ? 'page' : undefined}
-                    className={cn(
-                        'rounded-md px-3 py-2 text-base',
-                        path === link.href
-                            ? 'bg-primary-tint font-semibold text-primary'
-                            : 'text-text hover:bg-sand-50',
-                    )}
-                >
-                    {t(link.label)}
-                </Link>
-            ))}
-        </nav>
-    );
 }

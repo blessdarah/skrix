@@ -25,6 +25,7 @@ import (
 	"app/handlers/departments"
 	"app/handlers/faculties"
 	"app/handlers/files"
+	"app/handlers/gradescales"
 	"app/handlers/home"
 	"app/handlers/inbox"
 	"app/handlers/inboxapprovals"
@@ -91,12 +92,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 				route.Get("/courses", courses.Index).Name("courses")
 				route.Post("/courses", courses.Store).Name("courses.store")
+				route.Get("/courses/{course}", courses.Show).Name("courses.show")
 				route.Put("/courses/{course}", courses.Update).Name("courses.update")
 				route.Post("/course-import-checks", courseimportchecks.Store).Name("course-import-checks.store")
+				route.Get("/course-imports/create", courseimports.Create).Name("course-imports.create")
 				route.Post("/course-imports", courseimports.Store).Name("course-imports.store")
 
 				route.Get("/programmes", programmes.Index).Name("programmes")
 				route.Post("/programmes", programmes.Store).Name("programmes.store")
+				route.Get("/programmes/{programme}", programmes.Show).Name("programmes.show")
 				route.Put("/programmes/{programme}", programmes.Update).Name("programmes.update")
 				route.Post("/programmes/{programme}/options", programmeoptions.Store).Name("programme-options.store")
 				route.Put("/options/{option}", programmeoptions.Update).Name("programme-options.update")
@@ -111,6 +115,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 				route.Get("/rules", academicrules.Edit).Name("rules")
 				route.Put("/rules", academicrules.Update).Name("rules.update")
+				route.Get("/rules/grade-scale", gradescales.Edit).Name("grade-scale.edit")
 			})
 		})
 

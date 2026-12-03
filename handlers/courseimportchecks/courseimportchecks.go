@@ -41,7 +41,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(catalogue.Report{Ready: len(courses), Errors: problems})
+	return web.JSON(catalogue.Report{Rows: len(courses) + len(problems), Ready: len(courses), Errors: problems})
 }
 
 // Read parses the spreadsheet for the person sending it, so rows for

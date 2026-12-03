@@ -6,13 +6,16 @@ import (
 	"context"
 	"errors"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/access"
 	"app/audit"
 	"app/catalogue"
 	"app/handlers/courseimportchecks"
+	"app/models"
 )
 
 func Store(r *web.Request) *web.Response {
@@ -49,5 +52,15 @@ func Store(r *web.Request) *web.Response {
 
 	inertia.Flash(r, "imported", len(courses))
 
-	return web.Back()
+	return web.RedirectRoute("staff.academics.courses")
+}
+
+// Create is the import page: upload a spreadsheet, review its problems, then
+// import the rows that are ready.
+func Create(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, access.Can(r, models.Foundation, models.Enter)); err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Academics/CourseImport", inertia.Props{})
 }

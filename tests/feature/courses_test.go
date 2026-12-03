@@ -120,15 +120,56 @@ func TestCourseImportsReportBadRowsAndSaveTheRest(t *testing.T) {
 	if got.Ready != 1 || len(got.Errors) != 5 {
 		t.Fatalf("want 1 ready and 5 problems, got %+v", got)
 	}
-	if got.Errors[0].Row != 3 || !strings.Contains(got.Errors[0].Problem, "XYZ") {
-		t.Errorf("first problem should be row 3's unknown department, got %+v", got.Errors[0])
+	if got.Rows != 6 {
+		t.Errorf("want 6 rows read, got %d", got.Rows)
+	}
+	if first := got.Errors[0]; first.Row != 3 || !strings.Contains(first.Problem, "XYZ") || first.Column != "department" || first.Cells["code"] != "CSC102" {
+		t.Errorf("first problem should be row 3's unknown department, with its cells, got %+v", first)
 	}
 	client.AssertDatabaseMissing("courses", db.Values{"code": "CSC101"})
 
-	client.ActingAs(&hod).Upload("/staff/academics/course-imports", nil, file).AssertRedirect("/").AssertFlash("imported", 1)
+	client.ActingAs(&hod).Upload("/staff/academics/course-imports", nil, file).AssertRedirect("/staff/academics/courses").AssertFlash("imported", 1)
 	client.AssertDatabaseHas("courses", db.Values{"code": "CSC101", "title_fr": "Programmation", "department_id": department.ID})
 	client.AssertDatabaseHas("courses", db.Values{"code": "PHY101", "department_id": other.ID})
 	client.AssertDatabaseMissing("courses", db.Values{"code": "PHY102"})
 
 	client.ActingAs(&hod).Upload("/staff/academics/course-import-checks", nil, spreadsheet("name,credits", "x,1")).AssertInvalid("file")
+}
+
+func TestACourseRecordShowsWhereItIsTaught(t *testing.T) {
+	client := tests.New(t)
+	c := draftCurriculum(t, client)
+	basics := client.Create(factories.Course, c.own)
+	algorithms := client.Create(factories.Course, c.own, func(course *models.Course) { course.Code = "CSC301" })
+	client.ActingAs(&c.hod).PutJSON("/staff/academics/courses/"+itoa(algorithms.ID), course(map[string]any{
+		"code": "CSC301", "department_id": c.department.ID,
+		"prerequisites": []map[string]any{{"course_id": basics.ID, "alternative": 1}},
+	})).AssertValid()
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_ids": []int64{algorithms.ID}, "level": 200, "semester": 2, "kind": "core"}).AssertValid()
+
+	page := client.ActingAs(&c.hod).Get("/staff/academics/courses/" + itoa(algorithms.ID)).AssertOK().AssertInertia("Academics/Course")
+	if placements := page.Prop[[]map[string]any]("placements"); len(placements) != 1 || placements[0]["semester"] != float64(2) {
+		t.Errorf("want the one placement in semester 2, got %v", placements)
+	}
+	if linked := page.Prop[[]map[string]any]("linked"); len(linked) != 1 || linked[0]["id"] != float64(basics.ID) {
+		t.Errorf("want the prerequisite among the linked courses, got %v", linked)
+	}
+	if history := page.Prop[[]map[string]any]("history"); len(history) == 0 || history[0]["action"] != "course.updated" {
+		t.Errorf("want the update first in the history, got %v", history)
+	}
+
+	list := client.ActingAs(&c.hod).Get("/staff/academics/courses").AssertOK()
+	if used := list.Prop[map[string]any]("usedIn"); used[itoa(algorithms.ID)] != float64(1) || used[itoa(basics.ID)] != nil {
+		t.Errorf("want CSC301 used in one programme and its prerequisite in none, got %v", used)
+	}
+}
+
+func TestOnlyCourseEditorsOpenTheImportPage(t *testing.T) {
+	client := tests.New(t)
+	department := client.Create(factories.Department)
+	hod, _ := staffWith(t, client, "head_of_department", models.ScopeDepartment, &department.ID)
+	lecturer, _ := staffWith(t, client, "course_coordinator", models.ScopeCourseOffering, new(int64(1)))
+
+	client.ActingAs(&hod).Get("/staff/academics/course-imports/create").AssertOK().AssertInertia("Academics/CourseImport")
+	client.ActingAs(&lecturer).Get("/staff/academics/course-imports/create").AssertForbidden()
 }

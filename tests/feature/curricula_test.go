@@ -74,7 +74,7 @@ func TestEachIntakeHasOneCurriculum(t *testing.T) {
 	client := tests.New(t)
 	c := draftCurriculum(t, client)
 	course := client.Create(factories.Course, c.own)
-	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"}).AssertValid()
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_ids": []int64{course.ID}, "level": 200, "semester": 1, "kind": "core"}).AssertValid()
 
 	store := "/staff/academics/programmes/" + itoa(c.curriculum.ProgrammeID) + "/curricula"
 	client.ActingAs(&c.hod).PostJSON(store, map[string]any{"intake_year": c.curriculum.IntakeYear}).AssertInvalid("intake_year")
@@ -95,12 +95,12 @@ func TestCurriculumCoursesFitTheProgramme(t *testing.T) {
 	c := draftCurriculum(t, client)
 	course := client.Create(factories.Course, c.own)
 	add := func(level int) map[string]any {
-		return map[string]any{"course_id": course.ID, "level": level, "semester": 1, "kind": "core"}
+		return map[string]any{"course_ids": []int64{course.ID}, "level": level, "semester": 1, "kind": "core"}
 	}
 
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(100)).AssertInvalid("level")
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(200)).AssertValid()
-	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(300)).AssertInvalid("course_id")
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(300)).AssertInvalid("course_ids")
 
 	entry, err := model.Query[models.CurriculumCourse]().WhereEq("curriculum_id", c.curriculum.ID).Sole(client.Context())
 	if err != nil {
@@ -117,10 +117,10 @@ func TestCurriculaOutsideTheirCreditLimitsCannotBeSubmitted(t *testing.T) {
 	client.ActingAs(&c.hod).PostJSON(c.path+"/submission", nil).AssertInvalid("curriculum")
 
 	course := client.Create(factories.Course, c.own, func(course *models.Course) { course.Credits = 6 })
-	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"})
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_ids": []int64{course.ID}, "level": 200, "semester": 1, "kind": "core"})
 	client.ActingAs(&c.hod).PutJSON(c.path+"/terms", map[string]any{"level": 200, "semester": 1, "min_credits": 18, "max_credits": 30}).AssertValid()
 
-	if problems := client.ActingAs(&c.hod).Get(c.path).AssertInertia("Academics/Curriculum").Prop[[]string]("problems"); len(problems) != 1 {
+	if problems := client.ActingAs(&c.hod).Get(c.path).AssertInertia("Academics/Programme").Prop[[]string]("problems"); len(problems) != 1 {
 		t.Errorf("want one credit problem, got %v", problems)
 	}
 	client.ActingAs(&c.hod).PostJSON(c.path+"/submission", nil).AssertInvalid("curriculum")
@@ -133,7 +133,7 @@ func submittable(t *testing.T, client *laraveltest.Client, c curriculumFixture) 
 	t.Helper()
 
 	course := client.Create(factories.Course, c.own)
-	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"}).AssertValid()
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_ids": []int64{course.ID}, "level": 200, "semester": 1, "kind": "core"}).AssertValid()
 }
 
 func requestFor(t *testing.T, client *laraveltest.Client, c curriculumFixture) string {
@@ -159,7 +159,7 @@ func TestACurriculumGoesFromDepartmentToPublication(t *testing.T) {
 	}
 
 	extra := client.Create(factories.Course, c.own)
-	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": extra.ID, "level": 200, "semester": 2, "kind": "core"}).AssertForbidden()
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_ids": []int64{extra.ID}, "level": 200, "semester": 2, "kind": "core"}).AssertForbidden()
 
 	request := requestFor(t, client, c)
 	client.ActingAs(&c.dean).Post(request+"/approval", nil).AssertRedirect("/staff/inbox")
@@ -206,10 +206,10 @@ func TestOnlySharedCoursesCrossDepartments(t *testing.T) {
 	private := client.Create(factories.Course)
 	open := client.Create(factories.Course, func(course *models.Course) { course.Shared = true })
 	add := func(course models.Course) map[string]any {
-		return map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"}
+		return map[string]any{"course_ids": []int64{course.ID}, "level": 200, "semester": 1, "kind": "core"}
 	}
 
-	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(private)).AssertInvalid("course_id")
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(private)).AssertInvalid("course_ids")
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(open)).AssertValid()
 	if options := client.ActingAs(&c.hod).Get(c.path).Prop[[]map[string]any]("courses"); len(options) != 1 {
 		t.Errorf("the picker should offer only the shared course, got %v", options)
@@ -264,4 +264,17 @@ func TestWhoeverDraftedACurriculumCannotPublishIt(t *testing.T) {
 
 	client.ActingAs(&registrar).Post("/staff/academics/curricula/"+itoa(curriculum.ID)+"/publication", nil).AssertForbidden()
 	client.AssertDatabaseHas("curricula", db.Values{"id": curriculum.ID, "status": "approved"})
+}
+
+func TestAProgrammeOpensOnItsNewestCurriculum(t *testing.T) {
+	client := tests.New(t)
+	c := draftCurriculum(t, client)
+	empty := client.Create(factories.Programme, func(p *models.Programme) { p.DepartmentID = c.department.ID })
+
+	client.ActingAs(&c.hod).Get("/staff/academics/programmes/" + itoa(c.curriculum.ProgrammeID)).AssertRedirect(c.path)
+
+	page := client.ActingAs(&c.hod).Get("/staff/academics/programmes/" + itoa(empty.ID)).AssertOK().AssertInertia("Academics/Programme")
+	if page.Prop[any]("curriculum") != nil || page.Prop[bool]("canManage") != true {
+		t.Errorf("a programme without curricula should open empty and let its HOD start one")
+	}
 }

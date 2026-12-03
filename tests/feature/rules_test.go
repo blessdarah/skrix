@@ -32,6 +32,7 @@ func TestTheRegistrarSetsTheGradingRules(t *testing.T) {
 	client := tests.New(t)
 	registrar, _ := staffWith(t, client, "registrar", models.ScopeUniversity, nil)
 
+	client.ActingAs(&registrar).Get("/staff/academics/rules/grade-scale").AssertOK().AssertInertia("Academics/GradeScale")
 	page := client.ActingAs(&registrar).Get("/staff/academics/rules").AssertInertia("Academics/Rules").AssertProp("canEdit", true)
 	if bands := page.Prop[[]any]("bands"); len(bands) != 8 {
 		t.Errorf("want the 8 default bands, got %d", len(bands))
@@ -65,4 +66,5 @@ func TestDepartmentsReadTheRulesButCannotChangeThem(t *testing.T) {
 
 	client.ActingAs(&hod).Get("/staff/academics/rules").AssertOK().AssertProp("canEdit", false)
 	client.ActingAs(&hod).PutJSON("/staff/academics/rules", academicRules(nil)).AssertForbidden()
+	client.ActingAs(&hod).Get("/staff/academics/rules/grade-scale").AssertForbidden()
 }

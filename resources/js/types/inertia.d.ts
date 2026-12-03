@@ -24,6 +24,13 @@ export interface InstitutionProps {
     canSetUp: boolean;
 }
 
+export interface AcademicsPanelProps {
+    counts: { departments: number; programmes: number; courses: number };
+    scope: string | null;
+    semester: { name: string; week: number; weeks: number } | null;
+    openWindows: number;
+}
+
 export interface SharedProps {
     name: string;
     status: string | null;
@@ -31,6 +38,7 @@ export interface SharedProps {
     locales: Locale[];
     auth: AuthProps;
     institution: InstitutionProps;
+    academics?: AcademicsPanelProps;
     [key: string]: unknown;
 }
 

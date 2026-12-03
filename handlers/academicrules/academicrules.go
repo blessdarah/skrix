@@ -26,20 +26,31 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	rules, err := models.CurrentAcademicRules(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	bands, err := currentBands(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	canEdit, err := auth.Can(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
+	props, err := Current(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Academics/Rules", inertia.Props{"rules": rules, "bands": bands, "canEdit": canEdit})
+	return inertia.Render("Academics/Rules", props)
+}
+
+// Current is the rules in force, their grade bands and whether the person
+// may change them.
+func Current(r *web.Request) (inertia.Props, error) {
+	rules, err := models.CurrentAcademicRules(r)
+	if err != nil {
+		return nil, err
+	}
+	bands, err := currentBands(r)
+	if err != nil {
+		return nil, err
+	}
+	canEdit, err := auth.Can(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
+	if err != nil {
+		return nil, err
+	}
+
+	return inertia.Props{"rules": rules, "bands": bands, "canEdit": canEdit}, nil
 }
 
 func currentBands(ctx context.Context) ([]models.GradeBand, error) {

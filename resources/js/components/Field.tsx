@@ -11,20 +11,25 @@ import { cn } from '@/lib/cn';
 
 interface FieldProps {
     label: string;
+    /** Shown at the right of the label, such as "Optional" or a counter. */
+    aside?: ReactNode;
     hint?: ReactNode;
     error?: string;
     children: (props: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 }
 
-export function Field({ label, hint, error, children }: FieldProps) {
+export function Field({ label, aside, hint, error, children }: FieldProps) {
     const id = useId();
     const describedBy = error || hint ? `${id}-description` : undefined;
 
     return (
         <div className="flex flex-col gap-1.5">
-            <label htmlFor={id} className="text-sm font-semibold text-text">
-                {label}
-            </label>
+            <div className="flex items-baseline justify-between gap-2">
+                <label htmlFor={id} className="text-sm font-semibold text-text">
+                    {label}
+                </label>
+                {aside && <span className="text-xs text-text-subtle">{aside}</span>}
+            </div>
             {children({ id, describedBy, invalid: Boolean(error) })}
             {(error || hint) && (
                 <p id={describedBy} className={cn('text-xs', error ? 'text-danger' : 'text-text-subtle')}>

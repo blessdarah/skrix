@@ -68,14 +68,21 @@ func share(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 
-	return inertia.Props{
+	props := inertia.Props{
 		"name":        config.From(r).App.Name,
 		"status":      r.Session().Get("status"),
 		"locale":      locale.From(r),
 		"locales":     locale.Supported,
 		"auth":        identity,
 		"institution": institution,
-	}, nil
+	}
+	if r.Is("staff/academics*") && models.CurrentUser(r) != nil {
+		if props["academics"], err = academicsPanel(r); err != nil {
+			return nil, err
+		}
+	}
+
+	return props, nil
 }
 
 func institutionProps(r *web.Request) (map[string]any, error) {
