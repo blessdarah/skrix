@@ -1,10 +1,26 @@
 import type { Locale } from '@/lib/i18n';
 
+export interface RoleSummary {
+    id: number;
+    key: string;
+    name: string;
+    scope_type: string;
+    scope_id: number | null;
+    acting_for_id: number | null;
+}
+
+export interface AuthProps {
+    user: { id: number; name: string; email: string; phone: string | null } | null;
+    roles: RoleSummary[];
+    activeRoleId: number | null;
+}
+
 export interface SharedProps {
     name: string;
     status: string | null;
     locale: Locale;
     locales: Locale[];
+    auth: AuthProps;
     [key: string]: unknown;
 }
 

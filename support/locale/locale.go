@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"go.laravel.com/web"
+
+	"app/models"
 )
 
 const (
@@ -17,11 +19,15 @@ const (
 
 var Supported = []string{English, French}
 
-// From resolves the visitor's language: their saved choice first, then the
-// browser's Accept-Language, then English.
+// From resolves the visitor's language: their choice this session, then the
+// language on their account, then the browser's Accept-Language, then English.
 func From(r *web.Request) string {
 	if saved, ok := r.Session().Value[string](sessionKey); ok && IsSupported(saved) {
 		return saved
+	}
+
+	if user := models.CurrentUser(r); user != nil && IsSupported(user.Locale) {
+		return user.Locale
 	}
 
 	if preferred := fromAcceptLanguage(r.Header.Get("Accept-Language")); preferred != "" {

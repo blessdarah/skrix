@@ -120,5 +120,48 @@
         "empty": "Rien pour le moment",
         "noMatches": "Aucun enregistrement ne correspond à ces filtres",
         "clearFilters": "Effacer les filtres"
+    },
+    "auth": {
+        "title": "Se connecter",
+        "lead": "Utilisez l'adresse e-mail ou le numéro de téléphone enregistré par l'université.",
+        "login": "E-mail ou numéro de téléphone",
+        "loginHint": "Par exemple 6 77 12 34 56",
+        "password": "Mot de passe",
+        "remember": "Rester connecté sur cet appareil",
+        "submit": "Se connecter",
+        "signOut": "Se déconnecter",
+        "switchRole": "Rôle actif",
+        "actingFor": "par intérim pour quelqu'un d'autre",
+        "noRoles": "Aucun rôle pour le moment. Le service de la scolarité les attribue."
+    },
+    "roles": {
+        "vice_chancellor": "Recteur",
+        "deputy_vc_teaching": "Vice-recteur chargé des enseignements",
+        "registrar": "Secrétaire général",
+        "director_academic_affairs": "Directeur des affaires académiques",
+        "bursar": "Agent comptable",
+        "dean": "Doyen / Directeur",
+        "vice_dean_programmes": "Vice-doyen chargé des programmes",
+        "head_of_department": "Chef de département",
+        "course_coordinator": "Coordonnateur de cours",
+        "lecturer": "Enseignant",
+        "exams_officer": "Responsable des examens",
+        "jury_member": "Membre du jury",
+        "cashier": "Caissier / agent de la comptabilité",
+        "hall_warden": "Responsable de résidence",
+        "librarian": "Bibliothécaire",
+        "medical_officer": "Médecin, conseiller",
+        "system_administrator": "Administrateur système",
+        "student": "Étudiant"
+    },
+    "scopes": {
+        "university": "Université",
+        "faculty": "Faculté",
+        "department": "Département",
+        "course_offering": "Cours",
+        "session": "Session",
+        "hall": "Résidence",
+        "office": "Service",
+        "self": "Soi-même"
     }
 }

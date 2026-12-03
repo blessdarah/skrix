@@ -10,13 +10,13 @@ import {
     Inbox,
     type LucideIcon,
     Settings,
-    UserRound,
     Users,
     Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
@@ -104,9 +104,7 @@ function Rail() {
             <div className="mt-auto flex flex-col items-center gap-2 pt-4">
                 <RailButton label={t('common.help')} icon={CircleHelp} />
                 <RailButton label={t('common.notifications')} icon={Bell} />
-                <span className="flex size-9 items-center justify-center rounded-full bg-sand-800 text-sand-300">
-                    <UserRound className="size-4" aria-hidden />
-                </span>
+                <ProfileMenu placement="right-end" dark />
             </div>
         </nav>
     );

@@ -120,5 +120,48 @@
         "empty": "Nothing here yet",
         "noMatches": "No records match these filters",
         "clearFilters": "Clear filters"
+    },
+    "auth": {
+        "title": "Sign in",
+        "lead": "Use the email address or phone number the university has on file.",
+        "login": "Email or phone number",
+        "loginHint": "For example 6 77 12 34 56",
+        "password": "Password",
+        "remember": "Keep me signed in on this device",
+        "submit": "Sign in",
+        "signOut": "Sign out",
+        "switchRole": "Acting as",
+        "actingFor": "acting for someone else",
+        "noRoles": "No roles yet. The registry assigns them."
+    },
+    "roles": {
+        "vice_chancellor": "Vice-Chancellor",
+        "deputy_vc_teaching": "Deputy Vice-Chancellor, teaching",
+        "registrar": "Registrar",
+        "director_academic_affairs": "Director of Academic Affairs",
+        "bursar": "Bursar",
+        "dean": "Dean / Director",
+        "vice_dean_programmes": "Vice-Dean, programmes",
+        "head_of_department": "Head of Department",
+        "course_coordinator": "Course coordinator",
+        "lecturer": "Lecturer",
+        "exams_officer": "Exams officer",
+        "jury_member": "Jury member",
+        "cashier": "Cashier / bursary clerk",
+        "hall_warden": "Hall warden",
+        "librarian": "Librarian",
+        "medical_officer": "Medical officer, counsellor",
+        "system_administrator": "System administrator",
+        "student": "Student"
+    },
+    "scopes": {
+        "university": "University",
+        "faculty": "Faculty",
+        "department": "Department",
+        "course_offering": "Course",
+        "session": "Session",
+        "hall": "Hall",
+        "office": "Office",
+        "self": "Self"
     }
 }

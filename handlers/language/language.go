@@ -1,10 +1,13 @@
 package language
 
 import (
+	"go.laravel.com/db"
+	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/models"
 	"app/support/locale"
 )
 
@@ -25,6 +28,12 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	locale.Remember(r, choice.Locale)
+
+	if user := models.CurrentUser(r); user != nil && user.Locale != choice.Locale {
+		if err := model.Update(r, user, db.Values{"locale": choice.Locale}); err != nil {
+			return web.Fail(err)
+		}
+	}
 
 	return web.Back()
 }
