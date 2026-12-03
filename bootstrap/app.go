@@ -19,6 +19,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/locale"
 )
 
 func Options() laravel.Options {
@@ -55,7 +56,9 @@ func Options() laravel.Options {
 
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":    config.From(r).App.Name,
+		"status":  r.Session().Get("status"),
+		"locale":  locale.From(r),
+		"locales": locale.Supported,
 	}, nil
 }

@@ -1,0 +1,124 @@
+{
+    "common": {
+        "cancel": "Cancel",
+        "close": "Close",
+        "save": "Save",
+        "export": "Export",
+        "columns": "Columns",
+        "search": "Search",
+        "clear": "Clear",
+        "addFilter": "Filter",
+        "saveView": "Save as view",
+        "rows": "Rows",
+        "previous": "Previous page",
+        "next": "Next page",
+        "selected": "{count} selected",
+        "rangeOf": "{from}–{to} of {total}",
+        "matches": "{count} match",
+        "comingSoon": "Coming soon",
+        "notifications": "Notifications",
+        "help": "Help",
+        "language": "Language",
+        "english": "English",
+        "french": "Français",
+        "signIn": "Sign in"
+    },
+    "staff": {
+        "zones": {
+            "myWork": "My work",
+            "modules": "Modules",
+            "admin": "Admin"
+        },
+        "nav": {
+            "home": "Home",
+            "inbox": "Inbox",
+            "academics": "Academics",
+            "students": "Students",
+            "money": "Money",
+            "campus": "Halls",
+            "staff": "Staff",
+            "reports": "Reports",
+            "setup": "Setup"
+        },
+        "home": {
+            "title": "Good morning",
+            "lead": "Your workspace is ready. Modules switch on as each phase ships.",
+            "today": "Today",
+            "waiting": "Waiting on you",
+            "nothingWaiting": "Nothing is waiting on you.",
+            "nothingWaitingHint": "Approvals and returned work will appear here."
+        }
+    },
+    "student": {
+        "portal": "Student",
+        "nav": {
+            "home": "Home",
+            "courses": "Courses",
+            "fees": "Fees",
+            "results": "Results",
+            "requests": "Requests"
+        },
+        "home": {
+            "title": "Home",
+            "lead": "Your classes, what you owe and what's next, in one place.",
+            "empty": "Nothing to do right now.",
+            "emptyHint": "When registration opens or results are published, you'll see it here first."
+        }
+    },
+    "apply": {
+        "portal": "Admissions",
+        "nav": {
+            "programmes": "Programmes",
+            "howToApply": "How to apply",
+            "fees": "Fees",
+            "keyDates": "Key dates",
+            "help": "Help"
+        },
+        "home": {
+            "title": "Apply to study with us",
+            "lead": "Five short steps, about 20 minutes. Stop any time: we save as you go. You only pay at the last step.",
+            "start": "Start my application",
+            "needTitle": "What you'll need",
+            "needSlips": "GCE A/O Level slips, or Bac and Probatoire",
+            "needBirth": "Birth certificate",
+            "needId": "National ID card or passport",
+            "needPhoto": "A passport photo",
+            "needFee": "The application fee, by MTN MoMo or Orange Money",
+            "needFiles": "Files up to 2 MB each: PDF, JPG or PNG."
+        }
+    },
+    "status": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "returned": "Returned",
+        "approved": "Approved",
+        "published": "Published",
+        "blocked": "On hold"
+    },
+    "upload": {
+        "choose": "Choose a file",
+        "replace": "Replace",
+        "remove": "Remove",
+        "hint": "Up to {size}",
+        "tooLarge": "This file is {size}. The limit is {limit}.",
+        "compressing": "Making it smaller…"
+    },
+    "import": {
+        "title": "Import from a spreadsheet",
+        "chooseFile": "Choose a CSV or Excel file. We'll check every row before anything is saved.",
+        "check": "Check file",
+        "checking": "Checking…",
+        "ready": "{count} rows ready to import",
+        "errors": "{count} rows need fixing",
+        "row": "Row",
+        "problem": "Problem",
+        "fixAndRetry": "Fix these rows in your file and check it again, or import the rows that are ready.",
+        "importReady": "Import {count} rows",
+        "allGood": "Every row looks good."
+    },
+    "table": {
+        "empty": "Nothing here yet",
+        "noMatches": "No records match these filters",
+        "clearFilters": "Clear filters"
+    }
+}
