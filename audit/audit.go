@@ -66,11 +66,15 @@ func Record(r *web.Request, entry Entry) error {
 	return model.Create(r, &event)
 }
 
-// System writes an event that no person caused, such as a scheduled expiry.
+// System writes an event from outside a request: one no person caused, such
+// as a scheduled expiry, or one an engine makes for its Actor.
 func System(ctx context.Context, entry Entry) error {
 	event, err := newEvent(entry)
 	if err != nil {
 		return err
+	}
+	if entry.Actor != nil {
+		event.ActorID = &entry.Actor.ID
 	}
 
 	return model.Create(ctx, &event)

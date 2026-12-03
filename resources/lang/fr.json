@@ -148,6 +148,16 @@
                 "orange_money": "Orange Money",
                 "bank": "Bordereau bancaire",
                 "cash": "Espèces à l'économat"
+            },
+            "onHold": "Bloqué · {what}",
+            "overdueHold": "En retard · blocage",
+            "overdueHoldLead": "{label} est en retard. La payer lève votre blocage ({what}).",
+            "holdWhat": {
+                "registration": "inscription",
+                "results": "résultats",
+                "transcripts": "relevés",
+                "exams": "examens",
+                "halls": "logement"
             }
         }
     },

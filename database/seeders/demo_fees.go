@@ -11,7 +11,8 @@ import (
 )
 
 // demoFees prices the BSc for the current year, invoices the demo student
-// with the first instalment past due, and records part of it paid at the desk.
+// with the first instalment past due, and records part of it paid at the desk,
+// which leaves them on a fee hold.
 func demoFees(ctx context.Context, facultyID int64, student, bursar models.User) error {
 	year, err := model.Query[models.AcademicYear]().WhereEq("is_current", true).Sole(ctx)
 	if err != nil {
@@ -24,7 +25,7 @@ func demoFees(ctx context.Context, facultyID int64, student, bursar models.User)
 
 	structure := models.FeeStructure{
 		AcademicYearID: year.ID, FacultyID: &facultyID, Code: "FS-SCI", Name: "Faculty of Science, undergraduate",
-		Status: models.FeeStructureApproved, CreatedByID: bursar.ID,
+		Status: models.FeeStructureApproved, HoldGraceDays: 3, CreatedByID: bursar.ID,
 	}
 	if err := model.Create(ctx, &structure); err != nil {
 		return err

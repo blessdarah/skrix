@@ -148,6 +148,16 @@
                 "orange_money": "Orange Money",
                 "bank": "Bank slip",
                 "cash": "Cash at the bursary"
+            },
+            "onHold": "On hold · {what}",
+            "overdueHold": "Overdue · hold",
+            "overdueHoldLead": "{label} is overdue. Paying it lifts your {what} hold.",
+            "holdWhat": {
+                "registration": "registration",
+                "results": "results",
+                "transcripts": "transcripts",
+                "exams": "exams",
+                "halls": "halls"
             }
         }
     },
