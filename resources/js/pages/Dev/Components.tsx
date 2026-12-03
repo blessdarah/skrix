@@ -14,6 +14,7 @@ import { LanguageToggle } from '@/components/LanguageToggle';
 import { Breadcrumb } from '@/components/PageHeader';
 import { Money, RecordsTable } from '@/components/RecordsTable';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
+import { MultiSelect, Select } from '@/components/Select';
 import { StatusBadge, ToneBadge } from '@/components/StatusBadge';
 
 interface Student {
@@ -38,6 +39,8 @@ export default function Components() {
     const [modal, setModal] = useState(false);
     const [importing, setImporting] = useState(false);
     const [file, setFile] = useState<File | null>(null);
+    const [faculty, setFaculty] = useState(1);
+    const [levels, setLevels] = useState([200, 300, 400]);
     const rows = students.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()));
 
     return (
@@ -110,6 +113,92 @@ export default function Components() {
                         )}
                     </Field>
                     <FileUpload label="Passport photo" value={file} onChange={setFile} />
+                </div>
+            </Section>
+
+            <Section title="Dropdowns">
+                <div className="grid w-full max-w-form grid-cols-2 gap-4">
+                    <Field label="Faculty">
+                        {(props) => (
+                            <Select
+                                id={props.id}
+                                placeholder="Choose a faculty"
+                                heading="Faculties"
+                                searchPlaceholder="Search faculties"
+                                searchable
+                                value={faculty}
+                                onChange={setFaculty}
+                                options={[
+                                    {
+                                        value: 1,
+                                        label: 'Faculty of Science',
+                                        hint: '9 depts',
+                                        swatch: 'var(--color-cat-blue-text)',
+                                    },
+                                    {
+                                        value: 2,
+                                        label: 'Faculty of Arts',
+                                        hint: '7 depts',
+                                        swatch: 'var(--color-cat-rose-text)',
+                                    },
+                                    {
+                                        value: 3,
+                                        label: 'College of Technology',
+                                        hint: '6 depts',
+                                        swatch: 'var(--color-cat-teal-text)',
+                                    },
+                                    {
+                                        value: 4,
+                                        label: 'Faculty of Law',
+                                        description: 'Not set up yet',
+                                        swatch: '',
+                                        disabled: true,
+                                    },
+                                ]}
+                            />
+                        )}
+                    </Field>
+                    <Field label="Levels">
+                        {(props) => (
+                            <MultiSelect
+                                id={props.id}
+                                placeholder="Any level"
+                                heading="Levels"
+                                value={levels}
+                                onChange={setLevels}
+                                options={[100, 200, 300, 400].map((level) => ({
+                                    value: level,
+                                    label: `Level ${level}`,
+                                    hint: (4000 - level * 3).toLocaleString(),
+                                }))}
+                            />
+                        )}
+                    </Field>
+                    <Field label="Department" error="Pick a department to continue">
+                        {(props) => (
+                            <Select
+                                id={props.id}
+                                invalid={props.invalid}
+                                aria-describedby={props.describedBy}
+                                placeholder="Choose a department"
+                                value={0}
+                                onChange={() => undefined}
+                                options={[]}
+                            />
+                        )}
+                    </Field>
+                    <Field label="Programme">
+                        {(props) => (
+                            <Select
+                                id={props.id}
+                                disabled
+                                placeholder="Pick a department first"
+                                value={0}
+                                onChange={() => undefined}
+                                options={[]}
+                            />
+                        )}
+                    </Field>
                 </div>
             </Section>
 

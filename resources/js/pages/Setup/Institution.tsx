@@ -5,9 +5,10 @@ import { type ReactNode, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
-import { Field, SelectInput, TextInput } from '@/components/Field';
+import { Field, TextInput } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
 import { Panel } from '@/components/RecordPage';
+import { Select } from '@/components/Select';
 import { StaffLayout } from '@/layouts/StaffLayout';
 import { cn } from '@/lib/cn';
 import { type Locale, type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -367,19 +368,17 @@ function Languages({ form }: { form: SettingsForm }) {
                 </fieldset>
                 <Field label={t('setup.defaultLocale')} error={form.errors.default_locale}>
                     {(field) => (
-                        <SelectInput
+                        <Select<Locale>
                             id={field.id}
                             invalid={field.invalid}
                             className="max-w-60"
                             value={form.data.default_locale}
-                            onChange={(event) => form.setData('default_locale', event.target.value as Locale)}
-                        >
-                            {form.data.languages.map((language) => (
-                                <option key={language} value={language}>
-                                    {languageName(language)}
-                                </option>
-                            ))}
-                        </SelectInput>
+                            onChange={(locale) => form.setData('default_locale', locale)}
+                            options={form.data.languages.map((language) => ({
+                                value: language,
+                                label: languageName(language),
+                            }))}
+                        />
                     )}
                 </Field>
                 <Field

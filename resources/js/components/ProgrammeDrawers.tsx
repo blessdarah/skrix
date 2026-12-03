@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/Button';
 import { Drawer } from '@/components/Drawer';
-import { Field, SelectInput, TextArea, TextInput } from '@/components/Field';
+import { departmentSwatch } from '@/components/Catalogue';
+import { Field, TextArea, TextInput } from '@/components/Field';
+import { Select } from '@/components/Select';
 import type { Status } from '@/components/StatusBadge';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
@@ -140,18 +142,20 @@ export function ProgrammeDrawer({
         >
             <Field label={t('academics.department')} error={form.errors.department_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select
                         id={field.id}
                         invalid={field.invalid}
                         value={form.data.department_id}
-                        onChange={(event) => form.setData('department_id', Number(event.target.value))}
-                    >
-                        {departments.map((d) => (
-                            <option key={d.id} value={d.id}>
-                                {d.code} · {d.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(id) => form.setData('department_id', id)}
+                        heading={t('academics.departments')}
+                        options={departments.map((d) => ({
+                            value: d.id,
+                            label: d.name,
+                            hint: d.code,
+                            keywords: d.code,
+                            swatch: departmentSwatch(d.id),
+                        }))}
+                    />
                 )}
             </Field>
             {text('code', t('academics.code'))}
@@ -159,18 +163,16 @@ export function ProgrammeDrawer({
             {text('name_fr', t('academics.nameFr'))}
             <Field label={t('academics.cycle')} error={form.errors.cycle}>
                 {(field) => (
-                    <SelectInput
+                    <Select<Cycle>
                         id={field.id}
                         invalid={field.invalid}
                         value={form.data.cycle}
-                        onChange={(event) => form.setData('cycle', event.target.value as Cycle)}
-                    >
-                        {cycles.map((cycle) => (
-                            <option key={cycle} value={cycle}>
-                                {t(`academics.cycles.${cycle}` as TranslationKey)}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(cycle) => form.setData('cycle', cycle)}
+                        options={cycles.map((cycle) => ({
+                            value: cycle,
+                            label: t(`academics.cycles.${cycle}` as TranslationKey),
+                        }))}
+                    />
                 )}
             </Field>
             <div className="grid grid-cols-2 gap-3">
@@ -317,36 +319,38 @@ export function CurriculumDrawer({
             </Field>
             <Field label={t('academics.option')} error={form.errors.programme_option_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select<number | null>
                         id={field.id}
                         invalid={field.invalid}
-                        value={form.data.programme_option_id ?? ''}
-                        onChange={(event) => form.setData('programme_option_id', Number(event.target.value) || null)}
-                    >
-                        <option value="">{t('academics.allOptions')}</option>
-                        {(programme.options ?? []).map((option) => (
-                            <option key={option.id} value={option.id}>
-                                {option.code} · {option.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        value={form.data.programme_option_id}
+                        onChange={(id) => form.setData('programme_option_id', id)}
+                        options={[
+                            { value: null, label: t('academics.allOptions') },
+                            ...(programme.options ?? []).map((option) => ({
+                                value: option.id,
+                                label: option.name,
+                                hint: option.code,
+                                keywords: option.code,
+                            })),
+                        ]}
+                    />
                 )}
             </Field>
             <Field label={t('academics.copyFrom')} error={form.errors.copy_from_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select<number | null>
                         id={field.id}
                         invalid={field.invalid}
-                        value={form.data.copy_from_id ?? ''}
-                        onChange={(event) => form.setData('copy_from_id', Number(event.target.value) || null)}
-                    >
-                        <option value="">{t('academics.startEmpty')}</option>
-                        {existing.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {t('academics.intake', { year: c.intake_year })} · {optionLabel(c.programme_option_id)}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        value={form.data.copy_from_id}
+                        onChange={(id) => form.setData('copy_from_id', id)}
+                        options={[
+                            { value: null, label: t('academics.startEmpty') },
+                            ...existing.map((c) => ({
+                                value: c.id,
+                                label: `${t('academics.intake', { year: c.intake_year })} · ${optionLabel(c.programme_option_id)}`,
+                            })),
+                        ]}
+                    />
                 )}
             </Field>
         </FormDrawer>

@@ -6,8 +6,9 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
-import { Field, SelectInput, TextInput } from '@/components/Field';
+import { Field, TextInput } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
+import { Select } from '@/components/Select';
 import { ToneBadge } from '@/components/StatusBadge';
 import { AcademicsLayout } from '@/layouts/StaffLayout';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -331,18 +332,16 @@ function FacultyDrawer({
         >
             <Field label={t('academics.kind')} error={form.errors.kind}>
                 {(field) => (
-                    <SelectInput
+                    <Select<Kind>
                         id={field.id}
                         invalid={field.invalid}
                         value={form.data.kind}
-                        onChange={(event) => form.setData('kind', event.target.value as Kind)}
-                    >
-                        {(['faculty', 'school', 'institute'] as const).map((kind) => (
-                            <option key={kind} value={kind}>
-                                {t(`academics.kinds.${kind}`)}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(kind) => form.setData('kind', kind)}
+                        options={(['faculty', 'school', 'institute'] as const).map((kind) => ({
+                            value: kind,
+                            label: t(`academics.kinds.${kind}`),
+                        }))}
+                    />
                 )}
             </Field>
             <Field label={t('academics.code')} error={form.errors.code}>
@@ -378,19 +377,21 @@ function FacultyDrawer({
             </Field>
             <Field label={t('academics.campus')} error={form.errors.campus_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select<number | null>
                         id={field.id}
                         invalid={field.invalid}
-                        value={form.data.campus_id ?? ''}
-                        onChange={(event) => form.setData('campus_id', Number(event.target.value) || null)}
-                    >
-                        <option value="">{t('academics.none')}</option>
-                        {campuses.map((campus) => (
-                            <option key={campus.id} value={campus.id}>
-                                {campus.code} · {campus.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        value={form.data.campus_id}
+                        onChange={(id) => form.setData('campus_id', id)}
+                        options={[
+                            { value: null, label: t('academics.none') },
+                            ...campuses.map((campus) => ({
+                                value: campus.id,
+                                label: campus.name,
+                                hint: campus.code,
+                                keywords: campus.code,
+                            })),
+                        ]}
+                    />
                 )}
             </Field>
             {form.data.kind === 'institute' && (
@@ -443,18 +444,18 @@ function DepartmentDrawer({
         >
             <Field label={t('academics.faculty')} error={form.errors.faculty_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select
                         id={field.id}
                         invalid={field.invalid}
                         value={form.data.faculty_id}
-                        onChange={(event) => form.setData('faculty_id', Number(event.target.value))}
-                    >
-                        {faculties.map((faculty) => (
-                            <option key={faculty.id} value={faculty.id}>
-                                {faculty.code} · {faculty.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(id) => form.setData('faculty_id', id)}
+                        options={faculties.map((faculty) => ({
+                            value: faculty.id,
+                            label: faculty.name,
+                            hint: faculty.code,
+                            keywords: faculty.code,
+                        }))}
+                    />
                 )}
             </Field>
             <Field label={t('academics.code')} error={form.errors.code}>
@@ -517,19 +518,14 @@ function AppointmentDrawer({
         >
             <Field label={t('academics.person')} hint={t('academics.appointHint')} error={form.errors.user_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select
                         id={field.id}
                         aria-describedby={field.describedBy}
                         invalid={field.invalid}
                         value={form.data.user_id}
-                        onChange={(event) => form.setData('user_id', Number(event.target.value))}
-                    >
-                        {people.map((person) => (
-                            <option key={person.id} value={person.id}>
-                                {person.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(id) => form.setData('user_id', id)}
+                        options={people.map((person) => ({ value: person.id, label: person.name }))}
+                    />
                 )}
             </Field>
             {form.errors.unit_id && <p className="text-xs text-danger">{form.errors.unit_id}</p>}

@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { type Segment, SegmentedTabs } from '@/components/SegmentedTabs';
+import { Select } from '@/components/Select';
 import { cn } from '@/lib/cn';
 import { useTranslation } from '@/lib/i18n';
 
@@ -269,23 +270,19 @@ function PaginationFooter({
     return (
         <div className="flex items-center gap-4 border-t border-border px-4 py-3 text-sm text-text-muted">
             <span className="grow">{note}</span>
-            <label className="flex items-center gap-2">
+            <span className="flex items-center gap-2">
                 {t('common.rows')}
-                <span className="relative">
-                    <select
-                        value={perPage}
-                        onChange={(event) => onPerPage?.(Number(event.target.value))}
-                        className="h-7 appearance-none rounded-sm border border-sand-300 bg-bg pr-6 pl-2 font-semibold text-text"
-                    >
-                        {[25, 50, 100].map((size) => (
-                            <option key={size} value={size}>
-                                {size}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 size-3.5" />
-                </span>
-            </label>
+                <Select
+                    aria-label={t('common.rows')}
+                    value={perPage}
+                    onChange={(size) => onPerPage?.(size)}
+                    options={[25, 50, 100].map((size) => ({ value: size, label: String(size) }))}
+                    triggerClassName="flex h-7 items-center gap-1 rounded-sm border border-sand-300 bg-bg pr-1.5 pl-2 font-semibold text-text"
+                >
+                    {perPage}
+                    <ChevronDown aria-hidden className="size-3.5" />
+                </Select>
+            </span>
             <div className="flex items-center gap-3">
                 <span className="tabular-nums">{t('common.rangeOf', { from, to, total: total.toLocaleString() })}</span>
                 <div className="flex gap-1">

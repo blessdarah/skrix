@@ -3,11 +3,12 @@ import { BookOpen, CircleCheck, Pencil, Plus, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { CodePill, DepartmentBadge } from '@/components/Catalogue';
+import { CodePill, DepartmentBadge, departmentSwatch } from '@/components/Catalogue';
 import { type Course, CourseDrawer, type CourseFormProps } from '@/components/CourseDrawer';
 import { Glance } from '@/components/Glance';
 import { PageHeader } from '@/components/PageHeader';
 import { RecordsTable } from '@/components/RecordsTable';
+import { Select } from '@/components/Select';
 import { Presence } from '@/components/Drawer';
 import { useTranslation } from '@/lib/i18n';
 import { AcademicsLayout } from '@/layouts/StaffLayout';
@@ -128,23 +129,23 @@ export default function Courses({ courses, equivalents, usedIn, glance, filters,
                     }}
                     addFilter={
                         !department && (
-                            <label className="relative flex h-7 items-center rounded-md border border-dashed border-sand-400 px-2.5 text-sm text-text hover:bg-white">
+                            <Select<number | null>
+                                aria-label={t('academics.department')}
+                                value={null}
+                                onChange={(id) => id && visit({ search, department_id: id })}
+                                heading={t('academics.departments')}
+                                options={departments.map((d) => ({
+                                    value: d.id,
+                                    label: d.name,
+                                    hint: d.code,
+                                    keywords: d.code,
+                                    swatch: departmentSwatch(d.id),
+                                }))}
+                                triggerClassName="flex h-7 items-center rounded-md border border-dashed border-sand-400 px-2.5 text-sm text-text hover:bg-white"
+                            >
                                 <Plus className="mr-1 size-3" aria-hidden />
                                 {t('table.filter')}
-                                <select
-                                    aria-label={t('academics.department')}
-                                    className="absolute inset-0 cursor-pointer opacity-0"
-                                    value=""
-                                    onChange={(event) => visit({ search, department_id: Number(event.target.value) })}
-                                >
-                                    <option value="">{t('academics.department')}</option>
-                                    {departments.map((d) => (
-                                        <option key={d.id} value={d.id}>
-                                            {d.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
+                            </Select>
                         )
                     }
                     summary={t('academics.courseCount', { count: courses.total })}

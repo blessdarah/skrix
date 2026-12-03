@@ -3,7 +3,7 @@ import { GraduationCap, Info, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { CurriculumStatus, DotPill } from '@/components/Catalogue';
+import { CurriculumStatus, DotPill, departmentSwatch } from '@/components/Catalogue';
 import { PageHeader } from '@/components/PageHeader';
 import {
     type Cycle,
@@ -13,6 +13,7 @@ import {
     type Summary,
 } from '@/components/ProgrammeDrawers';
 import { RecordsTable } from '@/components/RecordsTable';
+import { Select } from '@/components/Select';
 import { Presence } from '@/components/Drawer';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -147,23 +148,23 @@ export default function Programmes({ programmes, curricula, departments, editabl
                     }}
                     addFilter={
                         !department && (
-                            <label className="relative flex h-7 items-center rounded-md border border-dashed border-sand-400 px-2.5 text-sm text-text hover:bg-white">
+                            <Select<number | null>
+                                aria-label={t('academics.department')}
+                                value={null}
+                                onChange={(id) => id && setDepartmentId(id)}
+                                heading={t('academics.departments')}
+                                options={departments.map((d) => ({
+                                    value: d.id,
+                                    label: d.name,
+                                    hint: d.code,
+                                    keywords: d.code,
+                                    swatch: departmentSwatch(d.id),
+                                }))}
+                                triggerClassName="flex h-7 items-center rounded-md border border-dashed border-sand-400 px-2.5 text-sm text-text hover:bg-white"
+                            >
                                 <Plus className="mr-1 size-3" aria-hidden />
                                 {t('table.filter')}
-                                <select
-                                    aria-label={t('academics.department')}
-                                    className="absolute inset-0 cursor-pointer opacity-0"
-                                    value=""
-                                    onChange={(event) => setDepartmentId(Number(event.target.value))}
-                                >
-                                    <option value="">{t('academics.department')}</option>
-                                    {departments.map((d) => (
-                                        <option key={d.id} value={d.id}>
-                                            {d.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
+                            </Select>
                         )
                     }
                     summary={t('academics.programmeCount', { count: shown.length })}

@@ -23,7 +23,12 @@
         "french": "Français",
         "signIn": "Sign in",
         "show": "Show",
-        "hide": "Hide"
+        "hide": "Hide",
+        "selectAll": "Select all",
+        "apply": "Apply · {count}",
+        "noMatches": "Nothing matches “{query}”",
+        "choose": "Choose…",
+        "remove": "Remove {label}"
     },
     "staff": {
         "zones": {
@@ -644,6 +649,7 @@
         "pass": "pass",
         "fail": "fail",
         "scaleInfo": "Saving changes the scale for marks entered from now on; published results keep the grades they were given.",
-        "backToRules": "Back to academic rules"
+        "backToRules": "Back to academic rules",
+        "departments": "Departments"
     }
 }

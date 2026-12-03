@@ -19,6 +19,7 @@ import { type ApprovalStep, ApprovalTimeline } from '@/components/ApprovalTimeli
 import { Button } from '@/components/Button';
 import { CodePill, departmentTone, DotPill } from '@/components/Catalogue';
 import { Drawer, Modal, Presence } from '@/components/Drawer';
+import { Select } from '@/components/Select';
 import { EmptyState } from '@/components/EmptyState';
 import { Field, TextArea, TextInput } from '@/components/Field';
 import { Glance } from '@/components/Glance';
@@ -280,7 +281,17 @@ export default function Programme(props: Props) {
                     (curriculum ? (
                         <div className="flex flex-col gap-4">
                             <div className="flex flex-wrap items-center gap-3">
-                                <label className="relative flex h-10 items-center gap-2 rounded-md border border-sand-300 bg-bg pr-9 pl-3 shadow-raised">
+                                <Select
+                                    aria-label={t('academics.intakeLabel')}
+                                    value={curriculum.id}
+                                    onChange={(id) => router.visit(`/staff/academics/curricula/${id}`)}
+                                    options={intakes.map((intake) => ({
+                                        value: intake.id,
+                                        label: `${t('academics.intake', { year: intake.intake_year })}${intake.option ? ` · ${intake.option}` : ''}`,
+                                        hint: t(`academics.curriculumStatuses.${intake.status}` as TranslationKey),
+                                    }))}
+                                    triggerClassName="relative flex h-10 items-center gap-2 rounded-md border border-sand-300 bg-bg pr-9 pl-3 shadow-raised"
+                                >
                                     <span className="font-mono text-sm font-semibold">{curriculum.intake_year}</span>
                                     <span className="text-base">
                                         {t(`academics.curriculumStatuses.${curriculum.status}` as TranslationKey)}
@@ -290,23 +301,7 @@ export default function Programme(props: Props) {
                                         className="pointer-events-none absolute right-3 size-4 text-text-subtle"
                                         aria-hidden
                                     />
-                                    <select
-                                        aria-label={t('academics.intakeLabel')}
-                                        className="absolute inset-0 cursor-pointer opacity-0"
-                                        value={curriculum.id}
-                                        onChange={(event) =>
-                                            router.visit(`/staff/academics/curricula/${event.target.value}`)
-                                        }
-                                    >
-                                        {intakes.map((intake) => (
-                                            <option key={intake.id} value={intake.id}>
-                                                {t('academics.intake', { year: intake.intake_year })} ·{' '}
-                                                {t(`academics.curriculumStatuses.${intake.status}` as TranslationKey)}
-                                                {intake.option ? ` · ${intake.option}` : ''}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
+                                </Select>
                                 {canManage && (
                                     <Button
                                         icon={<Plus className="size-4" />}

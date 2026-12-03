@@ -21,6 +21,11 @@ export function departmentTone(id: number) {
     return toneClasses[tones[id % tones.length]];
 }
 
+/** The department's colour as a solid swatch, for dropdown options. */
+export function departmentSwatch(id: number) {
+    return `var(--color-cat-${tones[id % tones.length]}-text)`;
+}
+
 export function DepartmentBadge({ department }: { department: { id: number; name: string } }) {
     return (
         <span

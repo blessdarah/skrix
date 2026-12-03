@@ -3,9 +3,10 @@ import { Info, Plus, Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { departmentTone } from '@/components/Catalogue';
+import { departmentSwatch } from '@/components/Catalogue';
 import { Drawer } from '@/components/Drawer';
-import { Field, SelectInput, TextInput } from '@/components/Field';
+import { Field, TextInput } from '@/components/Field';
+import { Select } from '@/components/Select';
 import { cn } from '@/lib/cn';
 import { useTranslation } from '@/lib/i18n';
 
@@ -83,7 +84,6 @@ export function CourseDrawer({
         })),
         equivalents,
     });
-    const department = departments.find((d) => d.id === form.data.department_id);
     const pickable = options.filter((option) => option.id !== course?.id);
     const errorCount = Object.keys(form.errors).length;
 
@@ -187,32 +187,22 @@ export function CourseDrawer({
                 error={form.errors.department_id}
             >
                 {(field) => (
-                    <div className="relative">
-                        {department && (
-                            <span
-                                className={cn(
-                                    'pointer-events-none absolute top-1/2 left-2.5 z-10 -translate-y-1/2 rounded-sm px-1.5 font-mono text-xs',
-                                    departmentTone(department.id),
-                                )}
-                            >
-                                {department.code}
-                            </span>
-                        )}
-                        <SelectInput
-                            id={field.id}
-                            invalid={field.invalid}
-                            disabled={readOnly}
-                            style={department ? { paddingLeft: 64 } : undefined}
-                            value={form.data.department_id}
-                            onChange={(event) => form.setData('department_id', Number(event.target.value))}
-                        >
-                            {choices.map((d) => (
-                                <option key={d.id} value={d.id}>
-                                    {d.faculty ? `${d.name} · ${d.faculty.name}` : d.name}
-                                </option>
-                            ))}
-                        </SelectInput>
-                    </div>
+                    <Select
+                        id={field.id}
+                        invalid={field.invalid}
+                        disabled={readOnly}
+                        value={form.data.department_id}
+                        onChange={(id) => form.setData('department_id', id)}
+                        heading={t('academics.departments')}
+                        options={choices.map((d) => ({
+                            value: d.id,
+                            label: d.name,
+                            description: d.faculty?.name,
+                            hint: d.code,
+                            keywords: d.code,
+                            swatch: departmentSwatch(d.id),
+                        }))}
+                    />
                 )}
             </Field>
 
@@ -259,23 +249,20 @@ export function CourseDrawer({
                 error={form.errors.coordinator_id}
             >
                 {(field) => (
-                    <SelectInput
+                    <Select<number | null>
                         id={field.id}
                         invalid={field.invalid}
                         disabled={readOnly}
-                        value={form.data.coordinator_id ?? ''}
-                        onChange={(event) => form.setData('coordinator_id', Number(event.target.value) || null)}
-                    >
-                        <option value="">{t('academics.none')}</option>
-                        {(readOnly && course?.coordinator
-                            ? [{ id: course.coordinator_id ?? 0, name: course.coordinator.name }]
-                            : people
-                        ).map((person) => (
-                            <option key={person.id} value={person.id}>
-                                {person.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        value={form.data.coordinator_id}
+                        onChange={(id) => form.setData('coordinator_id', id)}
+                        options={[
+                            { value: null, label: t('academics.none') },
+                            ...(readOnly && course?.coordinator
+                                ? [{ id: course.coordinator_id ?? 0, name: course.coordinator.name }]
+                                : people
+                            ).map((person) => ({ value: person.id, label: person.name })),
+                        ]}
+                    />
                 )}
             </Field>
 
