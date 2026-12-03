@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -8,6 +9,7 @@ import (
 
 	"app/access"
 	"app/calendar"
+	"app/fees"
 	"app/models"
 )
 
@@ -62,6 +64,44 @@ func academicsPanel(r *web.Request) (map[string]any, error) {
 		"scope":       scope,
 		"semester":    semester,
 		"openWindows": openWindows,
+	}, nil
+}
+
+// moneyPanel feeds the Money context panel.
+func moneyPanel(r *web.Request) (map[string]any, error) {
+	visible, err := fees.Visible(r)
+	if err != nil {
+		return nil, err
+	}
+	structures := 0
+	year, err := calendar.Current(r)
+	if err != nil {
+		return nil, err
+	}
+	var semester *semesterProgress
+	if year != nil {
+		if structures, err = visible.WhereEq("academic_year_id", year.ID).Count(r); err != nil {
+			return nil, err
+		}
+		if semester, err = currentSemester(r, year.ID); err != nil {
+			return nil, err
+		}
+	}
+	scope, err := scopeName(r)
+	if err != nil {
+		return nil, err
+	}
+
+	canEdit, err := auth.Can(r, access.CanUniversityWide(r, models.Finance, models.Approve))
+	if err != nil {
+		return nil, err
+	}
+
+	return map[string]any{
+		"counts":   map[string]int{"feeStructures": structures},
+		"scope":    scope,
+		"semester": semester,
+		"canEdit":  canEdit,
 	}, nil
 }
 
