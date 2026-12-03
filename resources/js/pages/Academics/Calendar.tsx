@@ -3,7 +3,7 @@ import { CalendarDays, Pencil, Plus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { Drawer } from '@/components/Drawer';
+import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
 import { Field, SelectInput, TextInput } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
@@ -219,19 +219,23 @@ export default function Calendar({ years, faculties, windowKinds, now, canEdit }
                 ))}
             </div>
 
-            {editing?.type === 'year' && <YearDrawer year={editing.year} onClose={close} />}
-            {editing?.type === 'semester' && (
-                <SemesterDrawer year={editing.year} semester={editing.semester} onClose={close} />
-            )}
-            {editing?.type === 'window' && (
-                <WindowDrawer
-                    year={editing.year}
-                    window={editing.window}
-                    faculties={faculties}
-                    windowKinds={windowKinds}
-                    onClose={close}
-                />
-            )}
+            <Presence when={editing?.type === 'year' && editing}>
+                {(editing) => <YearDrawer year={editing.year} onClose={close} />}
+            </Presence>
+            <Presence when={editing?.type === 'semester' && editing}>
+                {(editing) => <SemesterDrawer year={editing.year} semester={editing.semester} onClose={close} />}
+            </Presence>
+            <Presence when={editing?.type === 'window' && editing}>
+                {(editing) => (
+                    <WindowDrawer
+                        year={editing.year}
+                        window={editing.window}
+                        faculties={faculties}
+                        windowKinds={windowKinds}
+                        onClose={close}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

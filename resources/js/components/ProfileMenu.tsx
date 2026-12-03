@@ -3,6 +3,7 @@ import { Check, LogOut, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { cn } from '@/lib/cn';
 import { useTranslation } from '@/lib/i18n';
 import { roleLabel } from '@/lib/roles';
@@ -11,9 +12,12 @@ import { roleLabel } from '@/lib/roles';
 export function ProfileMenu({
     placement = 'bottom-end',
     dark = false,
+    language = false,
 }: {
     placement?: 'bottom-end' | 'right-end';
     dark?: boolean;
+    /** Staff pages have no language switch of their own, so it lives here. */
+    language?: boolean;
 }) {
     const { t } = useTranslation();
     const { auth } = usePage().props;
@@ -115,6 +119,12 @@ export function ProfileMenu({
                             );
                         })}
                     </div>
+                    {language && (
+                        <div className="flex items-center justify-between border-t border-border px-3 py-2.5">
+                            <span className="text-base">{t('common.language')}</span>
+                            <LanguageToggle />
+                        </div>
+                    )}
                     <div className="border-t border-border pt-1.5">
                         <button
                             type="button"

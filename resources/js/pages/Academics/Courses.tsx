@@ -8,6 +8,7 @@ import { type Course, CourseDrawer, type CourseFormProps } from '@/components/Co
 import { Glance } from '@/components/Glance';
 import { PageHeader } from '@/components/PageHeader';
 import { RecordsTable } from '@/components/RecordsTable';
+import { Presence } from '@/components/Drawer';
 import { useTranslation } from '@/lib/i18n';
 import { AcademicsLayout } from '@/layouts/StaffLayout';
 
@@ -248,14 +249,16 @@ export default function Courses({ courses, equivalents, usedIn, glance, filters,
                 />
             </div>
 
-            {editing && (
-                <CourseDrawer
-                    {...formProps}
-                    course={editing === 'new' ? null : editing}
-                    equivalents={editing === 'new' ? [] : (equivalents[editing.id] ?? [])}
-                    onClose={() => setEditing(null)}
-                />
-            )}
+            <Presence when={editing}>
+                {(editing) => (
+                    <CourseDrawer
+                        {...formProps}
+                        course={editing === 'new' ? null : editing}
+                        equivalents={editing === 'new' ? [] : (equivalents[editing.id] ?? [])}
+                        onClose={() => setEditing(null)}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

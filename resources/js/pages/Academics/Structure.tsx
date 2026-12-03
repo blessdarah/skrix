@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
-import { Drawer } from '@/components/Drawer';
+import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
 import { Field, SelectInput, TextInput } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
@@ -212,18 +212,22 @@ export default function Structure({ faculties, deans, heads, campuses, people, c
                 )}
             </div>
 
-            {editing?.type === 'faculty' && (
-                <FacultyDrawer faculty={editing.faculty} campuses={campuses} onClose={close} />
-            )}
-            {editing?.type === 'department' && (
-                <DepartmentDrawer
-                    department={editing.department}
-                    facultyId={editing.facultyId}
-                    faculties={faculties}
-                    onClose={close}
-                />
-            )}
-            {editing?.type === 'appointment' && <AppointmentDrawer {...editing} people={people} onClose={close} />}
+            <Presence when={editing?.type === 'faculty' && editing}>
+                {(editing) => <FacultyDrawer faculty={editing.faculty} campuses={campuses} onClose={close} />}
+            </Presence>
+            <Presence when={editing?.type === 'department' && editing}>
+                {(editing) => (
+                    <DepartmentDrawer
+                        department={editing.department}
+                        facultyId={editing.facultyId}
+                        faculties={faculties}
+                        onClose={close}
+                    />
+                )}
+            </Presence>
+            <Presence when={editing?.type === 'appointment' && editing}>
+                {(editing) => <AppointmentDrawer {...editing} people={people} onClose={close} />}
+            </Presence>
         </>
     );
 }

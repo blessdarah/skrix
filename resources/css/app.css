@@ -234,4 +234,79 @@
     dialog[data-kind='modal']::backdrop {
         background-color: color-mix(in srgb, var(--color-sand-900) 24%, transparent);
     }
+
+    /* Drawers slide in from the right (up from the bottom on phones) and
+       modals rise slightly; the 220ms matches exitMs in Drawer.tsx. */
+    dialog[data-kind] {
+        transition:
+            translate 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            scale 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 220ms ease;
+    }
+
+    dialog[data-kind]::backdrop {
+        transition: opacity 220ms ease;
+    }
+
+    dialog[data-kind='drawer'][data-closing] {
+        translate: 100% 0;
+    }
+
+    dialog[data-kind='modal'][data-closing] {
+        opacity: 0;
+        scale: 0.96;
+        translate: 0 8px;
+    }
+
+    dialog[data-kind][data-closing]::backdrop {
+        opacity: 0;
+    }
+
+    @starting-style {
+        dialog[data-kind='drawer'][open] {
+            translate: 100% 0;
+        }
+
+        dialog[data-kind='modal'][open] {
+            opacity: 0;
+            scale: 0.96;
+            translate: 0 8px;
+        }
+
+        dialog[data-kind][open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    @media (width < 48rem) {
+        dialog[data-kind='drawer'][data-closing] {
+            translate: 0 100%;
+        }
+
+        @starting-style {
+            dialog[data-kind='drawer'][open] {
+                translate: 0 100%;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        dialog[data-kind],
+        dialog[data-kind][data-closing] {
+            translate: none;
+            scale: none;
+        }
+
+        @starting-style {
+            dialog[data-kind][open] {
+                translate: none;
+                scale: none;
+                opacity: 0;
+            }
+        }
+
+        dialog[data-kind][data-closing] {
+            opacity: 0;
+        }
+    }
 }

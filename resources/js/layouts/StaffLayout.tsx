@@ -16,7 +16,6 @@ import {
 import type { ReactNode } from 'react';
 
 import { AcademicsPanel } from '@/layouts/AcademicsPanel';
-import { LanguageToggle } from '@/components/LanguageToggle';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -68,12 +67,7 @@ export function StaffLayout({ children, panel }: { children: ReactNode; panel?: 
                     {panel}
                 </aside>
             )}
-            <main className="min-w-0 grow px-6 py-8 lg:px-10">
-                <div className="mb-6 flex justify-end">
-                    <LanguageToggle />
-                </div>
-                {children}
-            </main>
+            <main className="min-w-0 grow px-6 py-8 lg:px-10">{children}</main>
         </div>
     );
 }
@@ -126,7 +120,7 @@ function Rail() {
             <div className="mt-auto flex flex-col items-center gap-2 pt-4">
                 <RailButton label={t('common.help')} icon={CircleHelp} />
                 <RailButton label={t('common.notifications')} icon={Bell} />
-                <ProfileMenu placement="right-end" dark />
+                <ProfileMenu placement="right-end" dark language />
             </div>
         </nav>
     );

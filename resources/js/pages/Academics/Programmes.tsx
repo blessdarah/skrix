@@ -13,6 +13,7 @@ import {
     type Summary,
 } from '@/components/ProgrammeDrawers';
 import { RecordsTable } from '@/components/RecordsTable';
+import { Presence } from '@/components/Drawer';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 import { AcademicsLayout } from '@/layouts/StaffLayout';
@@ -289,14 +290,16 @@ export default function Programmes({ programmes, curricula, departments, editabl
                 />
             </div>
 
-            {editing && (
-                <ProgrammeDrawer
-                    programme={editing === 'new' ? null : editing}
-                    departments={departments.filter((d) => editable.includes(d.id))}
-                    cycles={cycles}
-                    onClose={() => setEditing(null)}
-                />
-            )}
+            <Presence when={editing}>
+                {(editing) => (
+                    <ProgrammeDrawer
+                        programme={editing === 'new' ? null : editing}
+                        departments={departments.filter((d) => editable.includes(d.id))}
+                        cycles={cycles}
+                        onClose={() => setEditing(null)}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

@@ -8,6 +8,7 @@ import { type Course as CourseRecord, CourseDrawer, type CourseFormProps } from 
 import { EmptyState } from '@/components/EmptyState';
 import { Breadcrumb } from '@/components/PageHeader';
 import { UnderlineTabs } from '@/components/UnderlineTabs';
+import { Presence } from '@/components/Drawer';
 import { useTranslation } from '@/lib/i18n';
 import { AcademicsLayout } from '@/layouts/StaffLayout';
 
@@ -296,14 +297,16 @@ export default function Course({ course, equivalents, linked, placements, histor
                     ))}
             </div>
 
-            {editing && (
-                <CourseDrawer
-                    {...formProps}
-                    course={course}
-                    equivalents={equivalents[course.id] ?? []}
-                    onClose={() => setEditing(false)}
-                />
-            )}
+            <Presence when={editing}>
+                {() => (
+                    <CourseDrawer
+                        {...formProps}
+                        course={course}
+                        equivalents={equivalents[course.id] ?? []}
+                        onClose={() => setEditing(false)}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

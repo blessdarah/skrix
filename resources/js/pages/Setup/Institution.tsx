@@ -3,7 +3,7 @@ import { Check, ImageUp, MapPin, Pencil, Plus } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { Drawer } from '@/components/Drawer';
+import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
 import { Field, SelectInput, TextInput } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
@@ -263,7 +263,11 @@ function Campuses({ campuses }: { campuses: Campus[] }) {
                     ))}
                 </ul>
             )}
-            {editing && <CampusDrawer campus={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+            <Presence when={editing}>
+                {(campus) => (
+                    <CampusDrawer campus={campus === 'new' ? null : campus} onClose={() => setEditing(null)} />
+                )}
+            </Presence>
         </Panel>
     );
 }

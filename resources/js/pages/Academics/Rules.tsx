@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react';
 
 import { type Band, bandTone, type Rules, type RulesProps, useRulesForm } from '@/components/AcademicRules';
 import { Button } from '@/components/Button';
-import { Drawer } from '@/components/Drawer';
+import { Drawer, Presence } from '@/components/Drawer';
 import { Field, TextInput } from '@/components/Field';
 import { Breadcrumb } from '@/components/PageHeader';
 import { cn } from '@/lib/cn';
@@ -257,7 +257,11 @@ export default function RulesPage({ rules, bands, canEdit }: RulesProps) {
                 </div>
             </div>
 
-            {editing && <RulesDrawer section={editing} rules={rules} bands={bands} onClose={() => setEditing(null)} />}
+            <Presence when={editing}>
+                {(section) => (
+                    <RulesDrawer section={section} rules={rules} bands={bands} onClose={() => setEditing(null)} />
+                )}
+            </Presence>
         </>
     );
 }

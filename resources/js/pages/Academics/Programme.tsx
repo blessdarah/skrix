@@ -18,7 +18,7 @@ import { useState } from 'react';
 import { type ApprovalStep, ApprovalTimeline } from '@/components/ApprovalTimeline';
 import { Button } from '@/components/Button';
 import { CodePill, departmentTone, DotPill } from '@/components/Catalogue';
-import { Drawer, Modal } from '@/components/Drawer';
+import { Drawer, Modal, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
 import { Field, TextArea, TextInput } from '@/components/Field';
 import { Glance } from '@/components/Glance';
@@ -453,61 +453,77 @@ export default function Programme(props: Props) {
                     ))}
             </div>
 
-            {editing?.type === 'programme' && (
-                <ProgrammeDrawer
-                    programme={programme}
-                    departments={props.departments}
-                    cycles={props.cycles}
-                    onClose={close}
-                />
-            )}
-            {editing?.type === 'option' && (
-                <OptionDrawer programme={programme} option={editing.option} onClose={close} />
-            )}
-            {editing?.type === 'curriculum' && (
-                <CurriculumDrawer
-                    programme={programme}
-                    existing={intakes.map((i) => ({
-                        id: i.id,
-                        programme_id: programme.id,
-                        programme_option_id: i.programme_option_id,
-                        intake_year: i.intake_year,
-                        status: i.status as never,
-                    }))}
-                    onClose={close}
-                />
-            )}
-            {editing?.type === 'add' && curriculum && (
-                <AddCoursesDrawer
-                    programme={programme.name}
-                    curriculum={curriculum}
-                    slot={editing.slot}
-                    rules={rules}
-                    courses={(props.courses ?? []).filter((c) => !entries.some((e) => e.course_id === c.id))}
-                    onClose={close}
-                />
-            )}
-            {editing?.type === 'limits' && curriculum && (
-                <LimitsDrawer
-                    curriculumId={curriculum.id}
-                    slot={editing.slot}
-                    term={curriculum.terms?.find(
-                        (x) => x.level === editing.slot.level && x.semester === editing.slot.semester,
-                    )}
-                    rules={rules}
-                    onClose={close}
-                />
-            )}
-            {editing?.type === 'submit' && curriculum && (
-                <SubmitModal
-                    curriculum={curriculum}
-                    department={department}
-                    courses={entries.length}
-                    credits={totalCredits}
-                    resubmit={curriculum.status === 'returned'}
-                    onClose={close}
-                />
-            )}
+            <Presence when={editing?.type === 'programme' && editing}>
+                {() => (
+                    <ProgrammeDrawer
+                        programme={programme}
+                        departments={props.departments}
+                        cycles={props.cycles}
+                        onClose={close}
+                    />
+                )}
+            </Presence>
+            <Presence when={editing?.type === 'option' && editing}>
+                {(editing) => <OptionDrawer programme={programme} option={editing.option} onClose={close} />}
+            </Presence>
+            <Presence when={editing?.type === 'curriculum' && editing}>
+                {() => (
+                    <CurriculumDrawer
+                        programme={programme}
+                        existing={intakes.map((i) => ({
+                            id: i.id,
+                            programme_id: programme.id,
+                            programme_option_id: i.programme_option_id,
+                            intake_year: i.intake_year,
+                            status: i.status as never,
+                        }))}
+                        onClose={close}
+                    />
+                )}
+            </Presence>
+            <Presence when={editing?.type === 'add' && editing}>
+                {(editing) =>
+                    curriculum && (
+                        <AddCoursesDrawer
+                            programme={programme.name}
+                            curriculum={curriculum}
+                            slot={editing.slot}
+                            rules={rules}
+                            courses={(props.courses ?? []).filter((c) => !entries.some((e) => e.course_id === c.id))}
+                            onClose={close}
+                        />
+                    )
+                }
+            </Presence>
+            <Presence when={editing?.type === 'limits' && editing}>
+                {(editing) =>
+                    curriculum && (
+                        <LimitsDrawer
+                            curriculumId={curriculum.id}
+                            slot={editing.slot}
+                            term={curriculum.terms?.find(
+                                (x) => x.level === editing.slot.level && x.semester === editing.slot.semester,
+                            )}
+                            rules={rules}
+                            onClose={close}
+                        />
+                    )
+                }
+            </Presence>
+            <Presence when={editing?.type === 'submit' && editing}>
+                {() =>
+                    curriculum && (
+                        <SubmitModal
+                            curriculum={curriculum}
+                            department={department}
+                            courses={entries.length}
+                            credits={totalCredits}
+                            resubmit={curriculum.status === 'returned'}
+                            onClose={close}
+                        />
+                    )
+                }
+            </Presence>
         </>
     );
 }
