@@ -918,5 +918,173 @@
         "lockedTitle": "Verrouillée pendant l'examen du Recteur",
         "lockedLead": "Une grille approuvée ne change plus. Si le Recteur la renvoie, vous pourrez la modifier.",
         "oneStructure": "1 grille"
+    },
+    "scholarships": {
+        "title": "Bourses et exonérations",
+        "crumb": "Bourses",
+        "newScheme": "Nouveau programme",
+        "editScheme": "Modifier le programme",
+        "newSchemeLead": "Finances · {year} · soumis au Recteur avant usage",
+        "awardStudents": "Attribuer",
+        "search": "Rechercher un programme",
+        "summary": "{count} programmes · {amount} XAF budgétés",
+        "pendingCount": "{count} en attente du Recteur",
+        "scheme": "Programme",
+        "type": "Type",
+        "value": "Valeur",
+        "budgetCap": "Plafond XAF",
+        "fundedBy": "Financé par",
+        "university": "Université",
+        "sponsorPays": "Financé par le partenaire",
+        "active": "Actif",
+        "pending": "En attente",
+        "kinds": {
+            "percentage": "Pourcentage",
+            "fixed": "Montant fixe",
+            "full": "Exonération totale"
+        },
+        "kindLead": {
+            "percentage": "Déduit des frais couverts",
+            "fixed": "Déduit des frais couverts, dans la limite de leur total",
+            "full": "Tout sur les frais couverts"
+        },
+        "fields": {
+            "cgpa": "MPC",
+            "level": "Niveau",
+            "faculty": "Faculté",
+            "programme": "Filière",
+            "category": "Catégorie",
+            "gender": "Sexe"
+        },
+        "categories": {
+            "national": "Camerounais",
+            "cemac": "CEMAC",
+            "international": "International"
+        },
+        "genders": {
+            "female": "Féminin",
+            "male": "Masculin"
+        },
+        "renewals": {
+            "none": "Cette année seulement",
+            "yearly": "Chaque année",
+            "while_eligible": "Chaque année tant qu'éligible",
+            "whileCgpa": "Chaque année tant que la MPC reste ≥ {cgpa}"
+        },
+        "name": "Nom du programme",
+        "namePlaceholder": "Prix d'excellence du Doyen",
+        "typeAndValue": "Type et valeur",
+        "perStudentPerYear": "par étudiant et par an",
+        "feesCovered": "Frais couverts",
+        "latePenalty": "Pénalité de retard",
+        "whoIsEligible": "Qui est éligible",
+        "allMustHold": "Toutes les conditions doivent être vraies",
+        "anyone": "Tout étudiant peut être proposé.",
+        "where": "Où",
+        "and": "Et",
+        "condition": "Condition",
+        "comparison": "Comparaison",
+        "choose": "Choisir",
+        "addCondition": "Ajouter une condition",
+        "rulesHint": "La MPC et le niveau viennent de la scolarité après chaque publication des résultats.",
+        "renewal": "Renouvellement",
+        "budgetFor": "Plafond pour {year}",
+        "oneAward": "Une bourse vaut {amount} XAF.",
+        "fundedByHint": "Laissez vide pour le budget de l'université, ou nommez le partenaire.",
+        "universityBudget": "Budget de l'université",
+        "saveDraft": "Enregistrer le brouillon",
+        "submitForApproval": "Soumettre",
+        "savedAsDraft": "Brouillon jusqu'à l'approbation",
+        "noSchemes": "Aucun programme de bourses",
+        "noSchemesLead": "Un programme fixe qui est éligible, ce qui est déduit de quels frais et le budget. Les Doyens proposent, vous approuvez, et la réduction apparaît sur les factures.",
+        "createFirst": "Créer le premier programme",
+        "importAwards": "Importer des bourses",
+        "orStartFrom": "Ou partir d'un modèle",
+        "use": "Utiliser",
+        "templates": {
+            "merit": {
+                "badge": "Exonération totale",
+                "name": "Bourse d'excellence",
+                "lead": "100 % de la scolarité pour une MPC ≥ 3,6, renouvelable"
+            },
+            "staffChild": {
+                "badge": "Pourcentage",
+                "name": "Enfants du personnel",
+                "lead": "50 % de la scolarité pour les enfants du personnel"
+            },
+            "sponsor": {
+                "badge": "Partenaire",
+                "name": "Partenaire externe",
+                "lead": "Une entreprise ou une fondation finance la bourse"
+            }
+        },
+        "noAccess": "Vous n'avez pas accès aux bourses",
+        "noAccessLead": "Les bourses sont gérées par l'économat ; les Doyens proposent les étudiants.",
+        "backHome": "Retour à l'accueil",
+        "matrix": {
+            "whoCan": "Qui fait quoi",
+            "roles": {
+                "bursar": "Économe",
+                "dean": "Doyen",
+                "vc": "Recteur",
+                "lecturer": "Enseignant"
+            },
+            "create": "Créer ou modifier un programme",
+            "nominate": "Proposer des étudiants",
+            "approveAwards": "Approuver les bourses",
+            "revoke": "Retirer une bourse",
+            "see": "Voir bénéficiaires et montants",
+            "draftsIt": "Rédige",
+            "viewOnly": "Lecture seule",
+            "approves": "Approuve",
+            "no": "Non",
+            "yes": "Oui",
+            "ownFaculty": "Sa faculté",
+            "requests": "Demande",
+            "all": "Tout"
+        },
+        "discarded": "Brouillon supprimé.",
+        "saved": "Programme enregistré.",
+        "submitted": "Envoyé au Recteur.",
+        "edit": "Modifier",
+        "discard": "Supprimer le brouillon",
+        "discardTitle": "Supprimer ce brouillon ?",
+        "discardLead": "{name} n'a pas été soumis au Recteur ; il sera supprimé définitivement.",
+        "waitingForVC": "En attente du Recteur",
+        "waitingLead": "Aucune bourse ne peut être attribuée avant l'approbation. Le programme ne peut pas changer en attendant.",
+        "returnedTitle": "Renvoyé par le Recteur",
+        "returnedLead": "Apportez les modifications demandées dans la boîte de réception, puis soumettez à nouveau.",
+        "settings": "Paramètres",
+        "approvedByVC": "Approuvé par le Recteur",
+        "statusLead": {
+            "draft": "Brouillon · pas encore envoyé",
+            "submitted": "Chez le Recteur",
+            "returned": "Renvoyé pour modifications",
+            "approved": "Approuvé"
+        },
+        "from": "À partir de {year}",
+        "fixedValue": "{amount} XAF par étudiant",
+        "fullValue": "Exonération totale · 100 % de {items}",
+        "percentValue": "{value} % de {items}",
+        "awardsFit": "Place pour {count} bourses",
+        "capLead": "Les attributions s'arrêtent au plafond",
+        "renewalChecked": "Vérifié à la publication des résultats du semestre 2",
+        "fundedAndApprovals": "Financement et approbations",
+        "approvalChain": "Le Doyen propose → l'Économe approuve",
+        "tabs": {
+            "recipients": "Bénéficiaires",
+            "history": "Historique"
+        },
+        "noRecipients": "Aucun bénéficiaire",
+        "noRecipientsLead": "Une fois le programme approuvé par le Recteur, les Doyens proposent des étudiants et l'Économe les approuve.",
+        "noRecipientsApproved": "L'attribution s'ouvre avec les propositions, à venir.",
+        "steps": {
+            "proposed": "Proposé par l'Économe",
+            "vcApproves": "Approbation du Recteur"
+        },
+        "changes": {
+            "created": "Programme créé",
+            "updated": "Programme modifié"
+        }
     }
 }

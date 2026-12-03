@@ -918,5 +918,173 @@
         "lockedTitle": "Locked while it's with the Vice-Chancellor",
         "lockedLead": "Approved structures never change. If the Vice-Chancellor returns it, you can edit it again.",
         "oneStructure": "1 structure"
+    },
+    "scholarships": {
+        "title": "Scholarships and waivers",
+        "crumb": "Scholarships",
+        "newScheme": "New scheme",
+        "editScheme": "Edit scheme",
+        "newSchemeLead": "Money · {year} · goes to the Vice-Chancellor before use",
+        "awardStudents": "Award students",
+        "search": "Search schemes",
+        "summary": "{count} schemes · {amount} XAF budgeted",
+        "pendingCount": "{count} waiting for the Vice-Chancellor",
+        "scheme": "Scheme",
+        "type": "Type",
+        "value": "Value",
+        "budgetCap": "Budget cap XAF",
+        "fundedBy": "Funded by",
+        "university": "University",
+        "sponsorPays": "Sponsor pays",
+        "active": "Active",
+        "pending": "Pending",
+        "kinds": {
+            "percentage": "Percentage",
+            "fixed": "Fixed amount",
+            "full": "Full waiver"
+        },
+        "kindLead": {
+            "percentage": "Taken off the fees it covers",
+            "fixed": "Taken off the fees it covers, up to their total",
+            "full": "Everything on the fees it covers"
+        },
+        "fields": {
+            "cgpa": "CGPA",
+            "level": "Level",
+            "faculty": "Faculty",
+            "programme": "Programme",
+            "category": "Category",
+            "gender": "Gender"
+        },
+        "categories": {
+            "national": "Cameroonian",
+            "cemac": "CEMAC",
+            "international": "International"
+        },
+        "genders": {
+            "female": "Female",
+            "male": "Male"
+        },
+        "renewals": {
+            "none": "This year only",
+            "yearly": "Each year",
+            "while_eligible": "Each year while still eligible",
+            "whileCgpa": "Each year while CGPA stays ≥ {cgpa}"
+        },
+        "name": "Scheme name",
+        "namePlaceholder": "Dean's Science Excellence Award",
+        "typeAndValue": "Type and value",
+        "perStudentPerYear": "per student, per year",
+        "feesCovered": "Fee items it covers",
+        "latePenalty": "Late penalty",
+        "whoIsEligible": "Who is eligible",
+        "allMustHold": "All conditions must be true",
+        "anyone": "Any student can be nominated.",
+        "where": "Where",
+        "and": "And",
+        "condition": "Condition",
+        "comparison": "Comparison",
+        "choose": "Choose",
+        "addCondition": "Add condition",
+        "rulesHint": "CGPA and level are read from Academics after each results release.",
+        "renewal": "Renewal",
+        "budgetFor": "Budget cap for {year}",
+        "oneAward": "One award is {amount} XAF.",
+        "fundedByHint": "Leave empty for the university budget, or name the sponsor.",
+        "universityBudget": "University budget",
+        "saveDraft": "Save draft",
+        "submitForApproval": "Submit for approval",
+        "savedAsDraft": "Saved as a draft until approved",
+        "noSchemes": "No scholarship schemes yet",
+        "noSchemesLead": "A scheme sets who qualifies, how much is taken off which fees, and the budget. Deans nominate students, you approve, and the discount shows on their invoices.",
+        "createFirst": "Create first scheme",
+        "importAwards": "Import existing awards",
+        "orStartFrom": "Or start from a common scheme",
+        "use": "Use",
+        "templates": {
+            "merit": {
+                "badge": "Full waiver",
+                "name": "Merit award",
+                "lead": "100% tuition for CGPA ≥ 3.6, renews yearly"
+            },
+            "staffChild": {
+                "badge": "Percentage",
+                "name": "Staff child waiver",
+                "lead": "50% tuition for children of university staff"
+            },
+            "sponsor": {
+                "badge": "Sponsor pays",
+                "name": "External sponsor",
+                "lead": "A company or foundation funds the award"
+            }
+        },
+        "noAccess": "You don't have access to Scholarships",
+        "noAccessLead": "Scholarships are run by the Bursar's office, with Deans nominating students.",
+        "backHome": "Back to Home",
+        "matrix": {
+            "whoCan": "Who can do what",
+            "roles": {
+                "bursar": "Bursar",
+                "dean": "Dean",
+                "vc": "VC",
+                "lecturer": "Lecturer"
+            },
+            "create": "Create or change a scheme",
+            "nominate": "Nominate students",
+            "approveAwards": "Approve awards",
+            "revoke": "Revoke an award",
+            "see": "See recipients and amounts",
+            "draftsIt": "Drafts it",
+            "viewOnly": "View only",
+            "approves": "Approves",
+            "no": "No",
+            "yes": "Yes",
+            "ownFaculty": "Own faculty",
+            "requests": "Requests",
+            "all": "All"
+        },
+        "discarded": "Draft scheme discarded.",
+        "saved": "Scheme saved.",
+        "submitted": "Sent to the Vice-Chancellor.",
+        "edit": "Edit",
+        "discard": "Discard draft",
+        "discardTitle": "Discard this draft?",
+        "discardLead": "{name} hasn't been to the Vice-Chancellor, so it is deleted for good.",
+        "waitingForVC": "Waiting for the Vice-Chancellor",
+        "waitingLead": "Nobody can be awarded until the scheme is approved. It can't change while it waits.",
+        "returnedTitle": "Returned by the Vice-Chancellor",
+        "returnedLead": "Make the changes asked for in the inbox, then submit it again.",
+        "settings": "Scheme settings",
+        "approvedByVC": "Approved by the Vice-Chancellor",
+        "statusLead": {
+            "draft": "Draft · not sent yet",
+            "submitted": "With the Vice-Chancellor",
+            "returned": "Returned for changes",
+            "approved": "Approved"
+        },
+        "from": "From {year}",
+        "fixedValue": "{amount} XAF per student",
+        "fullValue": "Full waiver · 100% of {items}",
+        "percentValue": "{value}% of {items}",
+        "awardsFit": "Room for {count} awards",
+        "capLead": "Awards stop once the cap is reached",
+        "renewalChecked": "Checked when Semester 2 results are published",
+        "fundedAndApprovals": "Funded by and approvals",
+        "approvalChain": "Dean nominates → Bursar approves",
+        "tabs": {
+            "recipients": "Recipients",
+            "history": "History"
+        },
+        "noRecipients": "No recipients yet",
+        "noRecipientsLead": "Once the Vice-Chancellor approves the scheme, Deans can nominate students and the Bursar approves them.",
+        "noRecipientsApproved": "Awarding students opens with nominations, coming next.",
+        "steps": {
+            "proposed": "Proposed by the Bursar",
+            "vcApproves": "Vice-Chancellor approves"
+        },
+        "changes": {
+            "created": "Scheme created",
+            "updated": "Scheme updated"
+        }
     }
 }

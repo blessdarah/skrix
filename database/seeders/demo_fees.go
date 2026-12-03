@@ -2,8 +2,10 @@ package seeders
 
 import (
 	"context"
+	"strconv"
 
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/ledger"
@@ -12,7 +14,8 @@ import (
 
 // demoFees prices the BSc for the current year, invoices the demo student
 // with the first instalment past due, and records part of it paid at the desk,
-// which leaves them on a fee hold.
+// which leaves them on a fee hold. Two scholarship schemes, one approved and
+// one a draft, start the Scholarships list.
 func demoFees(ctx context.Context, facultyID int64, student, bursar models.User) error {
 	year, err := model.Query[models.AcademicYear]().WhereEq("is_current", true).Sole(ctx)
 	if err != nil {
@@ -57,6 +60,27 @@ func demoFees(ctx context.Context, facultyID int64, student, bursar models.User)
 	}
 	for _, level := range []int16{200, 300} {
 		if err := model.Create(ctx, &models.FeeCoverage{FeeStructureID: structure.ID, ProgrammeID: programme.ID, Level: level}); err != nil {
+			return err
+		}
+	}
+
+	schemes := []models.ScholarshipScheme{
+		{
+			Code: "VCM", Name: "Vice-Chancellor's Merit Award", Kind: models.SchemeFull, Value: 100,
+			Covers: db.NewJSON([]string{"Tuition"}), Renewal: models.RenewalWhileEligible, BudgetCap: 2500000,
+			Conditions: db.NewJSON([]models.SchemeRule{{Field: "cgpa", Op: "gte", Value: "3.6"}, {Field: "level", Op: "gte", Value: "300"}}),
+			Status:     models.SchemeApproved,
+		},
+		{
+			Code: "WIS", Name: "Women in STEM Bursary", Kind: models.SchemeFixed, Value: 75000,
+			Covers: db.NewJSON([]string{"Tuition"}), Renewal: models.RenewalYearly, BudgetCap: 2250000,
+			Conditions: db.NewJSON([]models.SchemeRule{{Field: "faculty", Op: "eq", Value: strconv.FormatInt(facultyID, 10)}, {Field: "gender", Op: "eq", Value: "female"}}),
+			Status:     models.SchemeDraft,
+		},
+	}
+	for _, scheme := range schemes {
+		scheme.AcademicYearID, scheme.CreatedByID = year.ID, bursar.ID
+		if err := model.Create(ctx, &scheme); err != nil {
 			return err
 		}
 	}
