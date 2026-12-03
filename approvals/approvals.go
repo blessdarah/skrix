@@ -72,29 +72,32 @@ func Approve(r *web.Request, request *models.ApprovalRequest, comment *string) e
 	if err != nil {
 		return err
 	}
-
-	approvers, err := approverIDs(r, request.ID)
-	if err != nil {
-		return err
-	}
 	if err := auth.Authorize(r, access.MayApprove(access.Duties{EnteredByID: request.SubmittedByID}, assignment)); err != nil {
 		return err
-	}
-	if slices.Contains(approvers, user.ID) || (assignment.ActingForID != nil && slices.Contains(approvers, *assignment.ActingForID)) {
-		return auth.Deny("You already approved an earlier step, so someone else must approve this one.")
 	}
 
 	before := *request
 	step := request.CurrentStep
-	if step+1 < len(request.Chain.V) {
-		waitOn(request, step+1)
-	} else {
-		request.Status = models.ApprovalApproved
-		request.DecidedAt = new(date.Now(r))
-		waitOn(request, -1)
-	}
-
 	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := lock(ctx, request); err != nil {
+			return err
+		}
+
+		signed, err := signers(ctx, request.ID)
+		if err != nil {
+			return err
+		}
+		if slices.Contains(signed, user.ID) || (assignment.ActingForID != nil && slices.Contains(signed, *assignment.ActingForID)) {
+			return auth.Deny("You already approved an earlier step, so someone else must approve this one.")
+		}
+
+		if step+1 < len(request.Chain.V) {
+			waitOn(request, step+1)
+		} else {
+			request.Status = models.ApprovalApproved
+			request.DecidedAt = new(date.Now(ctx))
+			waitOn(request, -1)
+		}
 		if err := model.Save(ctx, request); err != nil {
 			return err
 		}
@@ -119,10 +122,13 @@ func Return(r *web.Request, request *models.ApprovalRequest, comment string) err
 
 	before := *request
 	step := request.CurrentStep
-	request.Status = models.ApprovalReturned
-	waitOn(request, -1)
-
 	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := lock(ctx, request); err != nil {
+			return err
+		}
+
+		request.Status = models.ApprovalReturned
+		waitOn(request, -1)
 		if err := model.Save(ctx, request); err != nil {
 			return err
 		}
@@ -148,11 +154,14 @@ func Resubmit(r *web.Request, request *models.ApprovalRequest, comment *string) 
 	}
 
 	before := *request
-	request.Status = models.ApprovalPending
-	request.SubmittedAt = date.Now(r)
-	waitOn(request, 0)
-
 	err := db.Transaction(r, func(ctx context.Context) error {
+		if err := lock(ctx, request); err != nil {
+			return err
+		}
+
+		request.Status = models.ApprovalPending
+		request.SubmittedAt = date.Now(ctx)
+		waitOn(request, 0)
 		if err := model.Save(ctx, request); err != nil {
 			return err
 		}
@@ -253,11 +262,41 @@ func waitOn(request *models.ApprovalRequest, step int) {
 	request.WaitingScopeID = next.ScopeID
 }
 
-func approverIDs(ctx context.Context, requestID int64) ([]int64, error) {
-	return model.Query[models.ApprovalAction]().
+// lock holds the request's row for the rest of the transaction and checks
+// nobody decided it since it was read, so two decisions sent together can't
+// both act on the same step.
+func lock(ctx context.Context, request *models.ApprovalRequest) error {
+	current, err := model.Query[models.ApprovalRequest]().WhereEq("id", request.ID).LockForUpdate().Sole(ctx)
+	if err != nil {
+		return err
+	}
+	if current.Status != request.Status || current.CurrentStep != request.CurrentStep {
+		return auth.Deny("This request changed while you were deciding. Reload it and try again.")
+	}
+
+	return nil
+}
+
+// signers are everyone who has approved a step of the request, including
+// the people a delegate approved on behalf of.
+func signers(ctx context.Context, requestID int64) ([]int64, error) {
+	actions, err := model.Query[models.ApprovalAction]().
 		WhereEq("approval_request_id", requestID).
 		WhereEq("action", "approved").
-		Pluck[int64](ctx, "actor_id")
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	ids := make([]int64, 0, len(actions)*2)
+	for _, action := range actions {
+		ids = append(ids, action.ActorID)
+		if action.ActingForID != nil {
+			ids = append(ids, *action.ActingForID)
+		}
+	}
+
+	return ids, nil
 }
 
 func record(ctx context.Context, request *models.ApprovalRequest, action string, user *models.User, assignment *models.RoleAssignment, comment *string) error {

@@ -138,3 +138,22 @@ func TestReturningNeedsAReasonAndStopsTheChain(t *testing.T) {
 	}
 	client.ActingAs(&c.hod).Post("/staff/inbox/"+itoa(c.request.ID)+"/approval", nil).AssertForbidden()
 }
+
+func TestADelegatesSignatureCountsForThePersonTheyStandIn(t *testing.T) {
+	client := tests.New(t)
+	c := curriculumChain(t, client)
+	department, faculty := *c.request.Chain.V[0].ScopeID, *c.request.Chain.V[1].ScopeID
+	delegate := client.Create(factories.User)
+	client.Create(factories.RoleAssignment.For("user", delegate).For("role", roleNamed(t, client, "head_of_department")), func(a *models.RoleAssignment) {
+		a.ScopeType, a.ScopeID, a.ActingForID = models.ScopeDepartment, &department, &c.hod.ID
+	})
+	client.Create(factories.RoleAssignment.For("user", c.hod).For("role", roleNamed(t, client, "dean")), func(a *models.RoleAssignment) {
+		a.ScopeType, a.ScopeID = models.ScopeFaculty, &faculty
+	})
+	path := "/staff/inbox/" + itoa(c.request.ID) + "/approval"
+
+	client.ActingAs(&delegate).Post(path, nil).AssertRedirect("/staff/inbox")
+	client.AssertDatabaseHas("approval_actions", db.Values{"approval_request_id": c.request.ID, "actor_id": delegate.ID, "acting_for_id": c.hod.ID})
+
+	client.ActingAs(&c.hod).Post(path, nil).AssertForbidden()
+}

@@ -103,6 +103,14 @@ func TestTheLogoGoesOnThePublicDisk(t *testing.T) {
 	client.Disk("public").AssertExists(*institution.LogoPath)
 }
 
+func TestScriptableSVGLogosAreRefused(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	admin, _ := staffWith(t, client, "system_administrator", models.ScopeUniversity, nil)
+	svg := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>`)
+
+	client.ActingAs(&admin).Upload("/staff/setup/logo", nil, webtest.File{Field: "logo", Name: "logo.svg", Content: svg}).AssertInvalid("logo")
+}
+
 func TestCampusCodesAreUnique(t *testing.T) {
 	client := tests.New(t)
 	admin, _ := staffWith(t, client, "system_administrator", models.ScopeUniversity, nil)
