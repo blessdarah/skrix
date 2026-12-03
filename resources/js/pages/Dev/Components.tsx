@@ -32,6 +32,12 @@ const students: Student[] = [
 ];
 
 /** A living reference of the shared components, only routed in debug. */
+const levelOptions = [100, 200, 300, 400, 500].map((level) => ({
+    value: level,
+    label: level === 500 ? 'Masters' : `Level ${level}`,
+    hint: (4000 - level * 5).toLocaleString(),
+}));
+
 export default function Components() {
     const [tab, setTab] = useState('all');
     const [search, setSearch] = useState('');
@@ -41,6 +47,7 @@ export default function Components() {
     const [file, setFile] = useState<File | null>(null);
     const [faculty, setFaculty] = useState(1);
     const [levels, setLevels] = useState([200, 300, 400]);
+    const [levelFilter, setLevelFilter] = useState([200]);
     const rows = students.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()));
 
     return (
@@ -216,9 +223,38 @@ export default function Components() {
                             onChange: setTab,
                         }}
                         search={{ value: search, onChange: setSearch }}
-                        filters={[{ key: 'level', label: 'Level', value: '200' }]}
-                        onRemoveFilter={() => undefined}
-                        onClearFilters={() => setSearch('')}
+                        filters={
+                            levelFilter.length > 0
+                                ? [
+                                      {
+                                          key: 'level',
+                                          label: 'Level',
+                                          value: levelOptions
+                                              .filter((o) => levelFilter.includes(o.value))
+                                              .map((o) => o.label)
+                                              .join(', '),
+                                      },
+                                  ]
+                                : []
+                        }
+                        onRemoveFilter={() => setLevelFilter([])}
+                        onClearFilters={() => {
+                            setSearch('');
+                            setLevelFilter([]);
+                        }}
+                        addFilter={
+                            <MultiSelect
+                                aria-label="Level"
+                                heading="Levels"
+                                value={levelFilter}
+                                onChange={setLevelFilter}
+                                options={levelOptions}
+                                triggerClassName="flex h-7 items-center rounded-md border border-dashed border-sand-400 px-2.5 text-sm text-text hover:bg-white"
+                            >
+                                <Plus className="mr-1 size-3" aria-hidden />
+                                Filter
+                            </MultiSelect>
+                        }
                         onExport={() => undefined}
                         bulkActions={() => (
                             <Button size="sm" variant="ghost" className="text-white hover:bg-white/10">
