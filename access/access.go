@@ -83,6 +83,21 @@ func Can(r *web.Request, domain models.Domain, level models.Level) auth.Ability[
 	}
 }
 
+// CanUniversityWide is Can for changes that reach the whole institution,
+// such as settings, the academic structure and the calendar: the active role
+// must hold the level at university scope, not just within a faculty or
+// department.
+func CanUniversityWide(r *web.Request, domain models.Domain, level models.Level) auth.Ability[models.User] {
+	return func(*models.User) error {
+		active, err := Active(r)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(active != nil && active.ScopeType == models.ScopeUniversity && active.Role != nil && active.Role.Grants(domain, level))
+	}
+}
+
 // Home is where a user lands after signing in: students in their portal,
 // everyone else in the staff workspace.
 func Home(r *web.Request, user *models.User) (string, error) {

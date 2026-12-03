@@ -95,7 +95,7 @@ func institutionProps(r *web.Request) (map[string]any, error) {
 
 	canSetUp := false
 	if models.CurrentUser(r) != nil {
-		if canSetUp, err = auth.Can(r, access.Can(r, models.Foundation, models.Enter)); err != nil {
+		if canSetUp, err = auth.Can(r, access.CanUniversityWide(r, models.Foundation, models.Enter)); err != nil {
 			return nil, err
 		}
 	}

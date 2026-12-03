@@ -86,3 +86,30 @@ func TestAppointmentsNeedARealUnitAndAnActivePerson(t *testing.T) {
 	client.ActingAs(&registrar).Post("/staff/academics/appointments", url.Values{"role": {"head_of_department"}, "unit_id": {itoa(faculty.ID + 100000)}, "user_id": {itoa(registrar.ID)}}).AssertInvalid("unit_id")
 	client.ActingAs(&registrar).Post("/staff/academics/appointments", url.Values{"role": {"dean"}, "unit_id": {itoa(faculty.ID)}, "user_id": {itoa(gone.ID)}}).AssertInvalid("user_id")
 }
+
+func TestScopedRolesCannotChangeUniversityWideSetup(t *testing.T) {
+	client := tests.New(t)
+	department := client.Create(factories.Department)
+	hod, _ := staffWith(t, client, "head_of_department", models.ScopeDepartment, &department.ID)
+	as := client.ActingAs(&hod)
+
+	as.PutJSON("/staff/setup", settings(nil)).AssertForbidden()
+	as.Post("/staff/setup/campuses", url.Values{"code": {"B"}, "name": {"Second campus"}}).AssertForbidden()
+	as.Post("/staff/academics/faculties", url.Values{"kind": {"faculty"}, "code": {"ART"}, "name": {"Arts"}}).AssertForbidden()
+	as.Post("/staff/academics/departments", url.Values{"faculty_id": {itoa(department.FacultyID)}, "code": {"PHY"}, "name": {"Physics"}}).AssertForbidden()
+	as.Post("/staff/academics/years", url.Values{"name": {"2030/31"}, "starts_on": {"2030-10-01"}, "ends_on": {"2031-07-31"}}).AssertForbidden()
+	as.Post("/staff/academics/appointments", url.Values{"role": {"dean"}, "unit_id": {itoa(department.FacultyID)}, "user_id": {itoa(hod.ID)}}).AssertForbidden()
+
+	as.Get("/staff/academics/structure").AssertOK().AssertProp("canEdit", false).AssertProp("institution.canSetUp", false)
+	client.AssertDatabaseMissing("role_assignments", db.Values{"user_id": hod.ID, "scope_type": "faculty"})
+}
+
+func TestNobodyAppointsThemselves(t *testing.T) {
+	client := tests.New(t)
+	registrar, _ := staffWith(t, client, "registrar", models.ScopeUniversity, nil)
+	faculty := client.Create(factories.Faculty)
+
+	client.ActingAs(&registrar).Post("/staff/academics/appointments", url.Values{
+		"role": {"dean"}, "unit_id": {itoa(faculty.ID)}, "user_id": {itoa(registrar.ID)},
+	}).AssertInvalid("user_id")
+}

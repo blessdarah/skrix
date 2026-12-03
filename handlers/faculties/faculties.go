@@ -42,7 +42,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	canEdit, err := auth.Can(r, access.Can(r, models.Foundation, models.Enter))
+	canEdit, err := auth.Can(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -87,7 +87,7 @@ type Form struct {
 }
 
 func (Form) Authorize(r *web.Request) error {
-	return auth.Authorize(r, access.Can(r, models.Foundation, models.Enter))
+	return auth.Authorize(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
 }
 
 func (f *Form) Rules(r *web.Request) (validation.Rules, error) {

@@ -22,7 +22,7 @@ type Form struct {
 }
 
 func (Form) Authorize(r *web.Request) error {
-	return auth.Authorize(r, access.Can(r, models.Foundation, models.Enter))
+	return auth.Authorize(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
 }
 
 func (f *Form) Rules() validation.Rules {

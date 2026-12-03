@@ -30,7 +30,7 @@ type Settings struct {
 }
 
 func (Settings) Authorize(r *web.Request) error {
-	return auth.Authorize(r, access.Can(r, models.Foundation, models.Enter))
+	return auth.Authorize(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
 }
 
 func (f *Settings) Rules() validation.Rules {
@@ -45,7 +45,7 @@ func (f *Settings) Rules() validation.Rules {
 }
 
 func Edit(r *web.Request) *web.Response {
-	if err := auth.Authorize(r, access.Can(r, models.Foundation, models.Enter)); err != nil {
+	if err := auth.Authorize(r, access.CanUniversityWide(r, models.Foundation, models.Enter)); err != nil {
 		return web.Fail(err)
 	}
 

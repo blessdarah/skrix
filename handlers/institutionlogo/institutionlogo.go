@@ -21,7 +21,7 @@ type Logo struct {
 }
 
 func (Logo) Authorize(r *web.Request) error {
-	return auth.Authorize(r, access.Can(r, models.Foundation, models.Enter))
+	return auth.Authorize(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
 }
 
 func (f *Logo) Rules() validation.Rules {

@@ -20,7 +20,7 @@ type Appointment struct {
 }
 
 func (Appointment) Authorize(r *web.Request) error {
-	return auth.Authorize(r, access.Can(r, models.Foundation, models.Enter))
+	return auth.Authorize(r, access.CanUniversityWide(r, models.Foundation, models.Enter))
 }
 
 func (f *Appointment) Rules() validation.Rules {
@@ -40,6 +40,10 @@ func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[Appointment]()
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	if form.UserID == r.User[models.User]().ID {
+		return web.Invalid("user_id", "Someone else must make your own appointment.")
 	}
 
 	user, err := model.Find[models.User](r, form.UserID)
