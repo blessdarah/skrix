@@ -49,6 +49,8 @@ func demoInstitution(ctx context.Context) error {
 		"hodMth":    {"Samuel Tabi", "maths@example.com", "+237677000013"},
 		"lecturer":  {"Clarisse Mbah", "lecturer@example.com", "+237677000014"},
 		"student":   {"Test Student", "student@example.com", "+237677000002"},
+		"bursar":    {"Ngum Comfort Bih", "bursar@example.com", "+237677000015"},
+		"vc":        {"Ebai Rose Mbi", "vc@example.com", "+237677000016"},
 	} {
 		user, err := factories.User.Create(ctx, func(u *models.User) {
 			u.Name, u.Email, u.Phone = p.name, p.email, new(p.phone)
@@ -66,6 +68,8 @@ func demoInstitution(ctx context.Context) error {
 	}{
 		{"admin", "system_administrator", models.ScopeUniversity, nil},
 		{"registrar", "registrar", models.ScopeUniversity, nil},
+		{"bursar", "bursar", models.ScopeUniversity, nil},
+		{"vc", "vice_chancellor", models.ScopeUniversity, nil},
 		{"hodCsc", "lecturer", models.ScopeCourseOffering, new(int64(1))},
 		{"lecturer", "lecturer", models.ScopeCourseOffering, new(int64(2))},
 		{"student", "student", models.ScopeSelf, nil},

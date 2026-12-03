@@ -4,4 +4,5 @@ import laravel "go.laravel.com"
 
 var All = []laravel.Listener{
 	laravel.Listen(SyncCurriculum),
+	laravel.Listen(SyncFeeStructure),
 }

@@ -24,6 +24,9 @@ import (
 	"app/handlers/curriculumterms"
 	"app/handlers/departments"
 	"app/handlers/faculties"
+	"app/handlers/feestructurecopies"
+	"app/handlers/feestructures"
+	"app/handlers/feestructuresubmissions"
 	"app/handlers/files"
 	"app/handlers/gradescales"
 	"app/handlers/home"
@@ -116,6 +119,16 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/rules", academicrules.Edit).Name("rules")
 				route.Put("/rules", academicrules.Update).Name("rules.update")
 				route.Get("/rules/grade-scale", gradescales.Edit).Name("grade-scale.edit")
+			})
+
+			route.Prefix("/money").Name("money.").Group(func(route *routing.Router) {
+				route.Get("/fee-structures", feestructures.Index).Name("fee-structures")
+				route.Post("/fee-structures", feestructures.Store).Name("fee-structures.store")
+				route.Get("/fee-structures/{structure}", feestructures.Show).Name("fee-structures.show")
+				route.Put("/fee-structures/{structure}", feestructures.Update).Name("fee-structures.update")
+				route.Delete("/fee-structures/{structure}", feestructures.Destroy).Name("fee-structures.destroy")
+				route.Post("/fee-structures/{structure}/submission", feestructuresubmissions.Store).Name("fee-structure-submissions.store")
+				route.Post("/fee-structure-copies", feestructurecopies.Store).Name("fee-structure-copies.store")
 			})
 		})
 

@@ -31,6 +31,13 @@ export interface AcademicsPanelProps {
     openWindows: number;
 }
 
+export interface MoneyPanelProps {
+    counts: { feeStructures: number };
+    scope: string | null;
+    semester: { name: string; week: number; weeks: number } | null;
+    canEdit: boolean;
+}
+
 export interface SharedProps {
     name: string;
     status: string | null;
@@ -39,6 +46,7 @@ export interface SharedProps {
     auth: AuthProps;
     institution: InstitutionProps;
     academics?: AcademicsPanelProps;
+    money?: MoneyPanelProps;
     [key: string]: unknown;
 }
 
