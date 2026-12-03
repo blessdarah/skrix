@@ -1,18 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    Bell,
-    BookOpen,
-    ClipboardList,
-    GraduationCap,
-    House,
-    type LucideIcon,
-    UserRound,
-    Wallet,
-    Award,
-} from 'lucide-react';
+import { Bell, BookOpen, ClipboardList, GraduationCap, House, type LucideIcon, Wallet, Award } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
@@ -57,9 +48,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
                         >
                             <Bell className="size-[18px]" />
                         </button>
-                        <span className="flex size-9 items-center justify-center rounded-full bg-sand-100 text-sand-600">
-                            <UserRound className="size-4" aria-hidden />
-                        </span>
+                        <ProfileMenu />
                     </div>
                 </div>
             </header>
