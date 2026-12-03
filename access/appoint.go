@@ -19,7 +19,9 @@ func Appoint(ctx context.Context, user models.User, roleKey string, scope models
 	var ended []models.RoleAssignment
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {
-		role, err := model.Query[models.Role]().WhereEq("key", roleKey).Sole(ctx)
+		// Locking the role makes appointments to it take turns, so two made at
+		// once can't both find the post empty and leave two holders.
+		role, err := model.Query[models.Role]().WhereEq("key", roleKey).LockForUpdate().Sole(ctx)
 		if err != nil {
 			return err
 		}
