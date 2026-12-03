@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { type Segment, SegmentedTabs } from '@/components/SegmentedTabs';
+import { Select } from '@/components/Select';
 import { cn } from '@/lib/cn';
 import { useTranslation } from '@/lib/i18n';
 
@@ -40,6 +41,12 @@ interface Props<Row> {
     filters?: FilterChip[];
     onRemoveFilter?: (key: string) => void;
     onClearFilters?: () => void;
+    /** Control that adds a filter, shown after the chips. */
+    addFilter?: ReactNode;
+    /** Shown at the right of the filter row, such as the matching count. */
+    summary?: ReactNode;
+    /** Shown at the left of the pagination footer. */
+    footerNote?: ReactNode;
     onExport?: () => void;
     bulkActions?: (selected: Array<string | number>, clear: () => void) => ReactNode;
     pagination?: Pagination;
@@ -60,6 +67,9 @@ export function RecordsTable<Row>({
     filters = [],
     onRemoveFilter,
     onClearFilters,
+    addFilter,
+    summary,
+    footerNote,
     onExport,
     bulkActions,
     pagination,
@@ -107,39 +117,42 @@ export function RecordsTable<Row>({
                 </div>
             </div>
 
-            {filters.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
+            {(filters.length > 0 || addFilter || summary) && (
+                <div className="flex flex-wrap items-center gap-2 border-b border-border bg-sand-25 px-4 py-2.5">
                     {filters.map((filter) => (
                         <span
                             key={filter.key}
-                            className="flex h-7 items-center gap-1.5 rounded-full border border-cobalt-200 bg-cobalt-50 pr-1 pl-3 text-sm text-cobalt-800"
+                            className="flex h-7 items-center gap-1.5 rounded-md bg-cobalt-50 pr-1 pl-2.5 text-sm text-cobalt-700"
                         >
-                            <span className="text-cobalt-600">{filter.label}:</span>
-                            <span className="font-semibold">{filter.value}</span>
+                            <span>
+                                {filter.label} {t('table.is')} <span className="font-semibold">{filter.value}</span>
+                            </span>
                             {onRemoveFilter && (
                                 <button
                                     type="button"
                                     onClick={() => onRemoveFilter(filter.key)}
                                     aria-label={`${t('common.clear')} ${filter.label}`}
-                                    className="flex size-5 items-center justify-center rounded-full hover:bg-cobalt-100"
+                                    className="flex size-5 items-center justify-center rounded-sm hover:bg-cobalt-100"
                                 >
                                     <X className="size-3" />
                                 </button>
                             )}
                         </span>
                     ))}
-                    {onClearFilters && (
+                    {addFilter}
+                    {filters.length > 1 && onClearFilters && (
                         <button type="button" onClick={onClearFilters} className="text-sm font-semibold text-primary">
                             {t('table.clearFilters')}
                         </button>
                     )}
+                    {summary && <div className="ml-auto text-sm text-text-muted">{summary}</div>}
                 </div>
             )}
 
             <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-base">
                     <thead>
-                        <tr className="h-10 bg-sand-50 text-left text-xs font-semibold tracking-caps text-text-muted uppercase">
+                        <tr className="h-10 border-b border-border bg-sand-25 text-left text-xs font-semibold tracking-caps text-text-muted uppercase">
                             {selectable && (
                                 <th className="w-11 pl-4">
                                     <Checkbox
@@ -172,7 +185,7 @@ export function RecordsTable<Row>({
                                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                                     aria-selected={selectable ? isSelected : undefined}
                                     className={cn(
-                                        'h-14 border-t border-border',
+                                        'h-14 border-t border-sand-100 first:border-t-0',
                                         isSelected ? 'bg-cobalt-50' : 'hover:bg-row-alt',
                                         onRowClick && 'cursor-pointer',
                                     )}
@@ -221,7 +234,7 @@ export function RecordsTable<Row>({
                     ))}
             </div>
 
-            {pagination && rows.length > 0 && <PaginationFooter {...pagination} />}
+            {pagination && rows.length > 0 && <PaginationFooter {...pagination} note={footerNote} />}
 
             {selectable && selected.length > 0 && (
                 <div className="frost-dark absolute bottom-16 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-lg py-2 pr-2 pl-4 text-sm text-white shadow-dark-float">
@@ -242,28 +255,34 @@ export function RecordsTable<Row>({
     );
 }
 
-function PaginationFooter({ from, to, total, perPage, onPrevious, onNext, onPerPage }: Pagination) {
+function PaginationFooter({
+    from,
+    to,
+    total,
+    perPage,
+    onPrevious,
+    onNext,
+    onPerPage,
+    note,
+}: Pagination & { note?: ReactNode }) {
     const { t } = useTranslation();
 
     return (
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-sm text-text-muted">
-            <label className="flex items-center gap-2">
+        <div className="flex items-center gap-4 border-t border-border px-4 py-3 text-sm text-text-muted">
+            <span className="grow">{note}</span>
+            <span className="flex items-center gap-2">
                 {t('common.rows')}
-                <span className="relative">
-                    <select
-                        value={perPage}
-                        onChange={(event) => onPerPage?.(Number(event.target.value))}
-                        className="h-7 appearance-none rounded-sm border border-sand-300 bg-bg pr-6 pl-2 font-semibold text-text"
-                    >
-                        {[25, 50, 100].map((size) => (
-                            <option key={size} value={size}>
-                                {size}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 size-3.5" />
-                </span>
-            </label>
+                <Select
+                    aria-label={t('common.rows')}
+                    value={perPage}
+                    onChange={(size) => onPerPage?.(size)}
+                    options={[25, 50, 100].map((size) => ({ value: size, label: String(size) }))}
+                    triggerClassName="flex h-7 items-center gap-1 rounded-sm border border-sand-300 bg-bg pr-1.5 pl-2 font-semibold text-text"
+                >
+                    {perPage}
+                    <ChevronDown aria-hidden className="size-3.5" />
+                </Select>
+            </span>
             <div className="flex items-center gap-3">
                 <span className="tabular-nums">{t('common.rangeOf', { from, to, total: total.toLocaleString() })}</span>
                 <div className="flex gap-1">
@@ -296,7 +315,7 @@ function PageButton({
             aria-label={label}
             onClick={onClick}
             disabled={disabled}
-            className="flex size-7 items-center justify-center rounded-sm border border-border text-text hover:bg-sand-50 disabled:opacity-40"
+            className="flex size-8 items-center justify-center rounded-md border border-border text-text hover:bg-sand-50 disabled:opacity-40"
         >
             {children}
         </button>

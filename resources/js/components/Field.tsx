@@ -1,30 +1,29 @@
-import { ChevronDown, CircleAlert } from 'lucide-react';
-import {
-    type InputHTMLAttributes,
-    type ReactNode,
-    type SelectHTMLAttributes,
-    type TextareaHTMLAttributes,
-    useId,
-} from 'react';
+import { CircleAlert } from 'lucide-react';
+import { type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useId } from 'react';
 
 import { cn } from '@/lib/cn';
 
 interface FieldProps {
     label: string;
+    /** Shown at the right of the label, such as "Optional" or a counter. */
+    aside?: ReactNode;
     hint?: ReactNode;
     error?: string;
     children: (props: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 }
 
-export function Field({ label, hint, error, children }: FieldProps) {
+export function Field({ label, aside, hint, error, children }: FieldProps) {
     const id = useId();
     const describedBy = error || hint ? `${id}-description` : undefined;
 
     return (
         <div className="flex flex-col gap-1.5">
-            <label htmlFor={id} className="text-sm font-semibold text-text">
-                {label}
-            </label>
+            <div className="flex items-baseline justify-between gap-2">
+                <label htmlFor={id} className="text-sm font-semibold text-text">
+                    {label}
+                </label>
+                {aside && <span className="text-xs text-text-subtle">{aside}</span>}
+            </div>
             {children({ id, describedBy, invalid: Boolean(error) })}
             {(error || hint) && (
                 <p id={describedBy} className={cn('text-xs', error ? 'text-danger' : 'text-text-subtle')}>
@@ -71,26 +70,6 @@ const wellClasses = (invalid: boolean) =>
         'focus:border-primary focus:shadow-[0_0_0_3px_#3451D129]',
         invalid ? 'border-danger' : 'border-sand-300',
     );
-
-export function SelectInput({
-    invalid = false,
-    className,
-    children,
-    ...rest
-}: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
-    return (
-        <span className={cn('relative block', className)}>
-            <select
-                aria-invalid={invalid || undefined}
-                className={cn(wellClasses(invalid), 'h-10 w-full appearance-none pr-9 pl-3')}
-                {...rest}
-            >
-                {children}
-            </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute top-3 right-3 size-4 text-text-subtle" />
-        </span>
-    );
-}
 
 export function TextArea({
     invalid = false,

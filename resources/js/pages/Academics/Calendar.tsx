@@ -3,11 +3,12 @@ import { CalendarDays, Pencil, Plus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { Drawer } from '@/components/Drawer';
+import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
-import { Field, SelectInput, TextInput } from '@/components/Field';
+import { Field, TextInput } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
 import { Panel } from '@/components/RecordPage';
+import { Select } from '@/components/Select';
 import { ToneBadge } from '@/components/StatusBadge';
 import { AcademicsLayout } from '@/layouts/StaffLayout';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -219,19 +220,23 @@ export default function Calendar({ years, faculties, windowKinds, now, canEdit }
                 ))}
             </div>
 
-            {editing?.type === 'year' && <YearDrawer year={editing.year} onClose={close} />}
-            {editing?.type === 'semester' && (
-                <SemesterDrawer year={editing.year} semester={editing.semester} onClose={close} />
-            )}
-            {editing?.type === 'window' && (
-                <WindowDrawer
-                    year={editing.year}
-                    window={editing.window}
-                    faculties={faculties}
-                    windowKinds={windowKinds}
-                    onClose={close}
-                />
-            )}
+            <Presence when={editing?.type === 'year' && editing}>
+                {(editing) => <YearDrawer year={editing.year} onClose={close} />}
+            </Presence>
+            <Presence when={editing?.type === 'semester' && editing}>
+                {(editing) => <SemesterDrawer year={editing.year} semester={editing.semester} onClose={close} />}
+            </Presence>
+            <Presence when={editing?.type === 'window' && editing}>
+                {(editing) => (
+                    <WindowDrawer
+                        year={editing.year}
+                        window={editing.window}
+                        faculties={faculties}
+                        windowKinds={windowKinds}
+                        onClose={close}
+                    />
+                )}
+            </Presence>
         </>
     );
 }
@@ -488,57 +493,44 @@ function WindowDrawer({
         >
             <Field label={t('academics.window')} error={form.errors.kind}>
                 {(field) => (
-                    <SelectInput
+                    <Select
                         id={field.id}
                         invalid={field.invalid}
                         value={form.data.kind}
-                        onChange={(event) => form.setData('kind', event.target.value)}
-                    >
-                        {windowKinds.map((kind) => (
-                            <option key={kind} value={kind}>
-                                {t(`academics.windowKinds.${kind}` as TranslationKey)}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(kind) => form.setData('kind', kind)}
+                        options={windowKinds.map((kind) => ({
+                            value: kind,
+                            label: t(`academics.windowKinds.${kind}` as TranslationKey),
+                        }))}
+                    />
                 )}
             </Field>
             <Field label={t('academics.semester')} error={form.errors.semester_id}>
                 {(field) => (
-                    <SelectInput
+                    <Select<number | null>
                         id={field.id}
                         invalid={field.invalid}
-                        value={form.data.semester_id ?? ''}
-                        onChange={(event) => form.setData('semester_id', Number(event.target.value) || null)}
-                    >
-                        <option value="">{t('academics.wholeYear')}</option>
-                        {(year.semesters ?? []).map((semester) => (
-                            <option key={semester.id} value={semester.id}>
-                                {semester.name}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        value={form.data.semester_id}
+                        onChange={(id) => form.setData('semester_id', id)}
+                        options={[
+                            { value: null, label: t('academics.wholeYear') },
+                            ...(year.semesters ?? []).map((semester) => ({ value: semester.id, label: semester.name })),
+                        ]}
+                    />
                 )}
             </Field>
             <Field label={t('academics.scope')} error={form.errors.scope_type}>
                 {(field) => (
-                    <SelectInput
+                    <Select<ScopeType>
                         id={field.id}
                         invalid={field.invalid}
                         value={form.data.scope_type}
-                        onChange={(event) =>
-                            form.setData((data) => ({
-                                ...data,
-                                scope_type: event.target.value as ScopeType,
-                                scope_id: null,
-                            }))
-                        }
-                    >
-                        {(['university', 'faculty', 'department'] as const).map((scope) => (
-                            <option key={scope} value={scope}>
-                                {t(`academics.scopes.${scope}`)}
-                            </option>
-                        ))}
-                    </SelectInput>
+                        onChange={(scope) => form.setData((data) => ({ ...data, scope_type: scope, scope_id: null }))}
+                        options={(['university', 'faculty', 'department'] as const).map((scope) => ({
+                            value: scope,
+                            label: t(`academics.scopes.${scope}`),
+                        }))}
+                    />
                 )}
             </Field>
             {form.data.scope_type !== 'university' && (
@@ -547,19 +539,18 @@ function WindowDrawer({
                     error={form.errors.scope_id}
                 >
                     {(field) => (
-                        <SelectInput
+                        <Select<number | null>
                             id={field.id}
                             invalid={field.invalid}
-                            value={form.data.scope_id ?? ''}
-                            onChange={(event) => form.setData('scope_id', Number(event.target.value) || null)}
-                        >
-                            <option value="">—</option>
-                            {units.map((unit) => (
-                                <option key={unit.id} value={unit.id}>
-                                    {unit.code} · {unit.name}
-                                </option>
-                            ))}
-                        </SelectInput>
+                            value={form.data.scope_id}
+                            onChange={(id) => form.setData('scope_id', id)}
+                            options={units.map((unit) => ({
+                                value: unit.id,
+                                label: unit.name,
+                                hint: unit.code,
+                                keywords: unit.code,
+                            }))}
+                        />
                     )}
                 </Field>
             )}

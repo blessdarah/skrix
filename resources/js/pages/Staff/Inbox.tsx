@@ -3,7 +3,7 @@ import { CircleCheck, ExternalLink, Inbox as InboxIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button';
-import { Drawer } from '@/components/Drawer';
+import { Drawer, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
 import { Field, TextArea } from '@/components/Field';
 import { PageHeader } from '@/components/PageHeader';
@@ -87,7 +87,9 @@ export default function Inbox({ items }: { items: Item[] }) {
                 />
             </div>
 
-            <Decision item={open} onClose={() => setOpen(null)} received={received} />
+            <Presence when={open}>
+                {(item) => <Decision item={item} onClose={() => setOpen(null)} received={received} />}
+            </Presence>
         </>
     );
 }

@@ -53,3 +53,28 @@ var StoredFile = factory.New(func(fake *factory.Faker) models.StoredFile {
 		Size:         1024,
 	}
 })
+
+var Course = factory.New(func(fake *factory.Faker) models.Course {
+	return models.Course{
+		Code:    strings.ToUpper(fake.Unique().Alphanumeric(7)),
+		Title:   fake.Words(3),
+		Credits: int16(fake.Number(2, 6)),
+	}
+}).For("department", Department)
+
+var Programme = factory.New(func(fake *factory.Faker) models.Programme {
+	return models.Programme{
+		Code:          strings.ToUpper(fake.Unique().Alphanumeric(7)),
+		Name:          "BSc " + fake.Word(),
+		Cycle:         models.CycleLicence,
+		DurationYears: 3,
+		FirstLevel:    200,
+	}
+}).For("department", Department)
+
+var Curriculum = factory.New(func(fake *factory.Faker) models.Curriculum {
+	return models.Curriculum{
+		IntakeYear: int16(fake.Number(2027, 2099)),
+		Status:     models.CurriculumDraft,
+	}
+}).For("programme", Programme).For("created_by", User)

@@ -1,7 +1,9 @@
 package access
 
 import (
+	"go.laravel.com/auth"
 	"go.laravel.com/model"
+	"go.laravel.com/web"
 
 	"app/models"
 )
@@ -43,4 +45,50 @@ func Within[T any](active *models.RoleAssignment, columns Columns) func(*model.B
 
 		return q.WhereEq(column, *active.ScopeID)
 	}
+}
+
+// CoversDepartment reports whether the active role reaches a department: a
+// university role reaches every department, a faculty role those in its
+// faculty, and a department role only its own.
+func CoversDepartment(active *models.RoleAssignment, department models.Department) bool {
+	if active == nil {
+		return false
+	}
+
+	switch active.ScopeType {
+	case models.ScopeUniversity:
+		return true
+	case models.ScopeFaculty:
+		return active.ScopeID != nil && *active.ScopeID == department.FacultyID
+	case models.ScopeDepartment:
+		return active.ScopeID != nil && *active.ScopeID == department.ID
+	default:
+		return false
+	}
+}
+
+// CanInDepartment is Can for a record a department owns: the active role
+// must hold the level and reach that department.
+func CanInDepartment(r *web.Request, domain models.Domain, level models.Level, department models.Department) auth.Ability[models.User] {
+	return func(*models.User) error {
+		active, err := Active(r)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(active != nil && active.Role != nil && active.Role.Grants(domain, level) && CoversDepartment(active, department))
+	}
+}
+
+// DepartmentCheck returns CanInDepartment as a plain function, for code that
+// checks many departments at once, such as a spreadsheet import.
+func DepartmentCheck(r *web.Request, domain models.Domain, level models.Level) (func(models.Department) bool, error) {
+	active, err := Active(r)
+	if err != nil {
+		return nil, err
+	}
+
+	return func(department models.Department) bool {
+		return active != nil && active.Role != nil && active.Role.Grants(domain, level) && CoversDepartment(active, department)
+	}, nil
 }

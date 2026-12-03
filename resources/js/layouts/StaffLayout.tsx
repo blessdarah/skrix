@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { AcademicsPanel } from '@/layouts/AcademicsPanel';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -63,16 +63,11 @@ export function StaffLayout({ children, panel }: { children: ReactNode; panel?: 
         <div className="flex min-h-dvh bg-surface">
             <Rail />
             {panel && (
-                <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border bg-bg md:block">
+                <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border bg-sand-50 md:block">
                     {panel}
                 </aside>
             )}
-            <main className="min-w-0 grow px-6 py-8 lg:px-10">
-                <div className="mb-6 flex justify-end">
-                    <LanguageToggle />
-                </div>
-                {children}
-            </main>
+            <main className="min-w-0 grow px-6 py-8 lg:px-10">{children}</main>
         </div>
     );
 }
@@ -88,7 +83,7 @@ function Rail() {
     return (
         <nav
             aria-label={t('staff.zones.modules')}
-            className="sticky top-0 flex h-dvh w-[84px] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-sand-950 py-4 text-sand-300"
+            className="sticky top-0 z-40 flex h-dvh w-[84px] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-sand-950 py-4 text-sand-300"
         >
             <Link
                 href="/staff"
@@ -125,7 +120,7 @@ function Rail() {
             <div className="mt-auto flex flex-col items-center gap-2 pt-4">
                 <RailButton label={t('common.help')} icon={CircleHelp} />
                 <RailButton label={t('common.notifications')} icon={Bell} />
-                <ProfileMenu placement="right-end" dark />
+                <ProfileMenu placement="right-end" dark language />
             </div>
         </nav>
     );
@@ -181,39 +176,6 @@ function RailButton({ label, icon: Icon }: { label: string; icon: LucideIcon }) 
     );
 }
 
-const academicsLinks: Array<{ label: TranslationKey; href: string }> = [
-    { label: 'staff.academicsPanel.structure', href: '/staff/academics/structure' },
-    { label: 'staff.academicsPanel.calendar', href: '/staff/academics/calendar' },
-];
-
 export function AcademicsLayout({ children }: { children: ReactNode }) {
     return <StaffLayout panel={<AcademicsPanel />}>{children}</StaffLayout>;
-}
-
-function AcademicsPanel() {
-    const { t } = useTranslation();
-    const path = usePage().url.split('?')[0];
-
-    return (
-        <nav aria-label={t('staff.academicsPanel.title')} className="flex flex-col gap-1 p-4">
-            <span className="mb-2 px-3 text-xs font-semibold tracking-caps text-text-muted uppercase">
-                {t('staff.academicsPanel.title')}
-            </span>
-            {academicsLinks.map((link) => (
-                <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={path === link.href ? 'page' : undefined}
-                    className={cn(
-                        'rounded-md px-3 py-2 text-base',
-                        path === link.href
-                            ? 'bg-primary-tint font-semibold text-primary'
-                            : 'text-text hover:bg-sand-50',
-                    )}
-                >
-                    {t(link.label)}
-                </Link>
-            ))}
-        </nav>
-    );
 }
