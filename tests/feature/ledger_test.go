@@ -173,6 +173,13 @@ func TestAConfirmedPaymentClearsTheOldestInstalmentOnce(t *testing.T) {
 	if _, err := ledger.Settle(ctx, payment, models.PaymentSucceeded); err != nil {
 		t.Fatal(err)
 	}
+	other, _ := staffWith(t, client, "student", models.ScopeSelf, nil)
+	if _, err := ledger.Record(ctx, ledger.Receipt{UserID: other.ID, Amount: 100000, Channel: models.ChannelMTN, Reference: &reference}); !errors.Is(err, ledger.ErrReference) {
+		t.Fatalf("someone else's reference: err = %v, want ErrReference", err)
+	}
+	if _, err := ledger.Record(ctx, ledger.Receipt{UserID: f.student.ID, Amount: 5000, Channel: models.ChannelMTN, Reference: &reference}); !errors.Is(err, ledger.ErrReference) {
+		t.Fatalf("a different amount: err = %v, want ErrReference", err)
+	}
 	if got := balance(t, client, f.student.ID); got != 50000 {
 		t.Fatalf("balance = %d, want 50000 after one 100,000 payment", got)
 	}

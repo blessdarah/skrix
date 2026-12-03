@@ -22,6 +22,7 @@ var (
 	ErrNotCovered    = errors.New("ledger: the fee structure doesn't price this programme level")
 	ErrSettled       = errors.New("ledger: the payment is already settled")
 	ErrRefundTooHigh = errors.New("ledger: a refund can't be more than the credit held")
+	ErrReference     = errors.New("ledger: the channel reference belongs to a different payment")
 )
 
 // Issue invoices a person for the year under an approved fee structure: one
@@ -150,7 +151,8 @@ type Receipt struct {
 
 // Record stores a payment, pending until its channel confirms it, or
 // settled at once for cash and confirmed bank slips. A reference the channel
-// already reported returns the payment recorded for it: providers retry.
+// already reported returns the payment recorded for it, since providers
+// retry, unless it was for another person or amount.
 func Record(ctx context.Context, receipt Receipt) (models.Payment, error) {
 	var payment models.Payment
 	err := db.Transaction(ctx, func(ctx context.Context) error {
@@ -158,6 +160,9 @@ func Record(ctx context.Context, receipt Receipt) (models.Payment, error) {
 			existing, err := model.Query[models.Payment]().
 				WhereEq("channel", receipt.Channel).WhereEq("reference", *receipt.Reference).LockForUpdate().First(ctx)
 			if err == nil {
+				if existing.UserID != receipt.UserID || existing.Amount != receipt.Amount {
+					return ErrReference
+				}
 				payment = existing
 				return nil
 			}
