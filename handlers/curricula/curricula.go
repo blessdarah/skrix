@@ -160,7 +160,9 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		for _, c := range courses {
-			options = append(options, courseOption{c.ID, c.Code, c.Title, c.Credits})
+			if curricula.Offers(department, c) {
+				options = append(options, courseOption{c.ID, c.Code, c.Title, c.Credits})
+			}
 		}
 	}
 

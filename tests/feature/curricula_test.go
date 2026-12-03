@@ -8,6 +8,8 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/events"
+	"app/listeners"
 	"app/models"
 	"app/tests"
 )
@@ -37,6 +39,7 @@ func TestHeadsOfDepartmentRunTheirOwnProgrammes(t *testing.T) {
 
 type curriculumFixture struct {
 	curriculum           models.Curriculum
+	department           models.Department
 	hod, dean, registrar models.User
 	path                 string
 }
@@ -51,8 +54,10 @@ func draftCurriculum(t *testing.T, client *laraveltest.Client) curriculumFixture
 	programme := client.Create(factories.Programme, func(p *models.Programme) { p.DepartmentID = department.ID })
 	curriculum := client.Create(factories.Curriculum, func(c *models.Curriculum) { c.ProgrammeID, c.CreatedByID = programme.ID, hod.ID })
 
-	return curriculumFixture{curriculum, hod, dean, registrar, "/staff/academics/curricula/" + itoa(curriculum.ID)}
+	return curriculumFixture{curriculum, department, hod, dean, registrar, "/staff/academics/curricula/" + itoa(curriculum.ID)}
 }
+
+func (c curriculumFixture) own(course *models.Course) { course.DepartmentID = c.department.ID }
 
 func (c curriculumFixture) status(t *testing.T, client *laraveltest.Client) models.CurriculumStatus {
 	t.Helper()
@@ -68,7 +73,7 @@ func (c curriculumFixture) status(t *testing.T, client *laraveltest.Client) mode
 func TestEachIntakeHasOneCurriculum(t *testing.T) {
 	client := tests.New(t)
 	c := draftCurriculum(t, client)
-	course := client.Create(factories.Course)
+	course := client.Create(factories.Course, c.own)
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"}).AssertValid()
 
 	store := "/staff/academics/programmes/" + itoa(c.curriculum.ProgrammeID) + "/curricula"
@@ -88,7 +93,7 @@ func TestEachIntakeHasOneCurriculum(t *testing.T) {
 func TestCurriculumCoursesFitTheProgramme(t *testing.T) {
 	client := tests.New(t)
 	c := draftCurriculum(t, client)
-	course := client.Create(factories.Course)
+	course := client.Create(factories.Course, c.own)
 	add := func(level int) map[string]any {
 		return map[string]any{"course_id": course.ID, "level": level, "semester": 1, "kind": "core"}
 	}
@@ -111,7 +116,7 @@ func TestCurriculaOutsideTheirCreditLimitsCannotBeSubmitted(t *testing.T) {
 
 	client.ActingAs(&c.hod).PostJSON(c.path+"/submission", nil).AssertInvalid("curriculum")
 
-	course := client.Create(factories.Course, func(c *models.Course) { c.Credits = 6 })
+	course := client.Create(factories.Course, c.own, func(course *models.Course) { course.Credits = 6 })
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"})
 	client.ActingAs(&c.hod).PutJSON(c.path+"/terms", map[string]any{"level": 200, "semester": 1, "min_credits": 18, "max_credits": 30}).AssertValid()
 
@@ -127,7 +132,7 @@ func TestCurriculaOutsideTheirCreditLimitsCannotBeSubmitted(t *testing.T) {
 func submittable(t *testing.T, client *laraveltest.Client, c curriculumFixture) {
 	t.Helper()
 
-	course := client.Create(factories.Course)
+	course := client.Create(factories.Course, c.own)
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"}).AssertValid()
 }
 
@@ -153,7 +158,7 @@ func TestACurriculumGoesFromDepartmentToPublication(t *testing.T) {
 		t.Fatalf("status = %s, want submitted", got)
 	}
 
-	extra := client.Create(factories.Course)
+	extra := client.Create(factories.Course, c.own)
 	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", map[string]any{"course_id": extra.ID, "level": 200, "semester": 2, "kind": "core"}).AssertForbidden()
 
 	request := requestFor(t, client, c)
@@ -193,6 +198,61 @@ func TestAReturnedCurriculumIsFixedAndSentAgain(t *testing.T) {
 	if again := requestFor(t, client, c); again != request {
 		t.Errorf("a resubmission should reuse %s, got %s", request, again)
 	}
+}
+
+func TestOnlySharedCoursesCrossDepartments(t *testing.T) {
+	client := tests.New(t)
+	c := draftCurriculum(t, client)
+	private := client.Create(factories.Course)
+	open := client.Create(factories.Course, func(course *models.Course) { course.Shared = true })
+	add := func(course models.Course) map[string]any {
+		return map[string]any{"course_id": course.ID, "level": 200, "semester": 1, "kind": "core"}
+	}
+
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(private)).AssertInvalid("course_id")
+	client.ActingAs(&c.hod).PostJSON(c.path+"/courses", add(open)).AssertValid()
+	if options := client.ActingAs(&c.hod).Get(c.path).Prop[[]map[string]any]("courses"); len(options) != 1 {
+		t.Errorf("the picker should offer only the shared course, got %v", options)
+	}
+
+	if _, err := model.Query[models.Course]().WhereEq("id", open.ID).Update(client.Context(), db.Values{"shared": false}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&c.hod).PostJSON(c.path+"/submission", nil).AssertInvalid("curriculum")
+}
+
+func TestAStaleApprovalNeverReopensAPublishedCurriculum(t *testing.T) {
+	client := tests.New(t)
+	c := draftCurriculum(t, client)
+	submittable(t, client, c)
+	client.ActingAs(&c.hod).PostJSON(c.path+"/submission", nil)
+	client.ActingAs(&c.hod).PostJSON(c.path+"/submission", nil).AssertForbidden()
+	if n, err := model.Query[models.ApprovalRequest]().WhereEq("subject_id", c.curriculum.ID).Count(client.Context()); err != nil || n != 1 {
+		t.Errorf("a second submit should not open another request, got %d (%v)", n, err)
+	}
+
+	request := requestFor(t, client, c)
+	client.ActingAs(&c.dean).Post(request+"/approval", nil)
+	client.ActingAs(&c.registrar).Post(request+"/approval", nil)
+	client.ActingAs(&c.registrar).Post(c.path+"/publication", nil).AssertFlash("status", "published")
+
+	if err := listeners.SyncCurriculum(client.Context(), events.ApprovalChanged{
+		RequestID: 999999, SubjectType: models.CurriculumSubject, SubjectID: c.curriculum.ID, Status: models.ApprovalApproved,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := c.status(t, client); got != models.CurriculumPublished {
+		t.Errorf("status = %s, want it to stay published", got)
+	}
+}
+
+func TestStudentsStayOutOfTheStaffPortal(t *testing.T) {
+	client := tests.New(t)
+	c := draftCurriculum(t, client)
+	student, _ := staffWith(t, client, "student", models.ScopeSelf, nil)
+
+	client.ActingAs(&student).Get(c.path).AssertForbidden()
+	client.ActingAs(&student).Get("/staff/academics/courses").AssertForbidden()
 }
 
 func TestWhoeverDraftedACurriculumCannotPublishIt(t *testing.T) {

@@ -72,37 +72,47 @@ func Submit(r *web.Request, curriculum models.Curriculum, comment *string) error
 	if err != nil {
 		return err
 	}
-	if err := MayEdit(r, curriculum, department); err != nil {
-		return err
-	}
 	if err := isHead(r, department); err != nil {
 		return err
 	}
-	if problems, err := Problems(r, curriculum); err != nil {
-		return err
-	} else if len(problems) > 0 {
-		return &IncompleteError{Problems: problems}
-	}
 
-	if curriculum.Status == models.CurriculumReturned && curriculum.ApprovalRequestID != nil {
-		request, err := model.Find[models.ApprovalRequest](r, *curriculum.ApprovalRequestID)
+	// The row lock makes a double-clicked submit wait, then find the
+	// curriculum no longer editable, rather than open a second request.
+	return db.Transaction(r, func(ctx context.Context) error {
+		tx := r.WithContext(ctx)
+		current, err := model.Query[models.Curriculum]().WhereEq("id", curriculum.ID).LockForUpdate().Sole(ctx)
 		if err != nil {
 			return err
 		}
+		if err := MayEdit(tx, current, department); err != nil {
+			return err
+		}
+		if problems, err := Problems(ctx, current); err != nil {
+			return err
+		} else if len(problems) > 0 {
+			return &IncompleteError{Problems: problems}
+		}
 
-		return approvals.Resubmit(r, &request, comment)
-	}
+		if current.Status == models.CurriculumReturned && current.ApprovalRequestID != nil {
+			request, err := model.Find[models.ApprovalRequest](ctx, *current.ApprovalRequestID)
+			if err != nil {
+				return err
+			}
 
-	link := "/staff/academics/curricula/" + strconv.FormatInt(curriculum.ID, 10)
-	_, err = approvals.Submit(r, approvals.Submission{
-		SubjectType: models.CurriculumSubject,
-		SubjectID:   curriculum.ID,
-		Title:       fmt.Sprintf("%s curriculum, %d intake", programme.Code, curriculum.IntakeYear),
-		Link:        &link,
-		Chain:       Chain(department),
-	}, comment)
+			return approvals.Resubmit(tx, &request, comment)
+		}
 
-	return err
+		link := "/staff/academics/curricula/" + strconv.FormatInt(current.ID, 10)
+		_, err = approvals.Submit(tx, approvals.Submission{
+			SubjectType: models.CurriculumSubject,
+			SubjectID:   current.ID,
+			Title:       fmt.Sprintf("%s curriculum, %d intake", programme.Code, current.IntakeYear),
+			Link:        &link,
+			Chain:       Chain(department),
+		}, comment)
+
+		return err
+	})
 }
 
 func isHead(r *web.Request, department models.Department) error {
@@ -154,8 +164,15 @@ func Publish(r *web.Request, curriculum *models.Curriculum) error {
 	return audit.Record(r, audit.Entry{Action: "curriculum.published", Subject: &audit.Subject{Type: "curriculum", ID: curriculum.ID}, Before: before, After: *curriculum})
 }
 
-// Problems lists what stops a curriculum being submitted: no courses, or a
-// semester whose courses can't meet its credit limits.
+// Offers reports whether a department may put a course in its curricula:
+// its own courses, and other departments' courses they opened to everyone.
+func Offers(department models.Department, course models.Course) bool {
+	return course.DepartmentID == department.ID || course.Shared
+}
+
+// Problems lists what stops a curriculum being submitted: no courses, a
+// course its owner no longer shares, or a semester whose courses can't meet
+// its credit limits.
 func Problems(ctx context.Context, curriculum models.Curriculum) ([]string, error) {
 	entries, err := model.Query[models.CurriculumCourse]().With("course").WhereEq("curriculum_id", curriculum.ID).Get(ctx)
 	if err != nil {
@@ -164,13 +181,23 @@ func Problems(ctx context.Context, curriculum models.Curriculum) ([]string, erro
 	if len(entries) == 0 {
 		return []string{"Add at least one course before submitting."}, nil
 	}
+	_, department, err := Unit(ctx, curriculum)
+	if err != nil {
+		return nil, err
+	}
+
+	var problems []string
+	for _, e := range entries {
+		if e.Course != nil && !Offers(department, *e.Course) {
+			problems = append(problems, fmt.Sprintf("%s belongs to another department, which doesn't share it.", e.Course.Code))
+		}
+	}
 
 	terms, err := model.Query[models.CurriculumTerm]().WhereEq("curriculum_id", curriculum.ID).OrderBy("level").OrderBy("semester").Get(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	var problems []string
 	for _, term := range terms {
 		core, all := Credits(entries, term.Level, term.Semester)
 		if core > term.MaxCredits {

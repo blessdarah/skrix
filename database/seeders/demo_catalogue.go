@@ -31,7 +31,7 @@ func demoCatalogue(ctx context.Context, computing, maths models.Department, hod 
 		{computing, "CSC303", "Operating Systems", "Systèmes d'exploitation", 6, []string{"CSC203"}},
 		{computing, "CSC304", "Web Development", "Développement web", 4, []string{"CSC201"}},
 	} {
-		course := models.Course{DepartmentID: c.department.ID, Code: c.code, Title: c.title, TitleFr: new(c.titleFr), Credits: c.credits, LectureHours: c.credits * 6, TutorialHours: c.credits * 3}
+		course := models.Course{DepartmentID: c.department.ID, Code: c.code, Title: c.title, TitleFr: new(c.titleFr), Credits: c.credits, LectureHours: c.credits * 6, TutorialHours: c.credits * 3, Shared: c.department.ID == maths.ID}
 		var prerequisites []catalogue.Prerequisite
 		for i, code := range c.requires {
 			prerequisites = append(prerequisites, catalogue.Prerequisite{CourseID: courses[code].ID, Alternative: int16(i + 1)})

@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/access"
 	"app/handlers/academicrules"
 	"app/handlers/academicyears"
 	"app/handlers/activerole"
@@ -59,7 +60,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/active-role", activerole.Update).Name("active-role.update")
 		route.Get("/files/{file}", files.Show).Name("files.show")
 
-		route.Prefix("/staff").Name("staff.").Group(func(route *routing.Router) {
+		route.Prefix("/staff").Name("staff.").Middleware(access.Staff{}).Group(func(route *routing.Router) {
 			route.Inertia("/", "Staff/Home").Name("home")
 
 			route.Get("/inbox", inbox.Index).Name("inbox")

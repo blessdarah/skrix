@@ -50,6 +50,13 @@ func Store(r *web.Request) *web.Response {
 	if !slices.Contains(programme.Levels(), form.Level) {
 		return web.Invalid("level", "This programme has no such level.")
 	}
+	course, err := model.Find[models.Course](r, form.CourseID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !curricula.Offers(department, course) {
+		return web.Invalid("course_id", "This course belongs to another department, which doesn't share it.")
+	}
 	if listed, err := model.Query[models.CurriculumCourse]().WhereEq("curriculum_id", curriculum.ID).WhereEq("course_id", form.CourseID).Exists(r); err != nil {
 		return web.Fail(err)
 	} else if listed {
