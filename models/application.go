@@ -56,8 +56,6 @@ type ExamResults struct {
 	Ordinary Sitting  `json:"ordinary"`
 }
 
-// Application is one person's application to an intake. The applicant fills
-// it in over several sittings while it is a draft and the intake is open.
 // Decision is an admissions officer's call on an application, kept from the
 // applicant until the Dean approves the admission list. Its fields never
 // serialise with the application, so no applicant page can leak them; staff
@@ -70,6 +68,8 @@ const (
 	DecisionNotAdmitted Decision = "not_admitted"
 )
 
+// Application is one person's application to an intake. The applicant fills
+// it in over several sittings while it is a draft and the intake is open.
 type Application struct {
 	ID                    int64                 `json:"id"`
 	AdmissionIntakeID     int64                 `json:"admission_intake_id"`
@@ -97,6 +97,7 @@ type Application struct {
 	DecisionNote          *string               `json:"-"`
 	DecidedByID           *int64                `json:"-"`
 	DecidedAt             *time.Time            `json:"-"`
+	AdmissionListID       *int64                `json:"-"`
 	CreatedAt             time.Time             `json:"created_at"`
 	UpdatedAt             time.Time             `json:"updated_at"`
 

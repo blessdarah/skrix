@@ -343,3 +343,15 @@ func changed(ctx context.Context, request models.ApprovalRequest) error {
 func subject(request models.ApprovalRequest) *audit.Subject {
 	return &audit.Subject{Type: "approval_request", ID: request.ID}
 }
+
+// Decides is whether the user may approve or return the request now: they
+// hold the role its current step waits on, and didn't submit it.
+func Decides(r *web.Request, request models.ApprovalRequest) bool {
+	user := r.User[models.User]()
+	if user == nil || user.ID == request.SubmittedByID {
+		return false
+	}
+	_, err := decider(r, user, &request)
+
+	return err == nil
+}

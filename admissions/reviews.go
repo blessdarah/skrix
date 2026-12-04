@@ -87,6 +87,11 @@ func review(r *web.Request, application models.Application, documentID int64, ac
 		if !slices.Contains(Reviewable, current.Status) {
 			return auth.Deny("This application isn't waiting for its documents to be checked.")
 		}
+		if list, err := frozen(ctx, current.AdmissionIntakeID, []models.Application{current}, nil); err != nil {
+			return err
+		} else if list != nil {
+			return auth.Deny(frozenReason(*list))
+		}
 		document, err := model.Query[models.ApplicationDocument]().WhereEq("id", documentID).WhereEq("application_id", current.ID).First(ctx)
 		if db.IsNotFound(err) {
 			return auth.DenyAsNotFound()

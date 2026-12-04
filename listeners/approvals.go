@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/admissions"
 	"app/events"
 	"app/models"
 )
@@ -95,4 +96,14 @@ func SyncScholarshipScheme(ctx context.Context, e events.ApprovalChanged) error 
 		Update(ctx, db.Values{"status": status, "approval_request_id": e.RequestID})
 
 	return err
+}
+
+// SyncAdmissionList keeps an admission list in step with its approval
+// request, publishing its decisions once the Dean approves it.
+func SyncAdmissionList(ctx context.Context, e events.ApprovalChanged) error {
+	if e.SubjectType != models.AdmissionListSubject {
+		return nil
+	}
+
+	return admissions.SyncList(ctx, e)
 }

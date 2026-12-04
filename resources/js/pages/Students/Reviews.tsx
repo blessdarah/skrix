@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
 import { Drawer, Modal, Presence } from '@/components/Drawer';
 import { EmptyState } from '@/components/EmptyState';
-import { Field, TextInput } from '@/components/Field';
+import { Field, TextArea, TextInput } from '@/components/Field';
 import { type Intake, intakeTitle } from '@/components/Intakes';
 import { PageHeader } from '@/components/PageHeader';
 import { RecordsTable } from '@/components/RecordsTable';
@@ -51,6 +51,18 @@ interface Programme {
     shortlisted: number;
 }
 
+interface Readiness {
+    faculty_id: number;
+    name: string;
+    code: string;
+    to_review: number;
+    shortlisted: number;
+    waitlisted: number;
+    not_admitted: number;
+    list_id: number | null;
+    list_status: 'pending' | 'returned' | 'approved' | null;
+}
+
 interface Page {
     data: Row[];
     current_page: number;
@@ -72,6 +84,7 @@ interface Props {
     applications?: Page;
     counts?: Record<string, number>;
     programmes?: Programme[];
+    faculties?: Readiness[];
     canManage: boolean;
     filter: Filter;
 }
@@ -85,6 +98,7 @@ export default function Reviews({
     applications,
     counts = {},
     programmes = [],
+    faculties = [],
     canManage,
     filter,
 }: Props) {
@@ -92,6 +106,7 @@ export default function Reviews({
     const flash = usePage().flash as { status?: string };
     const [deciding, setDeciding] = useState<{ ids: number[]; decision: Decision; clear?: () => void } | null>(null);
     const [open, setOpen] = useState<number | null>(null);
+    const [sendingList, setSendingList] = useState(false);
     const rows = applications?.data ?? [];
     const visit = (params: Partial<Filter> & { page?: number }) =>
         router.get(
@@ -128,14 +143,26 @@ export default function Reviews({
                             : undefined
                     }
                     actions={
-                        intakes.length > 1 && intake ? (
-                            <div className="w-72">
-                                <Select
-                                    value={intake.id}
-                                    onChange={(id) => visit({ intake: id, programme: 0, tab: 'to_review' })}
-                                    options={intakes.map((i) => ({ value: i.id, label: intakeTitle(i, locale) }))}
-                                />
-                            </div>
+                        intake ? (
+                            <>
+                                {intakes.length > 1 && (
+                                    <div className="w-72">
+                                        <Select
+                                            value={intake.id}
+                                            onChange={(id) => visit({ intake: id, programme: 0, tab: 'to_review' })}
+                                            options={intakes.map((i) => ({
+                                                value: i.id,
+                                                label: intakeTitle(i, locale),
+                                            }))}
+                                        />
+                                    </div>
+                                )}
+                                {canManage && faculties.length > 0 && (
+                                    <Button variant="primary" onClick={() => setSendingList(true)}>
+                                        {t('reviews.sendList.send')}
+                                    </Button>
+                                )}
+                            </>
                         ) : undefined
                     }
                 />
@@ -303,6 +330,9 @@ export default function Reviews({
                     />
                 )}
             </Presence>
+            <Presence when={sendingList && intake ? intake : null}>
+                {(i) => <SendListModal intake={i} faculties={faculties} onClose={() => setSendingList(false)} />}
+            </Presence>
             <Presence when={deciding}>
                 {(d) => (
                     <DecisionModal
@@ -352,6 +382,126 @@ function Documents({ row }: { row: Row }) {
                 </span>
             )}
         </span>
+    );
+}
+
+function SendListModal({
+    intake,
+    faculties,
+    onClose,
+}: {
+    intake: Intake;
+    faculties: Readiness[];
+    onClose: () => void;
+}) {
+    const { t } = useTranslation();
+    const errors = usePage().props.errors as Record<string, string>;
+    const ready = (f: Readiness) =>
+        intake.status === 'closed' &&
+        f.to_review === 0 &&
+        f.shortlisted + f.waitlisted + f.not_admitted > 0 &&
+        (f.list_status === null || f.list_status === 'returned');
+    const [faculty, setFaculty] = useState<number | null>(faculties.find(ready)?.faculty_id ?? null);
+    const [comment, setComment] = useState('');
+    const [sending, setSending] = useState(false);
+    const submit = () => {
+        setSending(true);
+        router.post(
+            '/staff/students/admission-lists',
+            { intake: intake.id, faculty_id: faculty, comment: comment.trim() === '' ? null : comment },
+            { onFinish: () => setSending(false) },
+        );
+    };
+    const state = (f: Readiness) => {
+        if (f.list_status === 'pending') return t('reviews.sendList.pending');
+        if (f.list_status === 'approved') return t('reviews.sendList.approved');
+        if (f.to_review > 0) return t('reviews.sendList.toReview', { count: f.to_review });
+        const decided = f.shortlisted + f.waitlisted + f.not_admitted;
+        if (decided === 0) return t('reviews.sendList.nothingYet');
+        if (f.list_status === 'returned') return t('reviews.sendList.returned');
+
+        return t('reviews.sendList.ready', { count: decided });
+    };
+
+    return (
+        <Modal
+            open
+            width={520}
+            onClose={onClose}
+            title={t('reviews.sendList.title')}
+            subtitle={t('reviews.sendList.lead')}
+            actions={
+                <>
+                    <Button onClick={onClose}>{t('common.cancel')}</Button>
+                    <Button variant="primary" disabled={sending || faculty === null} onClick={submit}>
+                        {t('reviews.sendList.confirm')}
+                    </Button>
+                </>
+            }
+        >
+            <div className="flex flex-col gap-4 text-text">
+                {intake.status !== 'closed' && (
+                    <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                        {t('reviews.sendList.intakeOpen')}
+                    </p>
+                )}
+                <fieldset className="flex flex-col gap-2">
+                    <legend className="mb-2 text-xs font-semibold tracking-wide text-text-subtle uppercase">
+                        {t('reviews.sendList.faculty')}
+                    </legend>
+                    {faculties.map((f) => (
+                        <label
+                            key={f.faculty_id}
+                            className={cn(
+                                'flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3',
+                                faculty === f.faculty_id
+                                    ? 'border-cobalt-600 bg-cobalt-50 shadow-[0_0_0_3px_#3451D11A]'
+                                    : 'border-border bg-bg',
+                                !ready(f) && 'cursor-not-allowed',
+                            )}
+                        >
+                            <input
+                                type="radio"
+                                name="faculty"
+                                className="size-4 accent-primary"
+                                checked={faculty === f.faculty_id}
+                                disabled={!ready(f)}
+                                onChange={() => setFaculty(f.faculty_id)}
+                            />
+                            <span className={cn('flex flex-1 flex-col', !ready(f) && 'opacity-60')}>
+                                <span className="font-semibold">{f.name}</span>
+                                <span className="text-sm text-text-muted">{state(f)}</span>
+                            </span>
+                            {f.list_id && (
+                                <Link
+                                    href={`/staff/students/admission-lists/${f.list_id}`}
+                                    className="text-sm font-semibold text-primary"
+                                >
+                                    {t('reviews.sendList.open')}
+                                </Link>
+                            )}
+                        </label>
+                    ))}
+                </fieldset>
+                <Field
+                    label={t('reviews.sendList.comment')}
+                    aside={t('reviews.modal.optional')}
+                    error={errors.faculty_id ?? errors.comment ?? errors.intake}
+                >
+                    {(field) => (
+                        <TextArea
+                            id={field.id}
+                            aria-describedby={field.describedBy}
+                            value={comment}
+                            maxLength={2000}
+                            invalid={field.invalid}
+                            placeholder={t('reviews.sendList.commentPlaceholder')}
+                            onChange={(event) => setComment(event.target.value)}
+                        />
+                    )}
+                </Field>
+            </div>
+        </Modal>
     );
 }
 

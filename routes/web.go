@@ -14,6 +14,9 @@ import (
 	"app/handlers/activerole"
 	"app/handlers/admissionapplications"
 	"app/handlers/admissiondecisions"
+	"app/handlers/admissionlistapprovals"
+	"app/handlers/admissionlistreturns"
+	"app/handlers/admissionlists"
 	"app/handlers/admissionreviews"
 	"app/handlers/applicationchoices"
 	"app/handlers/applicationcontacts"
@@ -189,6 +192,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/applications/{application}/decision", admissiondecisions.Destroy).Name("decisions.destroy")
 			route.Get("/reviews", admissionreviews.Index).Name("reviews.index")
 			route.Post("/reviews/decisions", admissiondecisions.Store).Name("decisions.store")
+			route.Post("/admission-lists", admissionlists.Store).Name("admission-lists.store")
+			route.Get("/admission-lists/{list}", admissionlists.Show).Name("admission-lists.show")
+			route.Post("/admission-lists/{list}/approval", admissionlistapprovals.Store).Name("admission-list-approvals.store")
+			route.Post("/admission-lists/{list}/return", admissionlistreturns.Store).Name("admission-list-returns.store")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {

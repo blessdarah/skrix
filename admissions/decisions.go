@@ -59,7 +59,7 @@ func Decide(r *web.Request, verdict Verdict) error {
 	}
 
 	return db.Transaction(r, func(ctx context.Context) error {
-		if _, err := db.Exec(ctx, "select pg_advisory_xact_lock(hashtext(?))", "admissions:decisions:"+strconv.FormatInt(verdict.IntakeID, 10)); err != nil {
+		if err := lockDecisions(ctx, verdict.IntakeID); err != nil {
 			return err
 		}
 		ids := make([]any, len(verdict.Applications))
@@ -88,6 +88,11 @@ func Decide(r *web.Request, verdict Verdict) error {
 			if verdict.Decision == models.DecisionShortlisted {
 				adding[programme.ID]++
 			}
+		}
+		if list, err := frozen(ctx, verdict.IntakeID, applications, decided); err != nil {
+			return err
+		} else if list != nil {
+			return invalid("applications", frozenReason(*list))
 		}
 		if err := roomFor(ctx, verdict, adding, programmes); err != nil {
 			return err
@@ -212,6 +217,14 @@ func Reconsider(r *web.Request, application models.Application) error {
 	}
 
 	return db.Transaction(r, func(ctx context.Context) error {
+		if err := lockDecisions(ctx, application.AdmissionIntakeID); err != nil {
+			return err
+		}
+		if list, err := frozen(ctx, application.AdmissionIntakeID, []models.Application{application}, nil); err != nil {
+			return err
+		} else if list != nil {
+			return auth.Deny(frozenReason(*list))
+		}
 		if err := model.Update(ctx, &application, undecided()); err != nil {
 			return err
 		}
