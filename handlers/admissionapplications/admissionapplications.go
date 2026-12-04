@@ -39,7 +39,15 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	intakes, err := model.Query[models.AdmissionIntake]().With("academic_year").
+	visibleIntakes, err := admissions.VisibleIntakes(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	visible, err := admissions.VisibleApplications(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	intakes, err := model.Query[models.AdmissionIntake]().With("academic_year").Scope(visibleIntakes).
 		WhereNe("status", models.IntakeDraft).OrderByDesc("created_at").Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -53,7 +61,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	applications, err := model.Query[models.Application]().With("user", "choices.programme", "documents", "fee_payment").
-		WhereEq("admission_intake_id", intake.ID).OrderByDesc("updated_at").Get(r)
+		Scope(visible).WhereEq("admission_intake_id", intake.ID).OrderByDesc("updated_at").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}

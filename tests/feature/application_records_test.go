@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
@@ -83,19 +84,41 @@ func TestAdmissionsStaffCheckEachDocumentAndAskForClearerCopies(t *testing.T) {
 	}
 }
 
-func TestDeansReadApplicationRecordsAndOthersStayOut(t *testing.T) {
+func TestAdmissionsRecordsStayWithinTheRolesFaculty(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	f := takingApplications(t, client, 0)
 	submitted(t, client, f)
 	app := application(t, client, f)
 	record := "/staff/students/applications/" + itoa(app.ID)
-	verify := record + "/documents/" + itoa(app.Documents[0].ID) + "/verification"
-	faculty := client.Create(factories.Faculty)
-	dean, _ := staffWith(t, client, "dean", models.ScopeFaculty, &faculty.ID)
+	document := record + "/documents/" + itoa(app.Documents[0].ID)
+	chosen, err := model.Find[models.Department](client.Context(), f.onFile[0].DepartmentID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := client.Create(factories.Faculty)
+	dean, _ := staffWith(t, client, "dean", models.ScopeFaculty, &chosen.FacultyID)
+	elsewhere, _ := staffWith(t, client, "dean", models.ScopeFaculty, &other.ID)
 	lecturer, _ := staffWith(t, client, "lecturer", models.ScopeCourseOffering, nil)
 
-	client.ActingAs(&dean).Get(record).AssertInertia("Students/Application").AssertProp("canManage", false)
-	client.ActingAs(&dean).PostJSON(verify, nil).AssertForbidden()
+	own := client.ActingAs(&dean)
+	if rows := own.Get("/staff/students/applications").Prop[[]map[string]any]("applications"); len(rows) != 1 {
+		t.Fatalf("the faculty's dean sees %v, want the application choosing its programme", rows)
+	}
+	own.Get(record).AssertInertia("Students/Application").AssertProp("canManage", false)
+	own.PostJSON(document+"/verification", nil).AssertForbidden()
+	own.PostJSON(document+"/requests", map[string]any{"note": "Blurred"}).AssertForbidden()
+	own.Get("/staff/students/intakes/" + itoa(f.intake.ID)).AssertOK()
+
+	away := client.ActingAs(&elsewhere)
+	away.Get("/staff/students/applications").AssertProp("intake", nil)
+	away.Get(record).AssertNotFound()
+	away.PostJSON(document+"/verification", nil).AssertNotFound()
+	away.PostJSON(document+"/requests", map[string]any{"note": "Blurred"}).AssertNotFound()
+	away.Get("/staff/students/intakes/" + itoa(f.intake.ID)).AssertNotFound()
+	if got := away.Get("/staff/students/admissions").Prop[[]map[string]any]("intakes"); len(got) != 0 {
+		t.Fatalf("another faculty's dean sees intakes %v, want none", got)
+	}
+
 	client.ActingAs(&lecturer).Get("/staff/students/applications").AssertForbidden()
 	client.ActingAs(&lecturer).Get(record).AssertForbidden()
 	client.ActingAs(&f.applicant).Get(record).AssertForbidden()
