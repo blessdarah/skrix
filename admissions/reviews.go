@@ -2,6 +2,7 @@ package admissions
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"strconv"
 
@@ -136,9 +137,14 @@ func Settle(ctx context.Context, application models.Application) error {
 	if slices.ContainsFunc(documents, func(d models.ApplicationDocument) bool { return d.Status == models.DocumentRejected }) {
 		status = models.ApplicationNeedsInfo
 	}
-	if status == application.Status {
+	values := db.Values{"status": status}
+	if status != models.ApplicationInVetting && application.Decision != nil && *application.Decision != models.DecisionNotAdmitted {
+		// A shortlist or waitlist rests on verified documents, so an
+		// application that loses them goes back to the queue.
+		maps.Copy(values, undecided())
+	} else if status == application.Status {
 		return nil
 	}
 
-	return model.Update(ctx, &application, db.Values{"status": status})
+	return model.Update(ctx, &application, values)
 }

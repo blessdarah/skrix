@@ -1913,5 +1913,81 @@
             "document_requested": "Copie plus nette demandée",
             "other": "Dossier modifié"
         }
+    },
+    "reviews": {
+        "title": "File d'examen",
+        "crumb": "File d'examen",
+        "glance": "{applications} en examen · {places} places · {shortlisted} présélectionnés · {waiting} à décider",
+        "everyProgramme": "Tous les programmes",
+        "match": "{count} candidatures",
+        "places": "{programme} · {places} places · {shortlisted} présélectionnés à ce jour",
+        "caughtUp": "Plus rien à décider",
+        "caughtUpLead": "Chaque candidature en examen a une décision. Les nouvelles apparaissent ici dès que leurs pièces sont vérifiées.",
+        "none": "Aucune candidature ici",
+        "tabs": {
+            "to_review": "À examiner",
+            "shortlisted": "Présélectionnés",
+            "waitlisted": "Liste d'attente",
+            "not_admitted": "Non admis",
+            "all": "Toutes"
+        },
+        "decisions": {
+            "shortlisted": "Présélectionné",
+            "waitlisted": "Liste d'attente",
+            "not_admitted": "Non admis"
+        },
+        "do": {
+            "shortlisted": "Présélectionner",
+            "waitlisted": "Liste d'attente",
+            "not_admitted": "Ne pas admettre"
+        },
+        "exam": "Examen",
+        "programme": "Programme",
+        "stage": "Étape",
+        "gce": "GCE · {count} A/L",
+        "bac": "BAC · série {series}",
+        "verified": "{verified} sur {total} vérifiées",
+        "resolveFirst": "Vérifiez chaque pièce avant de présélectionner. Vous pouvez toujours marquer cette candidature non admise.",
+        "reconsider": "Remettre en examen",
+        "decidedBy": "Décidé par {name}. Le candidat n'a pas été informé.",
+        "choices": "Choix",
+        "openRecord": "Ouvrir le dossier complet",
+        "flash": {
+            "shortlisted": "Présélectionné. Les candidats ne sont informés qu'après l'approbation de la liste par le Doyen.",
+            "waitlisted": "Mis en liste d'attente. Les candidats ne sont informés qu'après l'approbation de la liste par le Doyen.",
+            "not_admitted": "Marqué non admis. Les candidats ne sont informés qu'après l'approbation de la liste par le Doyen.",
+            "reconsidered": "Remis dans la file d'examen."
+        },
+        "modal": {
+            "title": "Décider pour {count} candidatures",
+            "quiet": "Les candidats ne sont informés qu'après l'approbation de la liste par le Doyen.",
+            "logged": "Enregistré à votre nom",
+            "decision": "Décision",
+            "optional": "Facultatif",
+            "options": {
+                "shortlisted": "Présélectionner pour admission",
+                "waitlisted": "Liste d'attente",
+                "not_admitted": "Non admis"
+            },
+            "hints": {
+                "shortlisted": "Ils figurent sur la liste d'admission que le Doyen approuve.",
+                "waitlisted": "Une place leur est proposée si elle se libère.",
+                "not_admitted": "Un motif est requis. Le candidat le verra dans sa lettre."
+            },
+            "confirm": {
+                "shortlisted": "Présélectionner {count}",
+                "waitlisted": "Liste d'attente pour {count}",
+                "not_admitted": "Ne pas admettre {count}"
+            },
+            "places": "Places en {programme}",
+            "left": "{count} places restantes après cela.",
+            "over": "{count} de plus que les places restantes. Présélectionnez-en moins ou mettez-en en liste d'attente.",
+            "note": "Note pour le dossier",
+            "reason": "Motif",
+            "notePlaceholder": "ex. Très bons résultats en maths et physique",
+            "reasonPlaceholder": "ex. Résultats inférieurs aux conditions d'admission du programme",
+            "titleOne": "Décider pour cette candidature",
+            "unverified": "{count} de ces candidatures ont encore des pièces à vérifier : elles ne peuvent être marquées que non admises pour l'instant."
+        }
     }
 }
