@@ -23,14 +23,36 @@ type Filter struct {
 	Status string `json:"status"`
 }
 
-type Row struct {
-	models.Application
-	Verified int `json:"verified"`
-	Unclear  int `json:"unclear"`
+// Summary is one row of the list: only what the table shows, so the
+// applicant's personal details stay on the record page.
+type Summary struct {
+	ID          int64                    `json:"id"`
+	Number      *string                  `json:"number"`
+	Status      models.ApplicationStatus `json:"status"`
+	UpdatedAt   time.Time                `json:"updated_at"`
+	Applicant   string                   `json:"applicant"`
+	FirstChoice *Choice                  `json:"first_choice"`
+	Documents   int                      `json:"documents"`
+	Verified    int                      `json:"verified"`
+	Unclear     int                      `json:"unclear"`
+	FeePaid     bool                     `json:"fee_paid"`
 }
 
-// Index lists one intake's applications, newest activity first, defaulting
-// to the latest intake.
+type Choice struct {
+	Name string `json:"name"`
+	Code string `json:"code"`
+}
+
+// Tabs are the statuses the list counts and filters by.
+var Tabs = []models.ApplicationStatus{
+	models.ApplicationSubmitted, models.ApplicationNeedsInfo, models.ApplicationInVetting,
+	models.ApplicationDraft, models.ApplicationWithdrawn,
+}
+
+const perPage = 25
+
+// Index lists one intake's applications a page at a time, newest activity
+// first, defaulting to the latest intake.
 func Index(r *web.Request) *web.Response {
 	if err := admissions.MayView(r); err != nil {
 		return web.Fail(err)
@@ -53,40 +75,66 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if len(intakes) == 0 {
-		return inertia.Render("Students/Applications", inertia.Props{"intakes": intakes, "intake": nil, "applications": []Row{}, "counts": map[string]int{}})
+		return inertia.Render("Students/Applications", inertia.Props{"intakes": intakes, "intake": nil, "applications": nil, "counts": map[string]int{}})
 	}
 	intake := intakes[0]
 	if i := slices.IndexFunc(intakes, func(in models.AdmissionIntake) bool { return in.ID == filter.Intake }); i >= 0 {
 		intake = intakes[i]
 	}
 
-	applications, err := model.Query[models.Application]().With("user", "choices.programme", "documents", "fee_payment").
-		Scope(visible).WhereEq("admission_intake_id", intake.ID).OrderByDesc("updated_at").Get(r)
+	inIntake := func() *model.Builder[models.Application] {
+		return model.Query[models.Application]().Scope(visible).WhereEq("admission_intake_id", intake.ID)
+	}
+	counts := map[string]int{}
+	if counts["all"], err = inIntake().Count(r); err != nil {
+		return web.Fail(err)
+	}
+	for _, status := range Tabs {
+		if counts[string(status)], err = inIntake().WhereEq("status", status).Count(r); err != nil {
+			return web.Fail(err)
+		}
+	}
+
+	query := inIntake().With("user", "choices.programme", "documents", "fee_payment")
+	if slices.Contains(Tabs, models.ApplicationStatus(filter.Status)) {
+		query = query.WhereEq("status", filter.Status)
+	} else {
+		filter.Status = ""
+	}
+	page, err := query.OrderByDesc("updated_at").OrderByDesc("id").Paginate(r, r.Page(perPage))
 	if err != nil {
 		return web.Fail(err)
 	}
-	counts := map[string]int{"all": len(applications)}
-	rows := make([]Row, 0, len(applications))
-	for _, application := range applications {
-		counts[string(application.Status)]++
-		if filter.Status != "" && string(application.Status) != filter.Status {
-			continue
-		}
-		row := Row{Application: application}
-		for _, d := range application.Documents {
-			switch d.Status {
-			case models.DocumentVerified:
-				row.Verified++
-			case models.DocumentRejected:
-				row.Unclear++
-			}
-		}
-		rows = append(rows, row)
-	}
 
 	return inertia.Render("Students/Applications", inertia.Props{
-		"intakes": intakes, "intake": intake, "applications": rows, "counts": counts, "status": filter.Status,
+		"intakes": intakes, "intake": intake, "applications": page.Map(summarise), "counts": counts, "status": filter.Status,
 	})
+}
+
+func summarise(application models.Application) Summary {
+	row := Summary{
+		ID: application.ID, Number: application.Number, Status: application.Status, UpdatedAt: application.UpdatedAt,
+		Documents: len(application.Documents),
+		FeePaid:   application.FeePayment != nil && application.FeePayment.Status == models.PaymentSucceeded,
+	}
+	if application.User != nil {
+		row.Applicant = application.User.Name
+	}
+	for _, c := range application.Choices {
+		if c.Rank == 1 && c.Programme != nil {
+			row.FirstChoice = &Choice{Name: c.Programme.Name, Code: c.Programme.Code}
+		}
+	}
+	for _, d := range application.Documents {
+		switch d.Status {
+		case models.DocumentVerified:
+			row.Verified++
+		case models.DocumentRejected:
+			row.Unclear++
+		}
+	}
+
+	return row
 }
 
 type Document struct {
