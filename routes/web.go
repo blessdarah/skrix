@@ -37,6 +37,10 @@ import (
 	"app/handlers/inboxreturns"
 	"app/handlers/institution"
 	"app/handlers/institutionlogo"
+	"app/handlers/intakeclosures"
+	"app/handlers/intakeopenings"
+	"app/handlers/intakeprogrammes"
+	"app/handlers/intakes"
 	"app/handlers/language"
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
@@ -153,6 +157,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/slips/{slip}/decision", bankslipdecisions.Store).Name("bank-slip-decisions.store")
 				route.Post("/fee-structure-copies", feestructurecopies.Store).Name("fee-structure-copies.store")
 			})
+		})
+
+		route.Prefix("/staff/students").Name("staff.students.").Middleware(access.Staff{}).Group(func(route *routing.Router) {
+			route.Get("/admissions", intakes.Index).Name("admissions")
+			route.Post("/intakes", intakes.Store).Name("intakes.store")
+			route.Get("/intakes/{intake}", intakes.Show).Name("intakes.show")
+			route.Put("/intakes/{intake}", intakes.Update).Name("intakes.update")
+			route.Delete("/intakes/{intake}", intakes.Destroy).Name("intakes.destroy")
+			route.Put("/intakes/{intake}/programmes", intakeprogrammes.Update).Name("intake-programmes.update")
+			route.Post("/intakes/{intake}/opening", intakeopenings.Store).Name("intake-openings.store")
+			route.Post("/intakes/{intake}/closure", intakeclosures.Store).Name("intake-closures.store")
 		})
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {

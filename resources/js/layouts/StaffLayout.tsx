@@ -17,6 +17,7 @@ import type { ReactNode } from 'react';
 
 import { AcademicsPanel } from '@/layouts/AcademicsPanel';
 import { MoneyPanel } from '@/layouts/MoneyPanel';
+import { StudentsPanel } from '@/layouts/StudentsPanel';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -48,7 +49,13 @@ const zones: Array<{ label: TranslationKey; items: RailItem[] }> = [
                 section: '/staff/academics',
                 module: 'academics',
             },
-            { label: 'staff.nav.students', icon: GraduationCap, module: 'students' },
+            {
+                label: 'staff.nav.students',
+                icon: GraduationCap,
+                href: '/staff/students/admissions',
+                section: '/staff/students',
+                module: 'students',
+            },
             {
                 label: 'staff.nav.money',
                 icon: Wallet,
@@ -189,4 +196,8 @@ export function AcademicsLayout({ children }: { children: ReactNode }) {
 
 export function MoneyLayout({ children }: { children: ReactNode }) {
     return <StaffLayout panel={<MoneyPanel />}>{children}</StaffLayout>;
+}
+
+export function StudentsLayout({ children }: { children: ReactNode }) {
+    return <StaffLayout panel={<StudentsPanel />}>{children}</StaffLayout>;
 }

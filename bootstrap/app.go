@@ -81,6 +81,11 @@ func share(r *web.Request) (inertia.Props, error) {
 			return nil, err
 		}
 	}
+	if r.Is("staff/students*") && models.CurrentUser(r) != nil {
+		if props["students"], err = studentsPanel(r); err != nil {
+			return nil, err
+		}
+	}
 	if r.Is("staff/money*") && models.CurrentUser(r) != nil {
 		if props["money"], err = moneyPanel(r); err != nil {
 			return nil, err
