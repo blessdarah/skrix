@@ -478,9 +478,9 @@
                 "in_vetting": "Under review",
                 "needs_info": "Action needed",
                 "shortlisted": "Under review",
-                "waitlisted": "Under review",
-                "admitted": "Decision ready",
-                "not_admitted": "Decision ready",
+                "waitlisted": "Waitlisted",
+                "admitted": "Admitted",
+                "not_admitted": "Not admitted",
                 "withdrawn": "Withdrawn"
             },
             "documentStates": {
@@ -500,7 +500,8 @@
                 "review": "Under review",
                 "reviewing": "By the faculty",
                 "afterDocuments": "After your documents are accepted",
-                "decision": "Decision"
+                "decision": "Decision",
+                "published": "Decision published"
             },
             "notes": {
                 "submitted": "Nothing to do for now. We're checking your documents and will text {phone} if anything is missing.",
@@ -561,7 +562,82 @@
             }
         },
         "letter": {
-            "title": "Your decision letter"
+            "title": "Decision letter",
+            "offerTitle": "Offer letter",
+            "sent": "Sent {date}",
+            "print": "Print",
+            "view": "View",
+            "printHint": "Print keeps the language you're viewing. Choose “Save as PDF” to keep a copy.",
+            "acceptBy": "Accept by {date}",
+            "toDecision": "Go to your decision"
+        },
+        "decision": {
+            "title": "Your decision",
+            "published": "published {when}",
+            "ready": "Your decision is ready",
+            "readyLead": "The faculty has made a decision on your application. It stays here, and in your letter.",
+            "see": "See my decision",
+            "letterSoon": "Your letter is on its way. You'll find it here and by SMS once admissions sends it.",
+            "viewOffer": "View offer letter",
+            "viewLetter": "View decision letter",
+            "rank": {
+                "1": "1st",
+                "2": "2nd",
+                "3": "3rd"
+            },
+            "choice": "{choice} choice",
+            "admitted": {
+                "hello": "Congratulations, {name}",
+                "title": "You have a place in your {choice} choice",
+                "titlePlain": "You have a place",
+                "lead": "{institution} offers you a place in {programme} for the {year} academic year.",
+                "keep": "Accept by {date} to keep it."
+            },
+            "facts": {
+                "level": "Level",
+                "levelValue": "Level {level} · {count} years",
+                "starts": "Year starts",
+                "acceptanceFee": "Acceptance fee"
+            },
+            "next": {
+                "title": "What happens next",
+                "acceptPay": "Accept and pay",
+                "accept": "Accept your place",
+                "by": "by {date}",
+                "matriculation": "Matriculation",
+                "originals": "Bring your original documents",
+                "classes": "Classes start"
+            },
+            "acceptBy": "Accept by",
+            "dayLeft": "day left",
+            "daysLeft": "days left",
+            "payNow": "Pay now · acceptance",
+            "acceptPay": "Accept and pay {amount}",
+            "accept": "Accept my place",
+            "acceptSoon": "Accepting online opens soon. We'll text you when it does, well before the deadline.",
+            "waitlisted": {
+                "title": "You're on the waiting list",
+                "lead": "{programme} is full for now. If a place frees up, it goes to the next person on the list.",
+                "how": "How the list moves",
+                "step1": "Admitted applicants have until {date} to accept. Some decline or miss the deadline.",
+                "step1Plain": "Admitted applicants have a deadline to accept. Some decline or miss it.",
+                "step2": "Each free place goes to the next person on the waiting list.",
+                "step3": "When it's your turn we text you. You then have 72 hours to accept and pay {amount}.",
+                "step3Plain": "When it's your turn we text you. You then have 72 hours to accept.",
+                "phone": "Keep your phone on",
+                "phoneLead": "Offers go to {phone}. If 72 hours pass without an answer, the place moves to the next person.",
+                "leave": "Leave the waiting list"
+            },
+            "notAdmitted": {
+                "hello": "Thank you for applying, {name}",
+                "title": "We can't offer you a place this year",
+                "lead": "The {faculty} reviewed your application carefully. We know this is not the news you hoped for.",
+                "leadPlain": "Admissions reviewed your application carefully. We know this is not the news you hoped for.",
+                "reason": "Reason",
+                "final": "Admission decisions can't be appealed. If something on your application is wrong, for example a grade recorded incorrectly, contact admissions and we will check it.",
+                "choices": "Your choices"
+            },
+            "receipt": "Application fee receipt"
         }
     },
     "status": {

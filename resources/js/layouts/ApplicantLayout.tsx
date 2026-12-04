@@ -20,7 +20,7 @@ export function ApplicantLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-dvh bg-surface">
-            <header className="border-b border-border bg-bg">
+            <header className="border-b border-border bg-bg print:hidden">
                 <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 md:gap-8 md:px-6">
                     <Link href="/apply" className="flex items-center gap-2.5">
                         <span className="flex size-8 items-center justify-center rounded-md bg-primary text-white">
