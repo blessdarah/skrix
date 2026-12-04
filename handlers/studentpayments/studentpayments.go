@@ -59,15 +59,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("phone", "Enter a Cameroonian mobile number, such as 6 77 12 34 56.")
 	}
 	user := models.CurrentUser(r)
-	balance, err := ledger.Balance(r, user.ID)
-	if err != nil {
-		return web.Fail(err)
+	payment, err := payments.PayBalance(r, user.ID, form.Channel, number, form.Amount, form.Purpose)
+	if errors.Is(err, payments.ErrAmount) {
+		return web.Invalid("amount", "Pay from 5,000 XAF up to what is left to pay. Payments still waiting count towards it.")
 	}
-	if err := payments.CheckAmount(form.Amount, balance); err != nil {
-		return web.Invalid("amount", "Pay from 5,000 XAF up to what is left to pay.")
-	}
-
-	payment, err := payments.Pay(r, user.ID, form.Channel, number, form.Amount, form.Purpose)
 	if err != nil {
 		return web.Fail(err)
 	}
