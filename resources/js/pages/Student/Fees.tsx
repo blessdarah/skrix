@@ -4,65 +4,26 @@ import { Check, CircleAlert, Receipt, Star, Upload, Wallet } from 'lucide-react'
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { useAmount, useDay } from '@/components/Fees';
+import {
+    channelNames,
+    type Hold,
+    type Line,
+    type Payment,
+    PaymentModal,
+    type Row,
+    type RowState,
+    type Statement,
+} from '@/components/Payments';
 import { StudentLayout } from '@/layouts/StudentLayout';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
-type RowState = 'paid' | 'overdue' | 'due' | 'upcoming';
-
-interface Line {
-    id: number;
-    label: string;
-    note: string | null;
-    kind: 'charge' | 'discount' | 'penalty';
-    scholarship_award_id: number | null;
-    amount: number;
-}
-
-interface Row {
-    invoice_id: number;
-    label: string;
-    due_on: string;
-    charged: number;
-    amount: number;
-    paid: number;
-    left: number;
-    state: RowState;
-    discounts: Line[];
-    penalties: Line[];
-}
-
-interface Payment {
-    id: number;
-    number: string;
-    amount: number;
-    channel: 'mtn_momo' | 'orange_money' | 'bank' | 'cash';
-    paid_at: string;
-}
-
-type HoldBlock = 'registration' | 'results' | 'transcripts' | 'exams' | 'halls';
-
-interface Hold {
-    id: number;
-    kind: 'financial' | 'academic';
-    reason: string;
-    blocks: HoldBlock[];
-    placed_at: string;
-}
-
 interface Props {
     year: { id: number; name: string } | null;
     holds: Hold[] | null;
-    statement: {
-        invoices: Array<{ id: number; number: string; level: number | null; programme?: { name: string } }> | null;
-        rows: Row[];
-        total: number;
-        discounts: number;
-        paid: number;
-        left: number;
-        due_now: number;
-        receipts: Payment[];
-    };
+    statement: Statement;
+    payment: Payment | null;
+    lifted: Hold[];
 }
 
 const states: Record<RowState, { label: TranslationKey; pill: string; dot: string }> = {
@@ -72,14 +33,7 @@ const states: Record<RowState, { label: TranslationKey; pill: string; dot: strin
     upcoming: { label: 'student.fees.upcoming', pill: 'bg-sand-100 text-text-muted', dot: 'bg-sand-500' },
 };
 
-const channels: Record<Payment['channel'], TranslationKey> = {
-    mtn_momo: 'student.fees.channels.mtn_momo',
-    orange_money: 'student.fees.channels.orange_money',
-    bank: 'student.fees.channels.bank',
-    cash: 'student.fees.channels.cash',
-};
-
-export default function Fees({ year, statement, holds }: Props) {
+export default function Fees({ year, statement, holds, payment, lifted }: Props) {
     const { t } = useTranslation();
     const amount = useAmount();
     const day = useDay();
@@ -97,6 +51,7 @@ export default function Fees({ year, statement, holds }: Props) {
     return (
         <>
             <Head title={t('student.fees.title')} />
+            {payment && <PaymentModal payment={payment} statement={statement} lifted={lifted} />}
             <div className="flex flex-col gap-6">
                 <header className="flex flex-col gap-1">
                     <p className="text-sm text-text-muted">
@@ -168,7 +123,13 @@ export default function Fees({ year, statement, holds }: Props) {
                                     <span>{t('student.fees.yearTotal', { amount: amount(statement.total) })}</span>
                                 </p>
                                 <div className="mt-4 flex gap-2">
-                                    <Button variant="primary" size="lg" className="grow" disabled>
+                                    <Button
+                                        variant="primary"
+                                        size="lg"
+                                        className="grow"
+                                        href={statement.left > 0 ? '/student/fees/pay' : undefined}
+                                        disabled={statement.left <= 0}
+                                    >
                                         {statement.left > 0
                                             ? t('student.fees.pay', {
                                                   amount: amount(
@@ -177,12 +138,18 @@ export default function Fees({ year, statement, holds }: Props) {
                                               })
                                             : t('student.fees.nothingToPay')}
                                     </Button>
-                                    <Button size="lg" disabled aria-label={t('student.fees.uploadSlip')}>
+                                    <Button
+                                        size="lg"
+                                        href={statement.left > 0 ? '/student/fees/slips/create' : undefined}
+                                        disabled={statement.left <= 0}
+                                        aria-label={t('student.fees.uploadSlip')}
+                                        title={t('student.fees.uploadSlip')}
+                                    >
                                         <Upload className="size-4" aria-hidden />
                                     </Button>
                                 </div>
                                 <p className="mt-2.5 text-center text-xs text-text-subtle">
-                                    {t('student.fees.payingSoon')}
+                                    {t('student.fees.payingWith')}
                                 </p>
                             </section>
 
@@ -321,7 +288,8 @@ export default function Fees({ year, statement, holds }: Props) {
                                             >
                                                 <span className="font-mono text-sm">{payment.number}</span>
                                                 <span className="grow text-base text-text-muted">
-                                                    {t(channels[payment.channel])} · {weekday(payment.paid_at)}
+                                                    {t(channelNames[payment.channel])} ·{' '}
+                                                    {payment.paid_at && weekday(payment.paid_at)}
                                                 </span>
                                                 <span className="text-md tabular-nums">{amount(payment.amount)}</span>
                                             </li>

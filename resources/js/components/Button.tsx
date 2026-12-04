@@ -57,7 +57,7 @@ export function Button({
 
     if (href && !disabled) {
         return (
-            <Link href={href} className={classes}>
+            <Link href={href} className={classes} aria-label={rest['aria-label']} title={rest.title}>
                 {content}
             </Link>
         );
