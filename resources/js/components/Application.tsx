@@ -65,6 +65,8 @@ export interface Application {
         id: number;
         key: string;
         status: string;
+        note?: string | null;
+        due_on?: string | null;
         stored_file: { id: number; original_name: string; size: number; mime_type: string };
     }[];
 }

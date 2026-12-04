@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { ArrowLeftRight, FileUser, IdCard, Inbox, Lock, Users } from 'lucide-react';
+import { ArrowLeftRight, FileText, FileUser, IdCard, Inbox, Lock, Users } from 'lucide-react';
 
 import { ModulePanel } from '@/layouts/ModulePanel';
 import type { StudentsPanelProps } from '@/types/inertia';
@@ -25,6 +25,11 @@ export function StudentsPanel() {
                             href: '/staff/students/admissions',
                             match: ['/staff/students/intakes'],
                             count: panel?.counts.intakes,
+                        },
+                        {
+                            label: 'staff.studentsPanel.applications',
+                            icon: FileText,
+                            href: '/staff/students/applications',
                         },
                         { label: 'staff.studentsPanel.reviewQueue', icon: Inbox },
                         { label: 'staff.studentsPanel.matriculation', icon: IdCard },

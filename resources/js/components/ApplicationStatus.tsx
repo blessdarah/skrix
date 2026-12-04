@@ -72,7 +72,12 @@ function Card({
     );
 }
 
-type Node = { key: string; title: string; note: string | null; state: 'done' | 'current' | 'attention' | 'todo' };
+type Node = {
+    key: string;
+    title: string;
+    note: string | null;
+    state: 'done' | 'current' | 'attention' | 'todo';
+};
 
 function Timeline({ application }: { application: Application }) {
     const { t } = useTranslation();
@@ -214,6 +219,12 @@ export function StatusDashboard({
     const withdrawn = application.status === 'withdrawn';
     const intakeName = locale === 'fr' && intake.name_fr ? intake.name_fr : intake.name;
     const uploaded = new Map((application.documents ?? []).map((d) => [d.key, d]));
+    const requests = (application.documents ?? []).filter((d) => d.status === 'rejected');
+    const label = (key: string) => {
+        const asked = intake.documents.find((d) => d.key === key);
+
+        return asked ? (locale === 'fr' && asked.label_fr ? asked.label_fr : asked.label) : key;
+    };
 
     const note =
         application.status === 'needs_info'
@@ -221,8 +232,12 @@ export function StatusDashboard({
             : decided.includes(application.status)
               ? t('apply.status.notes.decided')
               : application.status === 'submitted'
-                ? t('apply.status.notes.submitted', { phone: formatPhone(applicant.phone) })
-                : t('apply.status.notes.reviewing', { phone: formatPhone(applicant.phone) });
+                ? t('apply.status.notes.submitted', {
+                      phone: formatPhone(applicant.phone),
+                  })
+                : t('apply.status.notes.reviewing', {
+                      phone: formatPhone(applicant.phone),
+                  });
 
     return (
         <div className="mx-auto flex max-w-page flex-col gap-6">
@@ -272,7 +287,9 @@ export function StatusDashboard({
                                     </span>
                                     <span className="text-sm">
                                         {payment
-                                            ? t('apply.status.withdrawnLeadPaid', { amount: amount(payment.amount) })
+                                            ? t('apply.status.withdrawnLeadPaid', {
+                                                  amount: amount(payment.amount),
+                                              })
                                             : t('apply.status.withdrawnLead')}
                                     </span>
                                 </span>
@@ -301,30 +318,44 @@ export function StatusDashboard({
                             </Card>
                         </>
                     ) : (
-                        <Card
-                            title={t('apply.status.where')}
-                            aside={
-                                application.updated_at &&
-                                t('apply.status.updated', { when: when(application.updated_at) })
-                            }
-                        >
-                            <Timeline application={application} />
-                            <p
-                                className={cn(
-                                    'flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-base',
-                                    application.status === 'needs_info'
-                                        ? 'bg-amber-50 text-amber-800'
-                                        : 'bg-sand-50 text-text',
-                                )}
+                        <>
+                            {requests.map((request) => (
+                                <ActionNeeded
+                                    key={request.id}
+                                    document={label(request.key)}
+                                    note={request.note ?? ''}
+                                    dueOn={request.due_on ?? today}
+                                    today={today}
+                                    onUpload={amendable ? () => onAnswers('documents') : undefined}
+                                />
+                            ))}
+                            <Card
+                                title={t('apply.status.where')}
+                                aside={
+                                    application.updated_at &&
+                                    t('apply.status.updated', {
+                                        when: when(application.updated_at),
+                                    })
+                                }
                             >
-                                {application.status === 'needs_info' ? (
-                                    <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden />
-                                ) : (
-                                    <Info className="mt-1 size-4 shrink-0 text-text-muted" aria-hidden />
-                                )}
-                                {note}
-                            </p>
-                        </Card>
+                                <Timeline application={application} />
+                                <p
+                                    className={cn(
+                                        'flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-base',
+                                        application.status === 'needs_info'
+                                            ? 'bg-amber-50 text-amber-800'
+                                            : 'bg-sand-50 text-text',
+                                    )}
+                                >
+                                    {application.status === 'needs_info' ? (
+                                        <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden />
+                                    ) : (
+                                        <Info className="mt-1 size-4 shrink-0 text-text-muted" aria-hidden />
+                                    )}
+                                    {note}
+                                </p>
+                            </Card>
+                        </>
                     )}
 
                     {!withdrawn && (
@@ -462,7 +493,9 @@ export function StatusDashboard({
                                 </p>
                                 <Button
                                     onClick={() =>
-                                        router.post('/apply/applications', { admission_intake_id: intake.id })
+                                        router.post('/apply/applications', {
+                                            admission_intake_id: intake.id,
+                                        })
                                     }
                                 >
                                     <RotateCcw className="size-4" aria-hidden />
@@ -669,6 +702,51 @@ function WithdrawDialog({
 }
 
 /** The contact details a submitted application may still change. */
+function ActionNeeded({
+    document,
+    note,
+    dueOn,
+    today,
+    onUpload,
+}: {
+    document: string;
+    note: string;
+    dueOn: string;
+    today: string;
+    onUpload?: () => void;
+}) {
+    const { t } = useTranslation();
+    const day = useDay();
+    const left = Math.round(
+        (new Date(`${dueOn.slice(0, 10)}T00:00:00Z`).getTime() -
+            new Date(`${today.slice(0, 10)}T00:00:00Z`).getTime()) /
+            86_400_000,
+    );
+
+    return (
+        <section className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white">
+                <CircleAlert className="size-4" aria-hidden />
+            </span>
+            <div className="flex min-w-0 grow flex-col items-start gap-1.5">
+                <h2 className="text-base font-semibold text-amber-800">
+                    {t('apply.status.action.title', { date: day(dueOn, false) })}
+                </h2>
+                <p className="text-sm text-amber-900">{t('apply.status.action.lead', { document })}</p>
+                {note && <p className="text-base text-text">“{note}”</p>}
+                <p className="text-sm font-semibold text-amber-700">
+                    {left > 1 ? t('apply.status.action.daysLeft', { count: left }) : t('apply.status.action.lastDay')}
+                </p>
+                {onUpload && (
+                    <Button size="sm" variant="primary" className="mt-1" onClick={onUpload}>
+                        {t('apply.status.action.upload')}
+                    </Button>
+                )}
+            </div>
+        </section>
+    );
+}
+
 export function ContactCard({
     application,
     lists,
@@ -731,7 +809,10 @@ export function ContactCard({
                                     id={props.id}
                                     value={form.emergency_relationship}
                                     onChange={set('emergency_relationship')}
-                                    options={lists.relationships.map((r) => ({ value: r, label: relationship(r) }))}
+                                    options={lists.relationships.map((r) => ({
+                                        value: r,
+                                        label: relationship(r),
+                                    }))}
                                 />
                             )}
                         </Field>
@@ -814,7 +895,9 @@ export function AnswersHeader({ application, onBack }: { application: Applicatio
             <span className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
                 {application.number && <CodePill>{application.number}</CodePill>}
                 {application.submitted_at &&
-                    t('apply.status.answersLead', { date: day(application.submitted_at.slice(0, 10)) })}
+                    t('apply.status.answersLead', {
+                        date: day(application.submitted_at.slice(0, 10)),
+                    })}
             </span>
         </div>
     );
