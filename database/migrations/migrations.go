@@ -29,4 +29,5 @@ var All = []db.Migration{
 	{Name: "2026_12_04_500100_create_applications_tables", Run: createApplicationsTables},
 	{Name: "2026_12_04_500200_add_fee_payment_to_applications", Run: addFeePaymentToApplications},
 	{Name: "2026_12_04_500300_allow_reapplying_after_withdrawal", Run: allowReapplyingAfterWithdrawal},
+	{Name: "2026_12_04_500400_add_reviews_to_application_documents", Run: addReviewsToApplicationDocuments},
 }

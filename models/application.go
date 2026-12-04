@@ -117,8 +117,17 @@ type ApplicationDocument struct {
 	Key           string         `json:"key"`
 	StoredFileID  int64          `json:"stored_file_id"`
 	Status        DocumentStatus `json:"status" db:",default"`
-	CreatedAt     time.Time      `json:"created_at"`
-	UpdatedAt     time.Time      `json:"updated_at"`
+	Note          *string        `json:"note"`
+	DueOn         *date.Date     `json:"due_on"`
+	ReviewedByID  *int64         `json:"reviewed_by_id"`
+	ReviewedAt    *time.Time     `json:"reviewed_at"`
+	// PreviousStoredFileID is the file this one replaced after staff asked
+	// for a clearer copy.
+	PreviousStoredFileID *int64    `json:"previous_stored_file_id"`
+	CreatedAt            time.Time `json:"created_at"`
+	UpdatedAt            time.Time `json:"updated_at"`
 
-	StoredFile *StoredFile `json:"stored_file,omitzero" model:"belongs_to"`
+	StoredFile         *StoredFile `json:"stored_file,omitzero" model:"belongs_to"`
+	PreviousStoredFile *StoredFile `json:"previous_stored_file,omitzero" model:"belongs_to,foreign_key=previous_stored_file_id"`
+	ReviewedBy         *User       `json:"reviewed_by,omitzero" model:"belongs_to,foreign_key=reviewed_by_id"`
 }

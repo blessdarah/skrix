@@ -12,6 +12,7 @@ import (
 	"app/handlers/academicrules"
 	"app/handlers/academicyears"
 	"app/handlers/activerole"
+	"app/handlers/admissionapplications"
 	"app/handlers/applicationchoices"
 	"app/handlers/applicationcontacts"
 	"app/handlers/applicationdocuments"
@@ -34,6 +35,8 @@ import (
 	"app/handlers/curriculumsubmissions"
 	"app/handlers/curriculumterms"
 	"app/handlers/departments"
+	"app/handlers/documentrequests"
+	"app/handlers/documentverifications"
 	"app/handlers/faculties"
 	"app/handlers/feestructurecopies"
 	"app/handlers/feestructures"
@@ -177,6 +180,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/intakes/{intake}/programmes", intakeprogrammes.Update).Name("intake-programmes.update")
 			route.Post("/intakes/{intake}/opening", intakeopenings.Store).Name("intake-openings.store")
 			route.Post("/intakes/{intake}/closure", intakeclosures.Store).Name("intake-closures.store")
+			route.Get("/applications", admissionapplications.Index).Name("applications.index")
+			route.Get("/applications/{application}", admissionapplications.Show).Name("applications.show")
+			route.Post("/applications/{application}/documents/{document}/verification", documentverifications.Store).Name("document-verifications.store")
+			route.Post("/applications/{application}/documents/{document}/requests", documentrequests.Store).Name("document-requests.store")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {
