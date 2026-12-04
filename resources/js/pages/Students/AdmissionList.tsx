@@ -146,7 +146,11 @@ export default function AdmissionList({
                         </span>
                     }
                     actions={
-                        canDecide ? (
+                        list.status === 'approved' && canManage ? (
+                            <Button variant="primary" onClick={() => router.get(`${path}/letters`)}>
+                                {t('letters.open')}
+                            </Button>
+                        ) : canDecide ? (
                             <>
                                 <Button onClick={() => setDeciding('return')}>{t('admissionList.return')}</Button>
                                 <Button variant="primary" onClick={() => setDeciding('approve')}>

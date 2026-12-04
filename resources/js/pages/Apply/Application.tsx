@@ -16,6 +16,7 @@ import {
 } from '@/components/Application';
 import { FeeReceipt, FeeSummary, NextSteps, PayFee, WaitingForPhone } from '@/components/ApplicationFee';
 import { AmendNote, AnswersHeader, ContactCard, StatusDashboard } from '@/components/ApplicationStatus';
+import { DecisionLetter, type LetterContent } from '@/components/DecisionLetter';
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
 import { useAmount, useDay } from '@/components/Fees';
@@ -41,6 +42,7 @@ interface Props {
     amendable: boolean;
     withdrawable: boolean;
     reapply: boolean;
+    letter: LetterContent | null;
 }
 
 const formSteps = steps.filter((s): s is Exclude<Step, 'submit'> => s !== 'submit');
@@ -62,11 +64,13 @@ export default function Application({
     amendable,
     withdrawable,
     reapply,
+    letter,
 }: Props) {
     const { t, locale } = useTranslation();
     const day = useDay();
     const amount = useAmount();
-    const { flash } = usePage();
+    const { flash, props } = usePage();
+    const { institution } = props;
     const intake = application.intake;
     const missing = problems ?? [];
     const draft = application.status === 'draft';
@@ -185,15 +189,23 @@ export default function Application({
                         </aside>
                     </div>
                 ) : (
-                    <StatusDashboard
-                        application={application}
-                        applicant={applicant}
-                        amendable={amendable}
-                        withdrawable={withdrawable}
-                        reapply={reapply}
-                        today={today}
-                        onAnswers={(section) => setAnswers(true, section)}
-                    />
+                    <>
+                        {letter && (
+                            <section className="mb-6 flex flex-col gap-3" aria-label={t('apply.letter.title')}>
+                                <h2 className="text-md font-semibold text-text">{t('apply.letter.title')}</h2>
+                                <DecisionLetter letter={letter} institution={institution.name} />
+                            </section>
+                        )}
+                        <StatusDashboard
+                            application={application}
+                            applicant={applicant}
+                            amendable={amendable}
+                            withdrawable={withdrawable}
+                            reapply={reapply}
+                            today={today}
+                            onAnswers={(section) => setAnswers(true, section)}
+                        />
+                    </>
                 )}
             </>
         );

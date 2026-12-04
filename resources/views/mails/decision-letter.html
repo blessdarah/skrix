@@ -1,0 +1,13 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<p style="color:#6b6558;font-size:13px;margin:0 0 16px">{{.Letter.Reference}} · {{.Letter.Date}}</p>
+<h1>{{.Letter.Title}}</h1>
+<p>{{range .Letter.Greeting}}{{.Text}}{{end}}</p>
+{{range .Letter.Paragraphs}}
+<p>{{range .}}{{if .Field}}<strong>{{.Text}}</strong>{{else}}{{.Text}}{{end}}{{end}}</p>
+{{end}}
+<p>{{.Letter.Signer}}<br><span style="color:#6b6558;font-size:13px">{{.Letter.SignerRole}}</span></p>
+
+{{template "mail::button" (dict "Label" .Button "URL" .URL)}}
+{{end}}
