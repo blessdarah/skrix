@@ -73,7 +73,7 @@ func moneyPanel(r *web.Request) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	structures, schemes := 0, 0
+	structures, schemes, slips := 0, 0, 0
 	year, err := calendar.Current(r)
 	if err != nil {
 		return nil, err
@@ -89,6 +89,9 @@ func moneyPanel(r *web.Request) (map[string]any, error) {
 		}
 		if canView {
 			if schemes, err = model.Query[models.ScholarshipScheme]().WhereEq("academic_year_id", year.ID).Count(r); err != nil {
+				return nil, err
+			}
+			if slips, err = model.Query[models.BankSlip]().WhereEq("status", models.SlipPending).Count(r); err != nil {
 				return nil, err
 			}
 		}
@@ -107,7 +110,7 @@ func moneyPanel(r *web.Request) (map[string]any, error) {
 	}
 
 	return map[string]any{
-		"counts":   map[string]int{"feeStructures": structures, "scholarships": schemes},
+		"counts":   map[string]int{"feeStructures": structures, "scholarships": schemes, "slips": slips},
 		"scope":    scope,
 		"semester": semester,
 		"canEdit":  canEdit,
