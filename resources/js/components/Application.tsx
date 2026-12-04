@@ -1,3 +1,4 @@
+import type { Payment } from '@/components/Payments';
 import { router, usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowRight, ArrowUp, CircleAlert, FileText, Plus, Trash2, Upload, X } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
@@ -54,6 +55,7 @@ export interface Application {
     emergency_phone: string | null;
     exam: ExamResults | null;
     submitted_at: string | null;
+    fee_payment?: Payment | null;
     intake: Omit<Intake, 'programmes'> & { programmes: OfferedProgramme[] };
     choices?: { id: number; rank: number; programme_id: number; programme: CatalogueProgramme }[];
     documents?: {

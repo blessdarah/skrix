@@ -250,6 +250,12 @@ func Adjust(ctx context.Context, userID, amount int64, memo string, by int64) er
 	return post(ctx, models.LedgerEntry{UserID: userID, Kind: models.EntryAdjustment, Amount: amount, Memo: &memo, CreatedByID: &by})
 }
 
+// Charge bills a person for something outside a fee structure, such as an
+// application fee.
+func Charge(ctx context.Context, userID, amount int64, memo string) error {
+	return post(ctx, models.LedgerEntry{UserID: userID, Kind: models.EntryCharge, Amount: amount, Memo: &memo})
+}
+
 // Refund pays back credit a person holds, such as an overpayment.
 func Refund(ctx context.Context, userID, amount int64, memo string, by int64) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {

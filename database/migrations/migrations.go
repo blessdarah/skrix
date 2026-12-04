@@ -27,4 +27,5 @@ var All = []db.Migration{
 	{Name: "2026_12_04_400500_create_bank_slips_table", Run: createBankSlipsTable},
 	{Name: "2026_12_04_500000_create_admission_intakes_tables", Run: createAdmissionIntakesTables},
 	{Name: "2026_12_04_500100_create_applications_tables", Run: createApplicationsTables},
+	{Name: "2026_12_04_500200_add_fee_payment_to_applications", Run: addFeePaymentToApplications},
 }

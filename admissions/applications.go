@@ -61,7 +61,7 @@ func FindOwn(r *web.Request) (models.Application, error) {
 	}
 	application, err := model.Query[models.Application]().
 		With("intake.academic_year", "intake.programmes.programme.department.faculty",
-			"choices.programme.department.faculty", "documents.stored_file").
+			"choices.programme.department.faculty", "documents.stored_file", "fee_payment").
 		WhereEq("id", id).WhereEq("user_id", models.CurrentUser(r).ID).First(r)
 	if db.IsNotFound(err) {
 		return models.Application{}, auth.DenyAsNotFound()
@@ -78,6 +78,15 @@ func Editable(ctx context.Context, application models.Application) error {
 	}
 	if application.Intake == nil || !application.Intake.TakingApplications(date.Today(ctx)) {
 		return auth.Deny("Applications for this intake are closed.")
+	}
+	if application.FeePaymentID != nil {
+		payment, err := model.Find[models.Payment](ctx, *application.FeePaymentID)
+		if err != nil {
+			return err
+		}
+		if payment.Status == models.PaymentPending {
+			return auth.Deny("Approve or cancel the payment on your phone first.")
+		}
 	}
 
 	return nil
@@ -293,9 +302,8 @@ func CheckExam(exam models.ExamResults, today date.Date) (string, string) {
 	return "kind", "Choose GCE or Baccalauréat."
 }
 
-// Submit sends a complete draft to admissions. Paying the application fee
-// online comes with T4.4, so only an intake without a fee accepts
-// submissions for now.
+// Submit sends a complete draft to admissions when its intake charges no
+// fee; otherwise paying the fee submits it (PayFee).
 func Submit(r *web.Request, application models.Application) (models.Application, error) {
 	err := db.Transaction(r, func(ctx context.Context) error {
 		current, err := model.Query[models.Application]().With("intake", "choices", "documents").

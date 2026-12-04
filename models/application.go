@@ -78,13 +78,15 @@ type Application struct {
 	Exam                  *db.JSON[ExamResults] `json:"exam"`
 	SubmittedAt           *time.Time            `json:"submitted_at"`
 	WithdrawnAt           *time.Time            `json:"withdrawn_at"`
+	FeePaymentID          *int64                `json:"fee_payment_id"`
 	CreatedAt             time.Time             `json:"created_at"`
 	UpdatedAt             time.Time             `json:"updated_at"`
 
-	Intake    *AdmissionIntake      `json:"intake,omitzero" model:"belongs_to,foreign_key=admission_intake_id"`
-	User      *User                 `json:"user,omitzero" model:"belongs_to"`
-	Choices   []ApplicationChoice   `json:"choices,omitzero" model:"has_many"`
-	Documents []ApplicationDocument `json:"documents,omitzero" model:"has_many"`
+	Intake     *AdmissionIntake      `json:"intake,omitzero" model:"belongs_to,foreign_key=admission_intake_id"`
+	User       *User                 `json:"user,omitzero" model:"belongs_to"`
+	Choices    []ApplicationChoice   `json:"choices,omitzero" model:"has_many"`
+	Documents  []ApplicationDocument `json:"documents,omitzero" model:"has_many"`
+	FeePayment *Payment              `json:"fee_payment,omitzero" model:"belongs_to,foreign_key=fee_payment_id"`
 }
 
 // ApplicationChoice is a programme the applicant asks for, ranked from 1.

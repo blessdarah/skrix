@@ -295,13 +295,76 @@ func TestAnApplicationIsSubmittedOnlyWhenComplete(t *testing.T) {
 	as.Get(f.path).AssertProp("editable", false)
 }
 
-func TestAnIntakeWithAFeeWaitsForPayment(t *testing.T) {
+func momoFee() map[string]any {
+	return map[string]any{"channel": "mtn_momo", "phone": "677123456"}
+}
+
+func TestPayingTheFeeSubmitsTheApplication(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	f := takingApplications(t, client, 10000)
+	as := client.ActingAs(&f.applicant)
+	pay := f.path + "/payment"
+
+	as.PostJSON(pay, momoFee()).AssertInvalid("personal")
+	complete(t, client, f)
+	as.Post(f.submission, nil).AssertForbidden()
+	as.PostJSON(pay, map[string]any{"channel": "bank", "phone": "677123456"}).AssertInvalid("channel")
+	as.PostJSON(pay, map[string]any{"channel": "mtn_momo", "phone": "1234"}).AssertInvalid("phone")
+
+	as.PostJSON(pay, momoFee()).AssertValid()
+	got := application(t, client, f)
+	payment := latestPayment(t, client, f.applicant.ID)
+	if got.FeePaymentID == nil || *got.FeePaymentID != payment.ID || payment.Amount != 10000 || payment.Status != models.PaymentPending {
+		t.Fatalf("application %+v, payment %+v: want a pending 10,000 XAF fee payment", got, payment)
+	}
+	if got.Status != models.ApplicationDraft {
+		t.Fatalf("status = %s while the prompt waits, want draft", got.Status)
+	}
+	as.PutJSON(f.path+"/choices", map[string]any{"choices": []int64{f.onFile[1].ID}}).AssertForbidden()
+	as.PostJSON(pay, momoFee()).AssertForbidden()
+
+	client.Travel(9 * time.Second)
+	as.Get(f.path).AssertProp("application.status", "submitted").AssertProp("application.fee_payment.status", "succeeded")
+	if got := balance(t, client, f.applicant.ID); got != 0 {
+		t.Fatalf("balance = %d, want the fee charged and paid", got)
+	}
+	client.AssertDatabaseHas("ledger_entries", db.Values{"user_id": f.applicant.ID, "kind": "charge", "amount": 10000})
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "application.fee_requested", "actor_id": f.applicant.ID})
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "application.submitted"})
+	as.PostJSON(pay, momoFee()).AssertForbidden()
+}
+
+func TestAFeePromptCanBeCancelledAndTriedAgain(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"), laraveltest.Env(map[string]string{"PAYMENTS_FAKE_DELAY_SECONDS": "600"}))
+	f := takingApplications(t, client, 10000)
+	complete(t, client, f)
+	as := client.ActingAs(&f.applicant)
+
+	as.PostJSON(f.path+"/payment", momoFee()).AssertValid()
+	as.DeleteJSON(f.path+"/payment", nil).AssertValid()
+	as.DeleteJSON(f.path+"/payment", nil).AssertInvalid("payment")
+	as.Get(f.path).AssertProp("editable", true).AssertProp("application.fee_payment.status", "failed")
+
+	as.PostJSON(f.path+"/payment", momoFee()).AssertValid()
+	if got := application(t, client, f); got.Status != models.ApplicationDraft {
+		t.Fatalf("status = %s, want draft until the payer approves", got.Status)
+	}
+	if got := balance(t, client, f.applicant.ID); got != 0 {
+		t.Fatalf("balance = %d, want nothing charged before paying", got)
+	}
+}
+
+func TestTheScheduledCheckSubmitsAPaidApplication(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	f := takingApplications(t, client, 10000)
 	complete(t, client, f)
 
-	client.ActingAs(&f.applicant).Post(f.submission, nil).AssertForbidden()
-	client.AssertDatabaseHas("applications", db.Values{"user_id": f.applicant.ID, "status": models.ApplicationDraft})
+	client.ActingAs(&f.applicant).PostJSON(f.path+"/payment", momoFee()).AssertValid()
+	client.Travel(9 * time.Second)
+	client.Command("payments:check").AssertSuccessful()
+	if got := application(t, client, f); got.Status != models.ApplicationSubmitted || got.SubmittedAt == nil {
+		t.Fatalf("application = %+v, want it submitted once paid", got)
+	}
 }
 
 func TestADraftLocksWhenTheIntakeCloses(t *testing.T) {
