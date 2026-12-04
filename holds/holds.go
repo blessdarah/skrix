@@ -160,20 +160,29 @@ func Sweep(ctx context.Context) (int, error) {
 	type person struct {
 		UserID int64 `db:"user_id"`
 	}
-	people, err := db.Select[person](ctx, "select distinct user_id from invoices where status = ? and fee_structure_id is not null order by user_id", models.InvoiceOpen)
-	if err != nil {
-		return 0, err
-	}
+	var reviewed int
 	var failed []error
-	for _, p := range people {
-		if err := Review(ctx, p.UserID); err != nil {
-			slog.ErrorContext(ctx, "holds: couldn't review a person's holds", "user_id", p.UserID, "error", err)
-			failed = append(failed, fmt.Errorf("user %d: %w", p.UserID, err))
+	for after := int64(0); ; {
+		people, err := db.Select[person](ctx, "select distinct user_id from invoices where status = ? and fee_structure_id is not null and user_id > ? order by user_id limit ?", models.InvoiceOpen, after, sweepBatch)
+		if err != nil {
+			return reviewed, errors.Join(append(failed, err)...)
 		}
+		for _, p := range people {
+			if err := Review(ctx, p.UserID); err != nil {
+				slog.ErrorContext(ctx, "holds: couldn't review a person's holds", "user_id", p.UserID, "error", err)
+				failed = append(failed, fmt.Errorf("user %d: %w", p.UserID, err))
+				continue
+			}
+			reviewed++
+		}
+		if len(people) < sweepBatch {
+			return reviewed, errors.Join(failed...)
+		}
+		after = people[len(people)-1].UserID
 	}
-
-	return len(people) - len(failed), errors.Join(failed...)
 }
+
+const sweepBatch = 100
 
 func logged(ctx context.Context, action string, hold models.Hold, by *models.User, before, after any) error {
 	return audit.System(ctx, audit.Entry{
