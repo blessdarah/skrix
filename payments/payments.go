@@ -161,6 +161,7 @@ type Slip struct {
 func Upload(r *web.Request, userID int64, slip Slip) (models.BankSlip, error) {
 	number := strings.ToUpper(strings.Join(strings.Fields(slip.SlipNumber), " "))
 	var stored models.BankSlip
+	var file models.StoredFile
 	err := db.Transaction(r, func(ctx context.Context) error {
 		tx := r.WithContext(ctx)
 		if _, err := db.Exec(ctx, "select pg_advisory_xact_lock(hashtext(?))", "bank-slip:"+strings.ToLower(slip.Bank)+":"+number); err != nil {
@@ -182,8 +183,7 @@ func Upload(r *web.Request, userID int64, slip Slip) (models.BankSlip, error) {
 		if err := model.Update(ctx, &payment, db.Values{"purpose": nonEmpty(slip.Purpose)}); err != nil {
 			return err
 		}
-		file, err := uploads.Store(tx, slip.File, "bank-slips")
-		if err != nil {
+		if file, err = uploads.Store(tx, slip.File, "bank-slips"); err != nil {
 			return err
 		}
 		stored = models.BankSlip{
@@ -193,6 +193,9 @@ func Upload(r *web.Request, userID int64, slip Slip) (models.BankSlip, error) {
 
 		return model.Create(ctx, &stored)
 	})
+	if err != nil {
+		uploads.Discard(r, file)
+	}
 
 	return stored, err
 }
