@@ -224,7 +224,7 @@ func Settle(ctx context.Context, payment models.Payment, status models.PaymentSt
 func settle(ctx context.Context, payment *models.Payment, status models.PaymentStatus) error {
 	values := db.Values{"status": status}
 	if status == models.PaymentSucceeded {
-		values["paid_at"] = time.Now()
+		values["paid_at"] = date.Now(ctx)
 	}
 	if err := model.Update(ctx, payment, values); err != nil {
 		return err
