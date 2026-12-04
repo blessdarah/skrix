@@ -42,7 +42,12 @@ export function MoneyPanel() {
                     label: 'staff.moneyPanel.daily',
                     items: [
                         { label: 'staff.moneyPanel.invoices', icon: FileText },
-                        { label: 'staff.moneyPanel.payments', icon: CircleArrowDown },
+                        {
+                            label: 'staff.moneyPanel.payments',
+                            icon: CircleArrowDown,
+                            href: '/staff/money/payments',
+                            count: panel?.counts.slips,
+                        },
                         { label: 'staff.moneyPanel.reconciliation', icon: ArrowLeftRight },
                     ],
                 },

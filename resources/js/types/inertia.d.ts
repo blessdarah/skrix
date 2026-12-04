@@ -32,7 +32,7 @@ export interface AcademicsPanelProps {
 }
 
 export interface MoneyPanelProps {
-    counts: { feeStructures: number; scholarships: number };
+    counts: { feeStructures: number; scholarships: number; slips: number };
     scope: string | null;
     semester: { name: string; week: number; weeks: number } | null;
     canEdit: boolean;
