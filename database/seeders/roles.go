@@ -32,6 +32,7 @@ var roleCatalogue = []models.Role{
 	{Key: "medical_officer", Name: "Medical officer, counsellor", ScopeType: models.ScopeOffice, Permissions: db.NewJSON(perms{"campus": "EA"})},
 	{Key: "system_administrator", Name: "System administrator", ScopeType: models.ScopeUniversity, Permissions: db.NewJSON(perms{"foundation": "E", "people": "EA"})},
 	{Key: "student", Name: "Student", ScopeType: models.ScopeSelf, Permissions: db.NewJSON(perms{"foundation": "V", "lifecycle": "E", "teaching": "E", "assessment": "V", "finance": "E", "campus": "E", "people": "E"})},
+	{Key: "applicant", Name: "Applicant", ScopeType: models.ScopeSelf, Permissions: db.NewJSON(perms{"lifecycle": "E"})},
 }
 
 // roles keeps the catalogue in step with the matrix; running it again

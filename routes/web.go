@@ -12,6 +12,12 @@ import (
 	"app/handlers/academicrules"
 	"app/handlers/academicyears"
 	"app/handlers/activerole"
+	"app/handlers/applicationchoices"
+	"app/handlers/applicationdocuments"
+	"app/handlers/applicationexams"
+	"app/handlers/applicationpersonal"
+	"app/handlers/applications"
+	"app/handlers/applicationsubmissions"
 	"app/handlers/appointments"
 	"app/handlers/campuses"
 	"app/handlers/courseimportchecks"
@@ -162,6 +168,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/intakes/{intake}/programmes", intakeprogrammes.Update).Name("intake-programmes.update")
 			route.Post("/intakes/{intake}/opening", intakeopenings.Store).Name("intake-openings.store")
 			route.Post("/intakes/{intake}/closure", intakeclosures.Store).Name("intake-closures.store")
+		})
+
+		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {
+			route.Get("/", applications.Index).Name("index")
+			route.Post("/", applications.Store).Name("store")
+			route.Get("/{application}", applications.Show).Name("show")
+			route.Put("/{application}/personal", applicationpersonal.Update).Name("personal.update")
+			route.Put("/{application}/choices", applicationchoices.Update).Name("choices.update")
+			route.Put("/{application}/exam", applicationexams.Update).Name("exam.update")
+			route.Post("/{application}/documents", applicationdocuments.Store).Name("documents.store")
+			route.Delete("/{application}/documents/{document}", applicationdocuments.Destroy).Name("documents.destroy")
+			route.Post("/{application}/submission", applicationsubmissions.Store).Name("submission.store")
 		})
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {

@@ -111,8 +111,13 @@ func Home(r *web.Request, user *models.User) (string, error) {
 			return "/staff", nil
 		}
 	}
+	for _, assignment := range assignments {
+		if assignment.Role != nil && assignment.Role.Key != ApplicantRole {
+			return "/student", nil
+		}
+	}
 	if len(assignments) > 0 {
-		return "/student", nil
+		return "/apply/applications", nil
 	}
 
 	return "/staff", nil

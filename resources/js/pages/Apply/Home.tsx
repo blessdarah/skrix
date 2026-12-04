@@ -27,7 +27,7 @@ export default function Home() {
                     </h1>
                     <p className="max-w-[560px] text-md text-text-muted">{t('apply.home.lead')}</p>
                     <div>
-                        <Button variant="primary" size="lg" disabled>
+                        <Button variant="primary" size="lg" href="/apply/applications">
                             {t('apply.home.start')}
                         </Button>
                     </div>

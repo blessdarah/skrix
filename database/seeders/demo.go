@@ -2,12 +2,15 @@ package seeders
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/access"
+	"app/admissions"
 	"app/database/factories"
 	"app/models"
 )
@@ -51,6 +54,7 @@ func demoInstitution(ctx context.Context) error {
 		"student":   {"Test Student", "student@example.com", "+237677000002"},
 		"bursar":    {"Ngum Comfort Bih", "bursar@example.com", "+237677000015"},
 		"vc":        {"Ebai Rose Mbi", "vc@example.com", "+237677000016"},
+		"applicant": {"Achu Melvis Bih", "applicant@example.com", "+237677123456"},
 	} {
 		user, err := factories.User.Create(ctx, func(u *models.User) {
 			u.Name, u.Email, u.Phone = p.name, p.email, new(p.phone)
@@ -73,6 +77,7 @@ func demoInstitution(ctx context.Context) error {
 		{"hodCsc", "lecturer", models.ScopeCourseOffering, new(int64(1))},
 		{"lecturer", "lecturer", models.ScopeCourseOffering, new(int64(2))},
 		{"student", "student", models.ScopeSelf, nil},
+		{"applicant", "applicant", models.ScopeSelf, nil},
 	}
 	for _, g := range grants {
 		if err := assign(ctx, people[g.person], g.role, g.scope, g.scopeID); err != nil {
@@ -102,7 +107,46 @@ func demoInstitution(ctx context.Context) error {
 		return err
 	}
 
-	return demoFees(ctx, science.ID, people["student"], people["bursar"])
+	if err := demoFees(ctx, science.ID, people["student"], people["bursar"]); err != nil {
+		return err
+	}
+
+	return demoIntake(ctx, people["registrar"])
+}
+
+// demoIntake opens a January intake for the current year, taking
+// applications from a few days ago for a month, so the applicant can apply.
+func demoIntake(ctx context.Context, registrar models.User) error {
+	year, err := model.Query[models.AcademicYear]().WhereEq("is_current", true).Sole(ctx)
+	if err != nil {
+		return err
+	}
+	programmes, err := model.Query[models.Programme]().OrderBy("code").Get(ctx)
+	if err != nil {
+		return err
+	}
+	today := date.Today(ctx)
+	opens, closes := today.AddDays(-5), today.AddDays(30)
+	lists, letters, accept := closes.AddDays(14), closes.AddDays(21), closes.AddDays(35)
+	now := date.Now(ctx)
+	intake := models.AdmissionIntake{
+		AcademicYearID: year.ID, Code: admissions.Code(year, "January intake"), Name: "January intake",
+		NameFr: new("Session de janvier"), Status: models.IntakeOpen, OpensOn: &opens, ClosesOn: &closes,
+		ListDueOn: &lists, LettersBy: &letters, AcceptBy: &accept, MaxChoices: 3, FormFee: 10000,
+		AcceptanceFee: 50000, Documents: db.NewJSON(slices.Clone(admissions.DefaultDocuments)),
+		CreatedByID: registrar.ID, OpenedByID: &registrar.ID, OpenedAt: &now,
+	}
+	if err := model.Create(ctx, &intake); err != nil {
+		return err
+	}
+	for i, p := range programmes {
+		offer := models.IntakeProgramme{AdmissionIntakeID: intake.ID, ProgrammeID: p.ID, Places: int32(60 - 20*min(i, 2)), Route: models.RouteOnFile}
+		if err := model.Create(ctx, &offer); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // demoCalendar places the current year around today, so some windows are

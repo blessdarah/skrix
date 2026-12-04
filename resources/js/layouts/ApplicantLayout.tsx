@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { GraduationCap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -16,11 +16,12 @@ const nav: TranslationKey[] = [
 
 export function ApplicantLayout({ children }: { children: ReactNode }) {
     const { t } = useTranslation();
+    const signedIn = usePage().props.auth.user !== null;
 
     return (
         <div className="min-h-dvh bg-surface">
             <header className="border-b border-border bg-bg">
-                <div className="mx-auto flex h-16 max-w-page items-center gap-8 px-4 md:px-6">
+                <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 md:gap-8 md:px-6">
                     <Link href="/apply" className="flex items-center gap-2.5">
                         <span className="flex size-8 items-center justify-center rounded-md bg-primary text-white">
                             <GraduationCap className="size-4" />
@@ -42,15 +43,36 @@ export function ApplicantLayout({ children }: { children: ReactNode }) {
                             </span>
                         ))}
                     </nav>
-                    <div className="ml-auto flex items-center gap-3">
-                        <LanguageToggle long />
-                        <Button size="sm" variant="ghost" disabled>
-                            {t('common.signIn')}
-                        </Button>
+                    <div className="ml-auto flex items-center gap-2 sm:gap-3">
+                        <span className="max-sm:hidden">
+                            <LanguageToggle long />
+                        </span>
+                        <span className="sm:hidden">
+                            <LanguageToggle />
+                        </span>
+                        {signedIn ? (
+                            <>
+                                <Button size="sm" variant="ghost" onClick={() => router.post('/logout')}>
+                                    {t('apply.signOut')}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    href="/apply/applications"
+                                    className="max-sm:hidden"
+                                >
+                                    {t('apply.myApplication')}
+                                </Button>
+                            </>
+                        ) : (
+                            <Button size="sm" variant="ghost" href="/login">
+                                {t('common.signIn')}
+                            </Button>
+                        )}
                     </div>
                 </div>
             </header>
-            <main className="mx-auto max-w-page px-4 py-10 md:px-6">{children}</main>
+            <main className="mx-auto max-w-page px-4 py-6 md:px-6 md:py-10">{children}</main>
         </div>
     );
 }

@@ -1,0 +1,121 @@
+package models
+
+import (
+	"time"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+)
+
+type ApplicationStatus string
+
+const (
+	ApplicationDraft       ApplicationStatus = "draft"
+	ApplicationSubmitted   ApplicationStatus = "submitted"
+	ApplicationInVetting   ApplicationStatus = "in_vetting"
+	ApplicationNeedsInfo   ApplicationStatus = "needs_info"
+	ApplicationShortlisted ApplicationStatus = "shortlisted"
+	ApplicationWaitlisted  ApplicationStatus = "waitlisted"
+	ApplicationAdmitted    ApplicationStatus = "admitted"
+	ApplicationNotAdmitted ApplicationStatus = "not_admitted"
+	ApplicationWithdrawn   ApplicationStatus = "withdrawn"
+)
+
+// ExamKind is the school-leaving system an applicant sat: the anglophone GCE
+// or the francophone Baccalauréat.
+type ExamKind string
+
+const (
+	ExamGCE ExamKind = "gce"
+	ExamBac ExamKind = "bac"
+)
+
+// Grade is one subject on a result slip.
+type Grade struct {
+	Subject string `json:"subject"`
+	Grade   string `json:"grade"`
+}
+
+// Sitting is one result slip: the GCE A or O Level, or the Bac or Probatoire.
+// The Bac carries a series and an average out of 20 instead of subjects.
+type Sitting struct {
+	Session   string  `json:"session"`
+	Centre    string  `json:"centre"`
+	Candidate string  `json:"candidate"`
+	Series    string  `json:"series"`
+	Average   string  `json:"average"`
+	Mention   string  `json:"mention"`
+	Subjects  []Grade `json:"subjects"`
+}
+
+// ExamResults is what an applicant declares from their slips. Advanced is
+// the A Level or the Bac; Ordinary the O Level or the Probatoire.
+type ExamResults struct {
+	Kind     ExamKind `json:"kind"`
+	Advanced Sitting  `json:"advanced"`
+	Ordinary Sitting  `json:"ordinary"`
+}
+
+// Application is one person's application to an intake. The applicant fills
+// it in over several sittings while it is a draft and the intake is open.
+type Application struct {
+	ID                    int64                 `json:"id"`
+	AdmissionIntakeID     int64                 `json:"admission_intake_id"`
+	UserID                int64                 `json:"user_id"`
+	Number                *string               `json:"number"`
+	Status                ApplicationStatus     `json:"status" db:",default"`
+	DateOfBirth           *date.Date            `json:"date_of_birth"`
+	Sex                   *string               `json:"sex"`
+	Nationality           *string               `json:"nationality"`
+	RegionOfOrigin        *string               `json:"region_of_origin"`
+	TownOfOrigin          *string               `json:"town_of_origin"`
+	IDType                *string               `json:"id_type"`
+	IDLast4               *string               `json:"id_last4"`
+	Address               *string               `json:"address"`
+	EmergencyName         *string               `json:"emergency_name"`
+	EmergencyRelationship *string               `json:"emergency_relationship"`
+	EmergencyPhone        *string               `json:"emergency_phone"`
+	Exam                  *db.JSON[ExamResults] `json:"exam"`
+	SubmittedAt           *time.Time            `json:"submitted_at"`
+	WithdrawnAt           *time.Time            `json:"withdrawn_at"`
+	CreatedAt             time.Time             `json:"created_at"`
+	UpdatedAt             time.Time             `json:"updated_at"`
+
+	Intake    *AdmissionIntake      `json:"intake,omitzero" model:"belongs_to,foreign_key=admission_intake_id"`
+	User      *User                 `json:"user,omitzero" model:"belongs_to"`
+	Choices   []ApplicationChoice   `json:"choices,omitzero" model:"has_many"`
+	Documents []ApplicationDocument `json:"documents,omitzero" model:"has_many"`
+}
+
+// ApplicationChoice is a programme the applicant asks for, ranked from 1.
+type ApplicationChoice struct {
+	ID            int64     `json:"id"`
+	ApplicationID int64     `json:"application_id"`
+	Rank          int16     `json:"rank"`
+	ProgrammeID   int64     `json:"programme_id"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+
+	Programme *Programme `json:"programme,omitzero" model:"belongs_to"`
+}
+
+type DocumentStatus string
+
+const (
+	DocumentUploaded DocumentStatus = "uploaded"
+	DocumentVerified DocumentStatus = "verified"
+	DocumentRejected DocumentStatus = "rejected"
+)
+
+// ApplicationDocument is the file uploaded for one of the intake's documents.
+type ApplicationDocument struct {
+	ID            int64          `json:"id"`
+	ApplicationID int64          `json:"application_id"`
+	Key           string         `json:"key"`
+	StoredFileID  int64          `json:"stored_file_id"`
+	Status        DocumentStatus `json:"status" db:",default"`
+	CreatedAt     time.Time      `json:"created_at"`
+	UpdatedAt     time.Time      `json:"updated_at"`
+
+	StoredFile *StoredFile `json:"stored_file,omitzero" model:"belongs_to"`
+}
