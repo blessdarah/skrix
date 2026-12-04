@@ -6,6 +6,8 @@ package payments
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"slices"
 	"strings"
 	"time"
@@ -124,25 +126,30 @@ func finish(ctx context.Context, payment models.Payment, outcome mobilemoney.Out
 }
 
 // Sweep checks every pending mobile money payment, for when the payer left
-// the page before it was confirmed.
+// the page before it was confirmed. It reads them in batches, and a payment
+// the provider can't answer for is logged and left for the next run, so it
+// doesn't hold up the others.
 func Sweep(ctx context.Context) (int, error) {
-	pending, err := model.Query[models.Payment]().WhereEq("status", models.PaymentPending).
-		WhereIn("channel", []any{models.ChannelMTN, models.ChannelOrange}).Get(ctx)
-	if err != nil {
-		return 0, err
-	}
 	settled := 0
-	for _, payment := range pending {
+	var failed []error
+	pending := model.Query[models.Payment]().WhereEq("status", models.PaymentPending).
+		WhereIn("channel", []any{models.ChannelMTN, models.ChannelOrange})
+	for payment, err := range pending.LazyByID(ctx, 100) {
+		if err != nil {
+			return settled, errors.Join(append(failed, err)...)
+		}
 		checked, err := Check(ctx, payment)
 		if err != nil {
-			return settled, err
+			slog.ErrorContext(ctx, "payments: couldn't check a pending payment", "payment_id", payment.ID, "error", err)
+			failed = append(failed, fmt.Errorf("payment %d: %w", payment.ID, err))
+			continue
 		}
 		if checked.Status != models.PaymentPending {
 			settled++
 		}
 	}
 
-	return settled, nil
+	return settled, errors.Join(failed...)
 }
 
 // Slip is a bank slip as a student sends it.

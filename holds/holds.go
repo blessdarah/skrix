@@ -7,6 +7,8 @@ package holds
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"slices"
 
 	"go.laravel.com/date"
@@ -162,13 +164,15 @@ func Sweep(ctx context.Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	var failed []error
 	for _, p := range people {
 		if err := Review(ctx, p.UserID); err != nil {
-			return 0, err
+			slog.ErrorContext(ctx, "holds: couldn't review a person's holds", "user_id", p.UserID, "error", err)
+			failed = append(failed, fmt.Errorf("user %d: %w", p.UserID, err))
 		}
 	}
 
-	return len(people), nil
+	return len(people) - len(failed), errors.Join(failed...)
 }
 
 func logged(ctx context.Context, action string, hold models.Hold, by *models.User, before, after any) error {

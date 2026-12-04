@@ -4,7 +4,9 @@ package admissions
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
 	"regexp"
 	"strings"
 
@@ -273,16 +275,21 @@ func Close(ctx context.Context, intake models.AdmissionIntake, by *web.Request) 
 
 // Sweep closes the open intakes whose closing day has passed.
 func Sweep(ctx context.Context) (int, error) {
-	due, err := model.Query[models.AdmissionIntake]().WhereEq("status", models.IntakeOpen).
-		Where("closes_on", "<", date.Today(ctx)).Get(ctx)
-	if err != nil {
-		return 0, err
-	}
-	for _, intake := range due {
-		if _, err := Close(ctx, intake, nil); err != nil {
-			return 0, err
+	closed := 0
+	var failed []error
+	due := model.Query[models.AdmissionIntake]().WhereEq("status", models.IntakeOpen).
+		Where("closes_on", "<", date.Today(ctx))
+	for intake, err := range due.LazyByID(ctx, 100) {
+		if err != nil {
+			return closed, errors.Join(append(failed, err)...)
 		}
+		if _, err := Close(ctx, intake, nil); err != nil {
+			slog.ErrorContext(ctx, "admissions: couldn't close an intake", "intake_id", intake.ID, "error", err)
+			failed = append(failed, fmt.Errorf("intake %d: %w", intake.ID, err))
+			continue
+		}
+		closed++
 	}
 
-	return len(due), nil
+	return closed, errors.Join(failed...)
 }
