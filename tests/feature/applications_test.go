@@ -105,7 +105,8 @@ func gce(year string) map[string]any {
 func application(t *testing.T, client *laraveltest.Client, f applicationFixture) models.Application {
 	t.Helper()
 
-	got, err := model.Query[models.Application]().With("intake", "choices", "documents").WhereEq("user_id", f.applicant.ID).Sole(client.Context())
+	got, err := model.Query[models.Application]().With("intake", "choices", "documents").WhereEq("user_id", f.applicant.ID).
+		OrderBy("id").First(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -375,4 +376,73 @@ func TestADraftLocksWhenTheIntakeCloses(t *testing.T) {
 	client.ActingAs(&f.applicant).PutJSON(f.path+"/personal", personal(nil)).AssertForbidden()
 	client.ActingAs(&f.applicant).Get(f.path).AssertProp("editable", false)
 	client.ActingAs(&f.applicant).PostJSON("/apply/applications", map[string]any{"admission_intake_id": f.intake.ID}).AssertForbidden()
+}
+
+func submitted(t *testing.T, client *laraveltest.Client, f applicationFixture) {
+	t.Helper()
+
+	complete(t, client, f)
+	client.ActingAs(&f.applicant).Post(f.submission, nil).AssertRedirect(f.path)
+}
+
+func TestContactDetailsAndDocumentsChangeAfterSubmittingUntilTheIntakeCloses(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	f := takingApplications(t, client, 0)
+	submitted(t, client, f)
+	as := client.ActingAs(&f.applicant)
+	contact := map[string]any{
+		"address": "Mile 4, Nkwen", "emergency_name": "Achu Mary",
+		"emergency_relationship": "mother", "emergency_phone": "677000111",
+	}
+
+	as.Get(f.path).AssertProp("amendable", true).AssertProp("withdrawable", true)
+	as.PutJSON(f.path+"/contact", map[string]any{"address": ""}).AssertInvalid("address")
+	as.PutJSON(f.path+"/contact", contact).AssertValid()
+	got := application(t, client, f)
+	if *got.Address != "Mile 4, Nkwen" || *got.EmergencyPhone != "+237677000111" {
+		t.Fatalf("application = %+v, want the new contact details", got)
+	}
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "application.contact_updated", "actor_id": f.applicant.ID})
+
+	as.PutJSON(f.path+"/personal", personal(nil)).AssertForbidden()
+	as.PutJSON(f.path+"/choices", map[string]any{"choices": []int64{f.onFile[1].ID}}).AssertForbidden()
+	as.Upload(f.path+"/documents", map[string][]string{"key": {"birth_certificate"}},
+		webtest.File{Field: "file", Name: "clearer.pdf", Content: []byte("%PDF-1.7")}).AssertValid()
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "application.document_replaced"})
+	document := application(t, client, f).Documents[0]
+	as.DeleteJSON(f.path+"/documents/"+itoa(document.ID), nil).AssertForbidden()
+
+	client.Travel(32 * 24 * time.Hour)
+	as.Get(f.path).AssertProp("amendable", false)
+	as.PutJSON(f.path+"/contact", contact).AssertForbidden()
+	as.Upload(f.path+"/documents", map[string][]string{"key": {"photo"}},
+		webtest.File{Field: "file", Name: "photo.png", Content: []byte("\x89PNG\r\n\x1a\n")}).AssertForbidden()
+}
+
+func TestAnApplicantWithdrawsAndMayApplyAgain(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	f := takingApplications(t, client, 0)
+	as := client.ActingAs(&f.applicant)
+
+	as.PostJSON(f.path+"/withdrawal", nil).AssertForbidden()
+	submitted(t, client, f)
+	as.PostJSON(f.path+"/withdrawal", map[string]any{"reason": "I got a place at another university"}).
+		AssertRedirect(f.path).AssertFlash("status", "applicationWithdrawn")
+	got := application(t, client, f)
+	if got.Status != models.ApplicationWithdrawn || got.WithdrawnAt == nil || *got.WithdrawReason != "I got a place at another university" {
+		t.Fatalf("application = %+v, want it withdrawn with the reason", got)
+	}
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "application.withdrawn", "actor_id": f.applicant.ID})
+	as.PostJSON(f.path+"/withdrawal", nil).AssertForbidden()
+	as.Get(f.path).AssertProp("amendable", false).AssertProp("withdrawable", false)
+
+	as.PostJSON("/apply/applications", map[string]any{"admission_intake_id": f.intake.ID})
+	again, err := model.Query[models.Application]().WhereEq("user_id", f.applicant.ID).
+		WhereEq("status", models.ApplicationDraft).Sole(client.Context())
+	if err != nil {
+		t.Fatalf("no new draft after withdrawing: %v", err)
+	}
+	as.Get("/apply/applications").AssertRedirect("/apply/applications/" + itoa(again.ID))
+	as.PostJSON("/apply/applications", map[string]any{"admission_intake_id": f.intake.ID}).
+		AssertRedirect("/apply/applications/" + itoa(again.ID))
 }

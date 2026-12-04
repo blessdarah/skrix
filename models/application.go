@@ -78,6 +78,7 @@ type Application struct {
 	Exam                  *db.JSON[ExamResults] `json:"exam"`
 	SubmittedAt           *time.Time            `json:"submitted_at"`
 	WithdrawnAt           *time.Time            `json:"withdrawn_at"`
+	WithdrawReason        *string               `json:"withdraw_reason"`
 	FeePaymentID          *int64                `json:"fee_payment_id"`
 	CreatedAt             time.Time             `json:"created_at"`
 	UpdatedAt             time.Time             `json:"updated_at"`
