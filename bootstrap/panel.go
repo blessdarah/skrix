@@ -123,8 +123,11 @@ func studentsPanel(r *web.Request) (map[string]any, error) {
 	intakes := 0
 	var semester *semesterProgress
 	if admissions.MayView(r) == nil {
-		var err error
-		if intakes, err = model.Query[models.AdmissionIntake]().
+		visible, err := admissions.VisibleIntakes(r)
+		if err != nil {
+			return nil, err
+		}
+		if intakes, err = model.Query[models.AdmissionIntake]().Scope(visible).
 			WhereIn("status", []any{models.IntakeDraft, models.IntakeOpen}).Count(r); err != nil {
 			return nil, err
 		}

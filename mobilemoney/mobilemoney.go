@@ -5,6 +5,7 @@ package mobilemoney
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -51,4 +52,19 @@ func (f Fake) Status(ctx context.Context, payment models.Payment) (Outcome, erro
 	}
 
 	return Outcome{Status: models.PaymentSucceeded}, nil
+}
+
+// ErrUnavailable is returned while no real provider is configured.
+var ErrUnavailable = errors.New("mobilemoney: no provider is configured")
+
+// Unavailable refuses every prompt, so a server without a configured
+// provider never records a payment as taken.
+type Unavailable struct{}
+
+func (Unavailable) Request(context.Context, Prompt) (string, error) {
+	return "", ErrUnavailable
+}
+
+func (Unavailable) Status(context.Context, models.Payment) (Outcome, error) {
+	return Outcome{}, ErrUnavailable
 }

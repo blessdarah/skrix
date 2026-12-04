@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
@@ -25,7 +26,7 @@ func TestAdmissionsStaffCheckEachDocumentAndAskForClearerCopies(t *testing.T) {
 	staff := client.ActingAs(&registrar)
 
 	list := staff.Get("/staff/students/applications").AssertInertia("Students/Applications")
-	if rows := list.Prop[[]map[string]any]("applications"); len(rows) != 1 {
+	if rows := list.Prop[[]map[string]any]("applications.data"); len(rows) != 1 {
 		t.Fatalf("applications = %v, want the one submitted", rows)
 	}
 	app := application(t, client, f)
@@ -83,21 +84,79 @@ func TestAdmissionsStaffCheckEachDocumentAndAskForClearerCopies(t *testing.T) {
 	}
 }
 
-func TestDeansReadApplicationRecordsAndOthersStayOut(t *testing.T) {
+func TestAdmissionsRecordsStayWithinTheRolesFaculty(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	f := takingApplications(t, client, 0)
 	submitted(t, client, f)
 	app := application(t, client, f)
 	record := "/staff/students/applications/" + itoa(app.ID)
-	verify := record + "/documents/" + itoa(app.Documents[0].ID) + "/verification"
-	faculty := client.Create(factories.Faculty)
-	dean, _ := staffWith(t, client, "dean", models.ScopeFaculty, &faculty.ID)
+	document := record + "/documents/" + itoa(app.Documents[0].ID)
+	chosen, err := model.Find[models.Department](client.Context(), f.onFile[0].DepartmentID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := client.Create(factories.Faculty)
+	dean, _ := staffWith(t, client, "dean", models.ScopeFaculty, &chosen.FacultyID)
+	elsewhere, _ := staffWith(t, client, "dean", models.ScopeFaculty, &other.ID)
 	lecturer, _ := staffWith(t, client, "lecturer", models.ScopeCourseOffering, nil)
 
-	client.ActingAs(&dean).Get(record).AssertInertia("Students/Application").AssertProp("canManage", false)
-	client.ActingAs(&dean).PostJSON(verify, nil).AssertForbidden()
+	own := client.ActingAs(&dean)
+	if rows := own.Get("/staff/students/applications").Prop[[]map[string]any]("applications.data"); len(rows) != 1 {
+		t.Fatalf("the faculty's dean sees %v, want the application choosing its programme", rows)
+	}
+	own.Get(record).AssertInertia("Students/Application").AssertProp("canManage", false)
+	own.PostJSON(document+"/verification", nil).AssertForbidden()
+	own.PostJSON(document+"/requests", map[string]any{"note": "Blurred"}).AssertForbidden()
+	own.Get("/staff/students/intakes/" + itoa(f.intake.ID)).AssertOK()
+
+	away := client.ActingAs(&elsewhere)
+	away.Get("/staff/students/applications").AssertProp("intake", nil)
+	away.Get(record).AssertNotFound()
+	away.PostJSON(document+"/verification", nil).AssertNotFound()
+	away.PostJSON(document+"/requests", map[string]any{"note": "Blurred"}).AssertNotFound()
+	away.Get("/staff/students/intakes/" + itoa(f.intake.ID)).AssertNotFound()
+	if got := away.Get("/staff/students/admissions").Prop[[]map[string]any]("intakes"); len(got) != 0 {
+		t.Fatalf("another faculty's dean sees intakes %v, want none", got)
+	}
+
 	client.ActingAs(&lecturer).Get("/staff/students/applications").AssertForbidden()
 	client.ActingAs(&lecturer).Get(record).AssertForbidden()
 	client.ActingAs(&f.applicant).Get(record).AssertForbidden()
 	client.AssertDatabaseHas("application_documents", db.Values{"id": app.Documents[0].ID, "status": "uploaded"})
+}
+
+func TestTheApplicationsListShowsOnlyWhatTheTableNeedsAPageAtATime(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	f := takingApplications(t, client, 0)
+	submitted(t, client, f)
+	for range 26 {
+		applicant := client.Create(factories.User)
+		draft := models.Application{AdmissionIntakeID: f.intake.ID, UserID: applicant.ID}
+		if err := model.Create(client.Context(), &draft); err != nil {
+			t.Fatal(err)
+		}
+	}
+	registrar, _ := staffWith(t, client, "registrar", models.ScopeUniversity, nil)
+	staff := client.ActingAs(&registrar)
+
+	first := staff.Get("/staff/students/applications").AssertProp("counts.all", float64(27)).
+		AssertProp("counts.draft", float64(26)).AssertProp("counts.submitted", float64(1)).
+		AssertProp("applications.total", float64(27))
+	rows := first.Prop[[]map[string]any]("applications.data")
+	if len(rows) != 25 {
+		t.Fatalf("first page has %d rows, want 25", len(rows))
+	}
+	for _, key := range []string{"address", "emergency_phone", "id_last4", "exam", "date_of_birth", "user"} {
+		if _, ok := rows[0][key]; ok {
+			t.Fatalf("row carries %q, want only what the table shows: %v", key, rows[0])
+		}
+	}
+	if got := staff.Get("/staff/students/applications?page=2").Prop[[]map[string]any]("applications.data"); len(got) != 2 {
+		t.Fatalf("second page has %d rows, want 2", len(got))
+	}
+
+	only := staff.Get("/staff/students/applications?status=submitted").Prop[[]map[string]any]("applications.data")
+	if len(only) != 1 || only[0]["applicant"] != f.applicant.Name || only[0]["documents"] != float64(1) || only[0]["first_choice"] == nil {
+		t.Fatalf("submitted rows = %v, want the one submitted application with its summary", only)
+	}
 }
