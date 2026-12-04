@@ -143,6 +143,12 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	props["intake"], props["applications"], props["counts"], props["programmes"], props["filter"] = intake, page.Map(row), counts, programmes, filter
+	props["faculties"] = []admissions.Readiness{}
+	if props["canManage"] == true {
+		if props["faculties"], err = admissions.ReadinessOf(r, intake.ID); err != nil {
+			return web.Fail(err)
+		}
+	}
 
 	return inertia.Render("Students/Reviews", props)
 }

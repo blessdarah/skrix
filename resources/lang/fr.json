@@ -1988,6 +1988,87 @@
             "reasonPlaceholder": "ex. Résultats inférieurs aux conditions d'admission du programme",
             "titleOne": "Décider pour cette candidature",
             "unverified": "{count} de ces candidatures ont encore des pièces à vérifier : elles ne peuvent être marquées que non admises pour l'instant."
+        },
+        "sendList": {
+            "send": "Envoyer la liste au doyen",
+            "title": "Envoyer une liste d'admission au doyen",
+            "lead": "Le doyen approuve les décisions de chaque faculté avant que les candidats en soient informés. Les décisions de la liste sont verrouillées jusqu'à sa réponse.",
+            "faculty": "Faculté",
+            "ready": "{count} décidés · prête",
+            "toReview": "{count} encore à examiner",
+            "nothingYet": "Aucune décision pour l'instant",
+            "pending": "Chez le doyen",
+            "approved": "Approuvée",
+            "returned": "Renvoyée · à renvoyer",
+            "open": "Ouvrir la liste",
+            "comment": "Note au doyen",
+            "commentPlaceholder": "Tous les documents sont vérifiés ; places de licence complétées depuis la liste d'attente.",
+            "confirm": "Envoyer au doyen",
+            "intakeOpen": "Les candidatures sont encore ouvertes. Vous pourrez envoyer les listes après la clôture."
         }
+    },
+    "admissionList": {
+        "crumb": "Liste d'admission",
+        "title": "Liste d'admission · {faculty}",
+        "approve": "Approuver la liste",
+        "return": "Renvoyer avec commentaires",
+        "waitingOnYou": "En attente de vous · envoyée par {name}",
+        "withDean": "Chez le doyen · envoyée par {name}",
+        "sentAt": "Envoyée le {when}. Rien n'est communiqué aux candidats avant l'approbation du doyen.",
+        "returnedBy": "Renvoyée par {name} · {when}",
+        "returnedLead": "Modifiez les décisions dans la file d'examen, puis renvoyez la liste.",
+        "approvedBy": "Approuvée par {name} · {when}",
+        "approvedLead": "Les candidats voient désormais leur résultat. Tout changement passe par une correction consignée.",
+        "tabs": {
+            "programmes": "Par programme",
+            "shortlisted": "Admis",
+            "waitlisted": "Liste d'attente",
+            "not_admitted": "Non admis"
+        },
+        "columns": {
+            "places": "Places",
+            "shortlisted": "Admis",
+            "waitlisted": "Attente",
+            "not_admitted": "Non admis"
+        },
+        "code": "Code",
+        "note": "Note",
+        "unfilled": "{count} non pourvues",
+        "programmeCount": "{count} programmes",
+        "footer": "{admitted} admis pour {places} places · {waitlisted} en liste d'attente",
+        "trail": "Circuit d'approbation",
+        "steps": {
+            "submitted": "Envoyée au doyen",
+            "resubmitted": "Renvoyée",
+            "returned": "Renvoyée aux admissions",
+            "approved": "Approuvée par le doyen",
+            "waiting": "Approbation du doyen"
+        },
+        "deanOf": "En attente · doyen, {faculty}",
+        "status": {
+            "pending": "En attente · doyen",
+            "returned": "Renvoyée",
+            "approved": "Approuvée"
+        },
+        "approveTitle": "Approuver {count} admissions ?",
+        "approveLead": "Sur {programmes} programmes, avec {waitlisted} en liste d'attente. Les candidats voient leur résultat aussitôt, et tout changement ensuite passe par une correction consignée.",
+        "approveConfirm": "Approuver",
+        "returnTitle": "Renvoyer la liste aux admissions ?",
+        "returnLead": "Les admissions peuvent modifier les décisions et vous envoyer une nouvelle version. Rien n'est communiqué aux candidats.",
+        "returnConfirm": "Renvoyer la liste",
+        "comment": "Commentaire",
+        "commentPlaceholder": "Ce que les admissions doivent savoir",
+        "reason": "Ce qui doit changer",
+        "reasonPlaceholder": "Mettre deux candidats de plus en attente pour la licence de biochimie…",
+        "signedAs": "Signé par {name}",
+        "flash": {
+            "sent": "Liste envoyée au doyen. Ses décisions sont verrouillées jusqu'à sa réponse.",
+            "approved": "Liste approuvée. Les candidats voient désormais leur résultat.",
+            "returned": "Liste renvoyée aux admissions avec vos commentaires."
+        },
+        "approveTitleOne": "Approuver 1 admission ?",
+        "approveLeadOne": "Dans un programme, avec {waitlisted} en liste d'attente. Les candidats voient leur résultat aussitôt, et tout changement ensuite passe par une correction consignée.",
+        "programmeCountOne": "1 programme",
+        "decidedBy": "Décidé par"
     }
 }

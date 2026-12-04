@@ -1988,6 +1988,87 @@
             "reasonPlaceholder": "e.g. Results below the programme's entry rules",
             "titleOne": "Decide on this application",
             "unverified": "{count} of these still have documents to verify, so they can only be marked not admitted for now."
+        },
+        "sendList": {
+            "send": "Send list to Dean",
+            "title": "Send an admission list to its Dean",
+            "lead": "The Dean approves each faculty's decisions before any applicant hears them. Decisions on the list lock until the Dean answers.",
+            "faculty": "Faculty",
+            "ready": "{count} decided · ready",
+            "toReview": "{count} still to review",
+            "nothingYet": "Nothing decided yet",
+            "pending": "With the Dean",
+            "approved": "Approved",
+            "returned": "Returned · send again",
+            "open": "Open list",
+            "comment": "Note to the Dean",
+            "commentPlaceholder": "All documents verified; BSc places filled from the waitlist.",
+            "confirm": "Send to Dean",
+            "intakeOpen": "Applications are still open. You can send lists once the intake closes."
         }
+    },
+    "admissionList": {
+        "crumb": "Admission list",
+        "title": "{faculty} admission list",
+        "approve": "Approve list",
+        "return": "Return with comments",
+        "waitingOnYou": "Waiting on you · sent by {name}",
+        "withDean": "With the Dean · sent by {name}",
+        "sentAt": "Sent {when}. Nothing goes to applicants until the Dean approves.",
+        "returnedBy": "Returned by {name} · {when}",
+        "returnedLead": "Change the decisions in the review queue, then send the list again.",
+        "approvedBy": "Approved by {name} · {when}",
+        "approvedLead": "Applicants now see their outcome. Any change from here needs a logged correction.",
+        "tabs": {
+            "programmes": "By programme",
+            "shortlisted": "Admitted",
+            "waitlisted": "Waitlist",
+            "not_admitted": "Not admitted"
+        },
+        "columns": {
+            "places": "Places",
+            "shortlisted": "Admit",
+            "waitlisted": "Waitlist",
+            "not_admitted": "Not admitted"
+        },
+        "code": "Code",
+        "note": "Note",
+        "unfilled": "{count} unfilled",
+        "programmeCount": "{count} programmes",
+        "footer": "{admitted} admitted of {places} places · {waitlisted} on the waitlist",
+        "trail": "Approval trail",
+        "steps": {
+            "submitted": "Sent to Dean",
+            "resubmitted": "Sent again",
+            "returned": "Returned",
+            "approved": "Dean approved",
+            "waiting": "Dean approval"
+        },
+        "deanOf": "Waiting · Dean, {faculty}",
+        "status": {
+            "pending": "Pending · Dean",
+            "returned": "Returned",
+            "approved": "Approved"
+        },
+        "approveTitle": "Approve {count} admissions?",
+        "approveLead": "Across {programmes} programmes, with {waitlisted} on the waitlist. Applicants see their outcome straight away, and any change after that needs a logged correction.",
+        "approveConfirm": "Approve",
+        "returnTitle": "Return the list to admissions?",
+        "returnLead": "Admissions can change decisions again and send you a new version. Nothing goes to applicants.",
+        "returnConfirm": "Return list",
+        "comment": "Comment",
+        "commentPlaceholder": "Anything admissions should know",
+        "reason": "What should change",
+        "reasonPlaceholder": "Waitlist two more for BSc Biochemistry…",
+        "signedAs": "Signed as {name}",
+        "flash": {
+            "sent": "List sent to the Dean. Its decisions are locked until the Dean answers.",
+            "approved": "List approved. Applicants now see their outcome.",
+            "returned": "List returned to admissions with your comments."
+        },
+        "approveTitleOne": "Approve 1 admission?",
+        "approveLeadOne": "In one programme, with {waitlisted} on the waitlist. Applicants see their outcome straight away, and any change after that needs a logged correction.",
+        "programmeCountOne": "1 programme",
+        "decidedBy": "Decided by"
     }
 }
