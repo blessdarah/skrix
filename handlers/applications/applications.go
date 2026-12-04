@@ -13,6 +13,7 @@ import (
 
 	"app/admissions"
 	"app/models"
+	"app/payments"
 )
 
 func path(application models.Application) string {
@@ -82,13 +83,21 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if settled, err := admissions.CheckFee(r, application); err != nil {
+		return web.Fail(err)
+	} else if settled {
+		if application, err = admissions.FindOwn(r); err != nil {
+			return web.Fail(err)
+		}
+	}
 
 	return inertia.Render("Apply/Application", inertia.Props{
-		"application": application,
-		"applicant":   models.CurrentUser(r),
-		"problems":    admissions.Missing(application),
-		"editable":    admissions.Editable(r, application) == nil,
-		"today":       date.Today(r),
+		"application":   application,
+		"applicant":     models.CurrentUser(r),
+		"problems":      admissions.Missing(application),
+		"editable":      admissions.Editable(r, application) == nil,
+		"today":         date.Today(r),
+		"promptMinutes": int(payments.Expiry.Minutes()),
 		"lists": map[string][]string{
 			"sexes": admissions.Sexes, "regions": admissions.Regions, "idTypes": admissions.IDTypes,
 			"relationships": admissions.Relationships, "bacSeries": admissions.BacSeries,

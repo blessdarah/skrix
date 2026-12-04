@@ -3,6 +3,7 @@ package listeners
 import (
 	"context"
 
+	"app/admissions"
 	"app/events"
 	"app/holds"
 )
@@ -10,4 +11,9 @@ import (
 // LiftPaidHolds reviews a person's fee holds once a payment lands.
 func LiftPaidHolds(ctx context.Context, e events.PaymentSucceeded) error {
 	return holds.Review(ctx, e.UserID)
+}
+
+// SubmitPaidApplication submits the application a fee payment was for.
+func SubmitPaidApplication(ctx context.Context, e events.PaymentSucceeded) error {
+	return admissions.SubmitPaid(ctx, e.PaymentID)
 }

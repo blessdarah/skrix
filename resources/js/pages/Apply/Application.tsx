@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Check, ChevronRight, Clock, Info, Lock, Send } from 'lucide-react';
+import { Check, ChevronRight, Clock, Lock, Send } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import {
@@ -13,6 +13,7 @@ import {
     type Step,
     steps,
 } from '@/components/Application';
+import { FeeReceipt, FeeSummary, NextSteps, PayFee, WaitingForPhone } from '@/components/ApplicationFee';
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
 import { useAmount, useDay } from '@/components/Fees';
@@ -33,6 +34,8 @@ interface Props {
     editable: boolean;
     today: string;
     lists: Lists;
+    applicant: { name: string; phone: string | null };
+    promptMinutes: number;
 }
 
 const formSteps = steps.filter((s): s is Exclude<Step, 'submit'> => s !== 'submit');
@@ -43,15 +46,30 @@ function initialStep(): Step | null {
     return steps.includes(wanted as Step) ? (wanted as Step) : null;
 }
 
-export default function Application({ application, problems, editable, today, lists }: Props) {
+export default function Application({
+    application,
+    applicant,
+    problems,
+    editable,
+    today,
+    lists,
+    promptMinutes,
+}: Props) {
     const { t, locale } = useTranslation();
     const day = useDay();
     const amount = useAmount();
     const { flash } = usePage();
-    const [step, setStepState] = useState<Step | null>(initialStep);
     const intake = application.intake;
     const missing = problems ?? [];
     const draft = application.status === 'draft';
+    const payment = application.fee_payment;
+    const waiting = draft && payment?.status === 'pending';
+    const paid = !draft && payment?.status === 'succeeded';
+    const [step, setStepState] = useState<Step | null>(() => (waiting ? 'submit' : initialStep()));
+    const [paying, setPaying] = useState(
+        () => draft && (payment?.status === 'failed' || payment?.status === 'expired') && initialStep() === 'submit',
+    );
+    const feeView = step === 'submit' && (waiting || paid || paying);
     const done = (s: Step) => !missing.some((p) => p.step === s);
     const ready = formSteps.every(done);
     const fee = intake.form_fee;
@@ -79,6 +97,7 @@ export default function Application({ application, problems, editable, today, li
     const stepName = (s: Step) =>
         s === 'submit' && fee > 0 ? t('apply.form.steps.pay', { amount: amount(fee) }) : t(`apply.form.steps.${s}`);
     const status = (s: Step): string => {
+        if (s === 'submit' && !draft) return t('status.submitted');
         if (s === 'submit') return ready ? t('apply.form.status.review') : t('apply.form.status.locked');
         if (s === 'choices' && (application.choices?.length ?? 0) > 0) {
             return t('apply.form.status.choicesCount', {
@@ -99,17 +118,25 @@ export default function Application({ application, problems, editable, today, li
     };
 
     const stepProps = { application, editable, lists, onBack: back, onDone: next };
-    const closing =
-        intake.closes_on &&
-        (editable ? (
-            <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-700">
-                <Clock className="size-3.5" aria-hidden />
-                {t('apply.form.closes', { date: day(intake.closes_on) })} ·{' '}
-                {daysLeft === 0 ? t('apply.form.lastDay') : t('apply.form.daysLeft', { count: daysLeft ?? 0 })}
-            </span>
-        ) : (
-            <span className="text-sm text-text-muted">{t('apply.form.closedOn', { date: day(intake.closes_on) })}</span>
-        ));
+    const closing = !draft
+        ? application.submitted_at && (
+              <span className="flex items-center gap-1.5 text-sm text-leaf-700">
+                  <Check className="size-3.5" aria-hidden />
+                  {t('apply.form.submittedOn', { date: day(application.submitted_at.slice(0, 10)) })}
+              </span>
+          )
+        : intake.closes_on &&
+          (editable || waiting ? (
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-700">
+                  <Clock className="size-3.5" aria-hidden />
+                  {t('apply.form.closes', { date: day(intake.closes_on) })} ·{' '}
+                  {daysLeft === 0 ? t('apply.form.lastDay') : t('apply.form.daysLeft', { count: daysLeft ?? 0 })}
+              </span>
+          ) : (
+              <span className="text-sm text-text-muted">
+                  {t('apply.form.closedOn', { date: day(intake.closes_on) })}
+              </span>
+          ));
 
     return (
         <>
@@ -168,7 +195,9 @@ export default function Application({ application, problems, editable, today, li
                                                         complete && !current ? 'text-leaf-700' : 'text-cobalt-700',
                                                     )}
                                                 >
-                                                    {current ? t('apply.form.status.inProgress') : status(s)}
+                                                    {current && !complete
+                                                        ? t('apply.form.status.inProgress')
+                                                        : status(s)}
                                                 </span>
                                             )}
                                         </span>
@@ -190,12 +219,12 @@ export default function Application({ application, problems, editable, today, li
                             {t('apply.form.submittedLead')}
                         </Banner>
                     )}
-                    {!draft && flash.status !== 'applicationSubmitted' && (
+                    {!draft && flash.status !== 'applicationSubmitted' && !(step === 'submit' && paid) && (
                         <Banner tone="info" icon={<Send className="size-4" />} title={t('apply.form.submittedTitle')}>
                             {t('apply.form.submittedLead')}
                         </Banner>
                     )}
-                    {draft && !editable && (
+                    {draft && !editable && !waiting && (
                         <Banner tone="danger" icon={<Lock className="size-4" />} title={t('apply.form.closedTitle')}>
                             {t('apply.form.closedLead', {
                                 intake: intakeTitle({ ...intake, programmes: undefined }, locale),
@@ -217,7 +246,7 @@ export default function Application({ application, problems, editable, today, li
                         />
                     ) : (
                         <>
-                            <div className="flex flex-col gap-1.5">
+                            <div className={cn('flex flex-col gap-1.5', feeView && 'hidden')}>
                                 <span className="hidden text-sm text-text-muted md:block">
                                     {t('apply.form.stepOf', { step: index + 1, total: steps.length })}
                                 </span>
@@ -240,8 +269,25 @@ export default function Application({ application, problems, editable, today, li
                             {step === 'choices' && <ChoicesStep {...stepProps} />}
                             {step === 'exam' && <ExamStep {...stepProps} />}
                             {step === 'documents' && <DocumentsStep {...stepProps} />}
-                            {step === 'submit' && (
+                            {step === 'submit' && waiting && (
+                                <WaitingForPhone application={application} minutes={promptMinutes} />
+                            )}
+                            {step === 'submit' && paid && (
+                                <FeeReceipt application={application} onTrack={() => setStep(null)} />
+                            )}
+                            {step === 'submit' && paying && !waiting && !paid && (
+                                <PayFee
+                                    application={application}
+                                    phone={applicant.phone}
+                                    onBack={() => setPaying(false)}
+                                />
+                            )}
+                            {step === 'submit' && !feeView && (
                                 <Review
+                                    onPay={() => {
+                                        setPaying(true);
+                                        window.scrollTo({ top: 0 });
+                                    }}
                                     application={application}
                                     problems={missing}
                                     editable={editable}
@@ -255,7 +301,13 @@ export default function Application({ application, problems, editable, today, li
                 </section>
 
                 <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
-                    <Aside step={step} application={application} />
+                    {step === 'submit' && (waiting || paying) && !paid ? (
+                        <FeeSummary application={application} applicant={applicant.name} />
+                    ) : step === 'submit' && paid ? (
+                        <NextSteps application={application} />
+                    ) : (
+                        <Aside step={step} application={application} />
+                    )}
                 </aside>
             </div>
         </>
@@ -404,6 +456,7 @@ function Review({
     draft,
     onEdit,
     onBack,
+    onPay,
 }: {
     application: ApplicationRecord;
     problems: Problem[];
@@ -411,6 +464,7 @@ function Review({
     draft: boolean;
     onEdit: (s: Step) => void;
     onBack: () => void;
+    onPay: () => void;
 }) {
     const { t } = useTranslation();
     const { auth, errors } = usePage().props as unknown as {
@@ -547,29 +601,25 @@ function Review({
                         />
                         {t('apply.form.review.confirm')}
                     </label>
-                    {intake.form_fee > 0 && (
-                        <p className="flex items-start gap-2 text-sm text-text-muted">
-                            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                            {t('apply.form.review.payLater')}
-                        </p>
-                    )}
                     <footer className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-border bg-bg/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
                         <Button onClick={onBack}>{t('apply.form.back')}</Button>
                         <Button
                             variant="primary"
                             className="grow md:ml-auto md:grow-0"
                             loading={sending}
-                            disabled={!confirmed || problems.length > 0 || intake.form_fee > 0}
+                            disabled={!confirmed || problems.length > 0}
                             onClick={() =>
-                                router.post(
-                                    `/apply/applications/${application.id}/submission`,
-                                    {},
-                                    {
-                                        preserveScroll: true,
-                                        onStart: () => setSending(true),
-                                        onFinish: () => setSending(false),
-                                    },
-                                )
+                                intake.form_fee > 0
+                                    ? onPay()
+                                    : router.post(
+                                          `/apply/applications/${application.id}/submission`,
+                                          {},
+                                          {
+                                              preserveScroll: true,
+                                              onStart: () => setSending(true),
+                                              onFinish: () => setSending(false),
+                                          },
+                                      )
                             }
                         >
                             {intake.form_fee > 0

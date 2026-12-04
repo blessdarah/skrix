@@ -7,4 +7,5 @@ var All = []laravel.Listener{
 	laravel.Listen(SyncFeeStructure),
 	laravel.Listen(SyncScholarshipScheme),
 	laravel.Listen(LiftPaidHolds),
+	laravel.Listen(SubmitPaidApplication),
 }
