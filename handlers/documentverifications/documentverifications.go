@@ -13,11 +13,11 @@ import (
 
 // Store verifies one document on the application.
 func Store(r *web.Request) *web.Response {
-	if err := admissions.MayManage(r); err != nil {
-		return web.Fail(err)
-	}
 	application, err := admissions.Find(r)
 	if err != nil {
+		return web.Fail(err)
+	}
+	if err := admissions.MayManage(r); err != nil {
 		return web.Fail(err)
 	}
 	id, _ := strconv.ParseInt(r.PathValue("document"), 10, 64)

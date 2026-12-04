@@ -242,7 +242,7 @@ func TestDeansFollowIntakesAndOthersStayOut(t *testing.T) {
 	lecturer, _ := staffWith(t, client, "lecturer", models.ScopeCourseOffering, nil)
 	bursar, _ := staffWith(t, client, "bursar", models.ScopeUniversity, nil)
 
-	client.ActingAs(&dean).Get(f.path).AssertInertia("Students/Intake").AssertProp("canManage", false)
+	client.ActingAs(&dean).Get(f.path).AssertNotFound()
 	client.ActingAs(&dean).Get("/staff/students/admissions").AssertOK()
 	client.ActingAs(&dean).PostJSON("/staff/students/intakes", map[string]any{"academic_year_id": f.year.ID, "name": "Late intake"}).AssertForbidden()
 	client.ActingAs(&dean).Delete(f.path).AssertForbidden()
