@@ -209,3 +209,49 @@ func TestAStudentWithdrawsASlipStillWaiting(t *testing.T) {
 	client.AssertDatabaseHas("payments", db.Values{"id": slip.PaymentID, "status": "failed", "failure_reason": "Replaced by the student."})
 	sendSlip(client, f.student, "UBA 1", "90000").AssertValid()
 }
+
+func TestPaymentsStillWaitingCountTowardsWhatIsLeft(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"), laraveltest.Env(map[string]string{"PAYMENTS_FAKE_DELAY_SECONDS": "600"}))
+	f := heldStudent(t, client)
+	student := client.ActingAs(&f.student)
+
+	student.PostJSON("/student/fees/payments", momo(90000)).AssertValid()
+	sendSlip(client, f.student, "AFB 1", "90000").AssertInvalid("amount")
+	sendSlip(client, f.student, "AFB 1", "60000").AssertValid()
+	student.PostJSON("/student/fees/payments", momo(5000)).AssertInvalid("amount")
+
+	waiting := latestPayment(t, client, f.student.ID)
+	if waiting.Channel != models.ChannelBank {
+		t.Fatalf("latest payment = %+v, want the slip with nothing recorded after it", waiting)
+	}
+	client.ActingAs(&f.student).DeleteJSON("/student/fees/slips/"+itoa(slipFor(t, client, f.student.ID).ID), nil).AssertValid()
+	student.PostJSON("/student/fees/payments", momo(60000)).AssertValid()
+}
+
+func TestTheFakeGatewayNeverRunsInProduction(t *testing.T) {
+	cases := map[string]struct {
+		env  map[string]string
+		fake bool
+	}{
+		"production even when asked":   {map[string]string{"APP_ENV": "production", "PAYMENTS_GATEWAY": "fake"}, false},
+		"staging by default":           {map[string]string{"APP_ENV": "staging"}, false},
+		"staging when asked":           {map[string]string{"APP_ENV": "staging", "PAYMENTS_GATEWAY": "fake"}, true},
+		"local development by default": {map[string]string{"APP_ENV": "local"}, true},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			c.env["APP_URL"] = "http://example.com"
+			client := tests.New(t, laraveltest.Env(c.env))
+			f := heldStudent(t, client)
+
+			client.ActingAs(&f.student).PostJSON("/student/fees/payments", momo(90000)).AssertValid()
+			payment := latestPayment(t, client, f.student.ID)
+			if got := payment.Status == models.PaymentPending && payment.Reference != nil; got != c.fake {
+				t.Fatalf("payment = %+v, want the fake to take it: %v", payment, c.fake)
+			}
+			if !c.fake && (payment.Status != models.PaymentFailed || payment.FailureReason == nil) {
+				t.Fatalf("payment = %+v, want it refused with a reason", payment)
+			}
+		})
+	}
+}

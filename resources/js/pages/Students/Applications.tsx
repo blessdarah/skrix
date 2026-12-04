@@ -18,18 +18,27 @@ interface Row {
     number: string | null;
     status: string;
     updated_at: string;
-    user: { id: number; name: string };
-    choices?: { rank: number; programme: { name: string; code: string } }[];
-    documents?: { id: number }[];
-    fee_payment?: { status: string } | null;
+    applicant: string;
+    first_choice: { name: string; code: string } | null;
+    documents: number;
     verified: number;
     unclear: number;
+    fee_paid: boolean;
+}
+
+interface Page {
+    data: Row[];
+    current_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
 }
 
 interface Props {
     intakes: Intake[];
     intake: Intake | null;
-    applications: Row[];
+    applications: Page | null;
     counts: Record<string, number>;
     status?: string;
 }
@@ -39,12 +48,14 @@ const filters = ['submitted', 'needs_info', 'in_vetting', 'draft', 'withdrawn'];
 export default function Applications({ intakes, intake, applications, counts, status = '' }: Props) {
     const { t, locale } = useTranslation();
     const day = useDay();
-    const visit = (params: { intake?: number; status?: string }) =>
+    const visit = (params: { intake?: number; status?: string; page?: number }) =>
         router.get(
             '/staff/students/applications',
-            { intake: params.intake ?? intake?.id, status: params.status ?? status },
+            { intake: params.intake ?? intake?.id, status: params.status ?? status, page: params.page },
             { preserveState: true, preserveScroll: true },
         );
+    const rows = applications?.data ?? [];
+    const total = applications?.total ?? 0;
     const crumbs = [{ label: t('staff.studentsPanel.title') }, { label: t('admissionRecords.crumb') }];
 
     return (
@@ -69,13 +80,13 @@ export default function Applications({ intakes, intake, applications, counts, st
                     }
                 />
 
-                {!intake ? (
+                {!intake || !applications ? (
                     <EmptyState icon={<FileText className="size-6" />} title={t('admissionRecords.noIntake')}>
                         {t('admissionRecords.noIntakeLead')}
                     </EmptyState>
                 ) : (
                     <RecordsTable
-                        rows={applications}
+                        rows={rows}
                         rowKey={(row) => row.id}
                         onRowClick={(row) => router.visit(`/staff/students/applications/${row.id}`)}
                         tabs={{
@@ -95,10 +106,16 @@ export default function Applications({ intakes, intake, applications, counts, st
                             ],
                         }}
                         summary={
-                            applications.length === 1
-                                ? t('admissionRecords.one')
-                                : t('admissionRecords.summary', { count: applications.length })
+                            total === 1 ? t('admissionRecords.one') : t('admissionRecords.summary', { count: total })
                         }
+                        pagination={{
+                            from: applications.from ?? 0,
+                            to: applications.to ?? 0,
+                            total,
+                            perPage: applications.per_page,
+                            onPrevious: () => visit({ page: applications.current_page - 1 }),
+                            onNext: () => visit({ page: applications.current_page + 1 }),
+                        }}
                         empty={
                             <EmptyState
                                 icon={<FileText className="size-6" />}
@@ -113,9 +130,9 @@ export default function Applications({ intakes, intake, applications, counts, st
                                 header: t('admissionRecords.applicant'),
                                 cell: (row) => (
                                     <span className="flex items-center gap-3">
-                                        <Avatar name={row.user.name} size={28} />
+                                        <Avatar name={row.applicant} size={28} />
                                         <span className="flex min-w-0 flex-col">
-                                            <span className="truncate font-semibold">{row.user.name}</span>
+                                            <span className="truncate font-semibold">{row.applicant}</span>
                                             <span className="font-mono text-xs text-text-muted">
                                                 {row.number ?? '—'}
                                             </span>
@@ -127,7 +144,7 @@ export default function Applications({ intakes, intake, applications, counts, st
                                 key: 'choice',
                                 header: t('admissionRecords.firstChoice'),
                                 cell: (row) => {
-                                    const first = row.choices?.find((c) => c.rank === 1)?.programme;
+                                    const first = row.first_choice;
 
                                     return first ? (
                                         <span className="flex flex-col gap-1">
@@ -156,7 +173,7 @@ export default function Applications({ intakes, intake, applications, counts, st
                                 cell: (row) => (
                                     <span className="flex flex-col">
                                         <span className="font-semibold tabular-nums">
-                                            {row.verified}/{row.documents?.length ?? 0}
+                                            {row.verified}/{row.documents}
                                         </span>
                                         {row.unclear > 0 && (
                                             <span className="text-xs font-semibold text-amber-700">
@@ -171,7 +188,7 @@ export default function Applications({ intakes, intake, applications, counts, st
                                 header: t('admissionRecords.fee'),
                                 width: '80px',
                                 cell: (row) =>
-                                    row.fee_payment?.status === 'succeeded' ? (
+                                    row.fee_paid ? (
                                         <Check
                                             className="size-4 text-leaf-600"
                                             aria-label={t('admissionRecords.payment.succeeded')}
