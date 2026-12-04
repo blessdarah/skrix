@@ -14,7 +14,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/studentfees"
-	"app/ledger"
 	"app/models"
 	"app/payments"
 )
@@ -60,18 +59,13 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	user := models.CurrentUser(r)
-	balance, err := ledger.Balance(r, user.ID)
-	if err != nil {
-		return web.Fail(err)
-	}
-	if err := payments.CheckAmount(form.Amount, balance); err != nil {
-		return web.Invalid("amount", "Enter from 5,000 XAF up to what is left to pay.")
-	}
-
 	slip, err := payments.Upload(r, user.ID, payments.Slip{
 		File: form.Slip, Bank: form.Bank, SlipNumber: form.SlipNumber,
 		PaidOn: form.PaidOn, Amount: form.Amount, Purpose: form.Purpose,
 	})
+	if errors.Is(err, payments.ErrAmount) {
+		return web.Invalid("amount", "Enter from 5,000 XAF up to what is left to pay. Payments still waiting count towards it.")
+	}
 	if errors.Is(err, payments.ErrDuplicate) {
 		return web.Invalid("slip_number", "This slip was already sent. Each slip can be used once.")
 	}
