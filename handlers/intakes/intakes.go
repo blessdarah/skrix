@@ -34,7 +34,11 @@ func Index(r *web.Request) *web.Response {
 	if err := admissions.MayView(r); err != nil {
 		return web.Fail(err)
 	}
-	intakes, err := model.Query[models.AdmissionIntake]().With("academic_year", "programmes").
+	visible, err := admissions.VisibleIntakes(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	intakes, err := model.Query[models.AdmissionIntake]().With("academic_year", "programmes").Scope(visible).
 		WhereIn("status", []any{models.IntakeDraft, models.IntakeOpen, models.IntakeClosed}).
 		OrderByDesc("created_at").Get(r)
 	if err != nil {
@@ -282,8 +286,13 @@ func Find(r *web.Request) (models.AdmissionIntake, error) {
 		return models.AdmissionIntake{}, &web.Error{Status: 404}
 	}
 
+	visible, err := admissions.VisibleIntakes(r)
+	if err != nil {
+		return models.AdmissionIntake{}, err
+	}
+
 	return model.Query[models.AdmissionIntake]().With("academic_year", "programmes.programme.department.faculty", "opened_by").
-		WhereEq("id", id).Sole(r)
+		Scope(visible).WhereEq("id", id).Sole(r)
 }
 
 // datesProblems refuses dates out of order on every save; missing dates

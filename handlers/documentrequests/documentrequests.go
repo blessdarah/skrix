@@ -29,14 +29,14 @@ func (f *Form) Rules() validation.Rules {
 
 // Store asks for a clearer copy of one document by a date.
 func Store(r *web.Request) *web.Response {
+	application, err := admissions.Find(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	if err := admissions.MayManage(r); err != nil {
 		return web.Fail(err)
 	}
 	form, err := r.Validate[Form]()
-	if err != nil {
-		return web.Fail(err)
-	}
-	application, err := admissions.Find(r)
 	if err != nil {
 		return web.Fail(err)
 	}

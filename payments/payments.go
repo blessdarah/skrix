@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -49,27 +50,97 @@ func CheckAmount(amount, left int64) error {
 	return nil
 }
 
+// Left is what the user still owes, less the payments already waiting to
+// settle, so two payments can't both cover the same amount. Application fee
+// prompts are left out: the fee is charged only once it is paid.
+func Left(ctx context.Context, userID int64) (int64, error) {
+	balance, err := ledger.Balance(ctx, userID)
+	if err != nil {
+		return 0, err
+	}
+	type sum struct {
+		Total int64 `db:"total"`
+	}
+	rows, err := db.Select[sum](ctx, `select coalesce(sum(amount), 0)::bigint as total from payments
+		where user_id = ? and status = ? and not exists (select 1 from applications a where a.fee_payment_id = payments.id)`,
+		userID, models.PaymentPending)
+	if err != nil || len(rows) == 0 {
+		return balance, err
+	}
+
+	return balance - rows[0].Total, nil
+}
+
+// reserve takes the user's payment lock for the rest of the transaction and
+// checks the amount against what is left, so concurrent requests are
+// checked one after the other.
+func reserve(ctx context.Context, userID, amount int64) error {
+	if _, err := db.Exec(ctx, "select pg_advisory_xact_lock(hashtext(?))", "payments:user:"+strconv.FormatInt(userID, 10)); err != nil {
+		return err
+	}
+	left, err := Left(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	return CheckAmount(amount, left)
+}
+
 // Pay starts a mobile money payment: the payment is recorded pending and the
 // gateway sends the prompt to the phone.
 func Pay(ctx context.Context, userID int64, channel models.PaymentChannel, phone string, amount int64, purpose string) (models.Payment, error) {
+	payment, err := pending(ctx, userID, channel, phone, amount, purpose)
+	if err != nil {
+		return payment, err
+	}
+
+	return prompt(ctx, payment)
+}
+
+// PayBalance is Pay towards what the user owes: it refuses an amount above
+// what is left once waiting payments are counted. The prompt goes out after
+// the payment is recorded, so the lock isn't held over the provider call.
+func PayBalance(ctx context.Context, userID int64, channel models.PaymentChannel, phone string, amount int64, purpose string) (models.Payment, error) {
+	var payment models.Payment
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		if err := reserve(ctx, userID, amount); err != nil {
+			return err
+		}
+		var err error
+		payment, err = pending(ctx, userID, channel, phone, amount, purpose)
+
+		return err
+	})
+	if err != nil {
+		return payment, err
+	}
+
+	return prompt(ctx, payment)
+}
+
+func pending(ctx context.Context, userID int64, channel models.PaymentChannel, phone string, amount int64, purpose string) (models.Payment, error) {
 	payment, err := ledger.Record(ctx, ledger.Receipt{UserID: userID, Amount: amount, Channel: channel})
 	if err != nil {
 		return payment, err
 	}
-	values := db.Values{"phone": phone, "purpose": nonEmpty(purpose)}
+	err = model.Update(ctx, &payment, db.Values{"phone": phone, "purpose": nonEmpty(purpose)})
+
+	return payment, err
+}
+
+func prompt(ctx context.Context, payment models.Payment) (models.Payment, error) {
+	values := db.Values{}
 	reference, err := services.From(ctx).Payments.Request(ctx, mobilemoney.Prompt{
-		PaymentID: payment.ID, Channel: channel, Phone: phone, Amount: amount,
+		PaymentID: payment.ID, Channel: payment.Channel, Phone: *payment.Phone, Amount: payment.Amount,
 	})
 	if err != nil {
 		values["status"], values["failure_reason"] = models.PaymentFailed, "The provider didn't take the request. Try again."
 	} else {
 		values["reference"] = reference
 	}
-	if err := model.Update(ctx, &payment, values); err != nil {
-		return payment, err
-	}
+	err = model.Update(ctx, &payment, values)
 
-	return payment, nil
+	return payment, err
 }
 
 // Check asks the gateway about a pending mobile money payment and settles
@@ -157,7 +228,8 @@ type Slip struct {
 
 // Upload keeps a bank slip and records its payment pending until the
 // bursary confirms it. A slip number already sent for that bank, and not
-// rejected, is refused.
+// rejected, is refused, and so is an amount above what is left once waiting
+// payments are counted.
 func Upload(r *web.Request, userID int64, slip Slip) (models.BankSlip, error) {
 	number := strings.ToUpper(strings.Join(strings.Fields(slip.SlipNumber), " "))
 	var stored models.BankSlip
@@ -174,6 +246,9 @@ func Upload(r *web.Request, userID int64, slip Slip) (models.BankSlip, error) {
 		}
 		if taken {
 			return ErrDuplicate
+		}
+		if err := reserve(ctx, userID, slip.Amount); err != nil {
+			return err
 		}
 
 		payment, err := ledger.Record(ctx, ledger.Receipt{UserID: userID, Amount: slip.Amount, Channel: models.ChannelBank})

@@ -22,13 +22,18 @@ var Reviewable = []models.ApplicationStatus{
 }
 
 // Find loads the route's application with everything its record shows, for
-// admissions staff.
+// admissions staff, and hides applications beyond the active role's reach
+// as if they didn't exist.
 func Find(r *web.Request) (models.Application, error) {
 	id, err := strconv.ParseInt(r.PathValue("application"), 10, 64)
 	if err != nil {
 		return models.Application{}, auth.DenyAsNotFound()
 	}
-	application, err := model.Query[models.Application]().
+	visible, err := VisibleApplications(r)
+	if err != nil {
+		return models.Application{}, err
+	}
+	application, err := model.Query[models.Application]().Scope(visible).
 		With("user", "intake.academic_year", "choices.programme.department.faculty", "fee_payment",
 			"documents.stored_file", "documents.previous_stored_file", "documents.reviewed_by").
 		WhereEq("id", id).First(r)
