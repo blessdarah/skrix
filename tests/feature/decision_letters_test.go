@@ -88,7 +88,7 @@ func TestAdmissionsSendEachApplicantTheirLetterOnceTheDeanApproves(t *testing.T)
 	sent.AssertSentTimes[admissions.LetterNotice](3)
 	staff.PostJSON(path+"/letters", map[string]any{"email": true}).AssertForbidden()
 
-	letter := client.ActingAs(&f.applicant).Get(f.path).Prop[admissions.Content]("letter")
+	letter := client.ActingAs(&f.applicant).Get(f.path + "/letter").Prop[admissions.Content]("letter")
 	if !strings.HasPrefix(letter.Title, "Offre d'admission") || !strings.HasSuffix(letter.Reference, "/0001") || letter.Signer != dean.Name {
 		t.Fatalf("the applicant's letter = %+v, want their French offer, numbered and signed by the Dean", letter)
 	}

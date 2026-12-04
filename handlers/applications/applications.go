@@ -92,13 +92,7 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
-	letter, err := admissions.SentLetter(r, application)
-	if err != nil {
-		return web.Fail(err)
-	}
-
 	return inertia.Render("Apply/Application", inertia.Props{
-		"letter":        letter,
 		"application":   application,
 		"applicant":     models.CurrentUser(r),
 		"problems":      admissions.Missing(application),

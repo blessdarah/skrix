@@ -166,7 +166,7 @@ func LetterFor(ctx context.Context, list models.AdmissionList, application model
 	}
 	letter := Letter{
 		Kind: models.LetterKinds[application.Status], Locale: locale, Date: date.Now(ctx), Institution: institution.Name,
-		PortalURL: urls.To(ctx, "/apply/applications/"+fmt.Sprint(application.ID)),
+		PortalURL: urls.To(ctx, "/apply/applications/"+fmt.Sprint(application.ID)+"/decision"),
 	}
 	if application.User != nil {
 		letter.Applicant = application.User.Name
@@ -275,32 +275,6 @@ func SendLetters(r *web.Request, list models.AdmissionList, email, text bool) (i
 	})
 
 	return sent, err
-}
-
-// SentLetter is the letter an applicant was sent, as they read it on the
-// portal, or nil before their letter goes out.
-func SentLetter(ctx context.Context, application models.Application) (*Content, error) {
-	record, err := model.Query[models.DecisionLetter]().WhereEq("application_id", application.ID).First(ctx)
-	if db.IsNotFound(err) {
-		return nil, nil
-	} else if err != nil {
-		return nil, err
-	}
-	list, err := model.Query[models.AdmissionList]().With("intake.academic_year", "faculty").WhereEq("id", record.AdmissionListID).Sole(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if err := model.Load(ctx, &application, "user", "decision_programme"); err != nil {
-		return nil, err
-	}
-	letter, err := LetterFor(ctx, list, application, record.Locale)
-	if err != nil {
-		return nil, err
-	}
-	letter.Kind, letter.Reference, letter.Date = record.Kind, record.Reference, record.SentAt
-	content := letter.Content()
-
-	return &content, nil
 }
 
 func localName(name string, fr *string, locale string) string {

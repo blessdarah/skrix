@@ -1,5 +1,6 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowRight,
     Check,
     ChevronLeft,
     CircleAlert,
@@ -7,6 +8,7 @@ import {
     FileText,
     Info,
     Lock,
+    Mail,
     MessageSquare,
     Receipt,
     RotateCcw,
@@ -24,8 +26,13 @@ import { Select } from '@/components/Select';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
-const decided = ['admitted', 'not_admitted'];
-const reviewing = ['in_vetting', 'shortlisted', 'waitlisted'];
+const decided = ['admitted', 'waitlisted', 'not_admitted'];
+const reviewing = ['in_vetting', 'shortlisted'];
+const outcomeTones: Record<string, string> = {
+    admitted: 'bg-leaf-50 text-leaf-700',
+    waitlisted: 'bg-amber-50 text-amber-700',
+    not_admitted: 'bg-sand-100 text-text-muted',
+};
 
 export function StatusPill({ status }: { status: string }) {
     const { t } = useTranslation();
@@ -35,7 +42,7 @@ export function StatusPill({ status }: { status: string }) {
             : status === 'needs_info'
               ? 'bg-amber-50 text-amber-700'
               : decided.includes(status)
-                ? 'bg-leaf-50 text-leaf-700'
+                ? outcomeTones[status]
                 : reviewing.includes(status)
                   ? 'bg-violet-50 text-violet-700'
                   : 'bg-cobalt-50 text-cobalt-700';
@@ -48,7 +55,7 @@ export function StatusPill({ status }: { status: string }) {
     );
 }
 
-function Card({
+export function Card({
     title,
     aside,
     children,
@@ -113,15 +120,20 @@ function Timeline({ application }: { application: Application }) {
         {
             key: 'review',
             title: t('apply.status.timeline.review'),
-            note: reviewing.includes(status)
-                ? t('apply.status.timeline.reviewing')
-                : t('apply.status.timeline.afterDocuments'),
+            note:
+                reviewing.includes(status) || decided.includes(status)
+                    ? t('apply.status.timeline.reviewing')
+                    : t('apply.status.timeline.afterDocuments'),
             state: decided.includes(status) ? 'done' : reviewing.includes(status) ? 'current' : 'todo',
         },
         {
             key: 'decision',
             title: t('apply.status.timeline.decision'),
-            note: intake.letters_by ? day(intake.letters_by) : null,
+            note: decided.includes(status)
+                ? t('apply.status.timeline.published')
+                : intake.letters_by
+                  ? day(intake.letters_by)
+                  : null,
             state: decided.includes(status) ? 'done' : 'todo',
         },
     ];
@@ -329,6 +341,9 @@ export function StatusDashboard({
                                     onUpload={amendable ? () => onAnswers('documents') : undefined}
                                 />
                             ))}
+                            {decided.includes(application.status) && (
+                                <DecisionReady href={`/apply/applications/${application.id}/decision`} />
+                            )}
                             <Card
                                 title={t('apply.status.where')}
                                 aside={
@@ -553,6 +568,29 @@ export function StatusDashboard({
     );
 }
 
+function DecisionReady({ href }: { href: string }) {
+    const { t } = useTranslation();
+
+    return (
+        <section className="flex flex-col items-start gap-4 rounded-xl border border-cobalt-200 bg-bg p-4 md:flex-row md:items-center md:p-6">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-cobalt-50 text-cobalt-700">
+                <Mail className="size-5" aria-hidden />
+            </span>
+            <span className="flex grow flex-col gap-1">
+                <span className="text-lg font-semibold">{t('apply.decision.ready')}</span>
+                <span className="text-base text-text-muted">{t('apply.decision.readyLead')}</span>
+            </span>
+            <Link
+                href={href}
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-primary px-4 py-2.5 text-base font-semibold text-white hover:bg-primary-hover"
+            >
+                {t('apply.decision.see')}
+                <ArrowRight className="size-4" aria-hidden />
+            </Link>
+        </section>
+    );
+}
+
 function HistoryItem({ title, note, done = false }: { title: string; note: string; done?: boolean }) {
     return (
         <li className="flex items-start gap-3">
@@ -573,7 +611,7 @@ function HistoryItem({ title, note, done = false }: { title: string; note: strin
     );
 }
 
-function WithdrawDialog({
+export function WithdrawDialog({
     application,
     paidAmount,
     onClose,

@@ -22,8 +22,10 @@ import (
 	"app/handlers/admissionreviews"
 	"app/handlers/applicationchoices"
 	"app/handlers/applicationcontacts"
+	"app/handlers/applicationdecisions"
 	"app/handlers/applicationdocuments"
 	"app/handlers/applicationexams"
+	"app/handlers/applicationletters"
 	"app/handlers/applicationpayments"
 	"app/handlers/applicationpersonal"
 	"app/handlers/applications"
@@ -217,6 +219,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/{application}/payment", applicationpayments.Destroy).Name("payment.destroy")
 			route.Put("/{application}/contact", applicationcontacts.Update).Name("contact.update")
 			route.Post("/{application}/withdrawal", applicationwithdrawals.Store).Name("withdrawal.store")
+			route.Get("/{application}/decision", applicationdecisions.Show).Name("decision.show")
+			route.Get("/{application}/letter", applicationletters.Show).Name("letter.show")
 		})
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {

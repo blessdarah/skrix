@@ -39,8 +39,8 @@ export function DecisionLetter({
         );
 
     return (
-        <article className="flex flex-col gap-5 rounded-md border border-border bg-white px-10 py-9 text-base leading-[22px] text-text shadow-sm">
-            <header className="flex items-start justify-between gap-4 border-b border-border pb-5">
+        <article className="flex min-w-0 flex-col gap-5 rounded-md border border-border bg-white px-5 py-6 text-base leading-[22px] text-text shadow-sm md:px-10 md:py-9 print:border-0 print:shadow-none">
+            <header className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="flex items-center gap-3">
                     <span className="flex size-9 items-center justify-center rounded-md bg-primary text-sm font-semibold text-white">
                         {institution
@@ -55,7 +55,7 @@ export function DecisionLetter({
                         {faculty && <span className="text-sm text-text-muted">{faculty}</span>}
                     </span>
                 </div>
-                <span className="flex flex-col items-end text-sm text-text-muted">
+                <span className="flex flex-col text-sm text-text-muted sm:items-end">
                     {letter.reference && <span className="font-mono">REF {letter.reference}</span>}
                     <span>{letter.date}</span>
                 </span>

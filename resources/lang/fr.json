@@ -478,9 +478,9 @@
                 "in_vetting": "En examen",
                 "needs_info": "Action requise",
                 "shortlisted": "En examen",
-                "waitlisted": "En examen",
-                "admitted": "Décision disponible",
-                "not_admitted": "Décision disponible",
+                "waitlisted": "Liste d'attente",
+                "admitted": "Admis(e)",
+                "not_admitted": "Non admis(e)",
                 "withdrawn": "Retirée"
             },
             "documentStates": {
@@ -500,7 +500,8 @@
                 "review": "En examen",
                 "reviewing": "Par la faculté",
                 "afterDocuments": "Après acceptation de vos pièces",
-                "decision": "Décision"
+                "decision": "Décision",
+                "published": "Décision publiée"
             },
             "notes": {
                 "submitted": "Rien à faire pour l'instant. Nous vérifions vos pièces et enverrons un SMS au {phone} s'il manque quelque chose.",
@@ -561,7 +562,82 @@
             }
         },
         "letter": {
-            "title": "Votre lettre de décision"
+            "title": "Lettre de décision",
+            "offerTitle": "Lettre d'admission",
+            "sent": "Envoyée le {date}",
+            "print": "Imprimer",
+            "view": "Langue",
+            "printHint": "L'impression garde la langue affichée. Choisissez « Enregistrer au format PDF » pour garder une copie.",
+            "acceptBy": "Accepter avant le {date}",
+            "toDecision": "Aller à votre décision"
+        },
+        "decision": {
+            "title": "Votre décision",
+            "published": "publiée {when}",
+            "ready": "Votre décision est prête",
+            "readyLead": "La faculté a pris une décision sur votre candidature. Elle reste ici, et dans votre lettre.",
+            "see": "Voir ma décision",
+            "letterSoon": "Votre lettre arrive. Vous la trouverez ici et par SMS dès que le service des admissions l'enverra.",
+            "viewOffer": "Voir la lettre d'admission",
+            "viewLetter": "Voir la lettre de décision",
+            "rank": {
+                "1": "1er",
+                "2": "2e",
+                "3": "3e"
+            },
+            "choice": "{choice} choix",
+            "admitted": {
+                "hello": "Félicitations, {name}",
+                "title": "Vous êtes admis(e) à votre {choice} choix",
+                "titlePlain": "Vous êtes admis(e)",
+                "lead": "{institution} vous offre une place en {programme} pour l'année académique {year}.",
+                "keep": "Acceptez avant le {date} pour la garder."
+            },
+            "facts": {
+                "level": "Niveau",
+                "levelValue": "Niveau {level} · {count} ans",
+                "starts": "Début de l'année",
+                "acceptanceFee": "Frais d'acceptation"
+            },
+            "next": {
+                "title": "La suite",
+                "acceptPay": "Accepter et payer",
+                "accept": "Accepter votre place",
+                "by": "avant le {date}",
+                "matriculation": "Inscription",
+                "originals": "Apportez vos documents originaux",
+                "classes": "Début des cours"
+            },
+            "acceptBy": "Accepter avant",
+            "dayLeft": "jour restant",
+            "daysLeft": "jours restants",
+            "payNow": "À payer · acceptation",
+            "acceptPay": "Accepter et payer {amount}",
+            "accept": "Accepter ma place",
+            "acceptSoon": "L'acceptation en ligne ouvre bientôt. Nous vous enverrons un SMS dès l'ouverture, bien avant la date limite.",
+            "waitlisted": {
+                "title": "Vous êtes sur la liste d'attente",
+                "lead": "{programme} est complet pour le moment. Si une place se libère, elle va à la personne suivante sur la liste.",
+                "how": "Comment la liste avance",
+                "step1": "Les admis ont jusqu'au {date} pour accepter. Certains refusent ou manquent la date limite.",
+                "step1Plain": "Les admis ont une date limite pour accepter. Certains refusent ou la manquent.",
+                "step2": "Chaque place libérée va à la personne suivante sur la liste d'attente.",
+                "step3": "Quand votre tour arrive, nous vous envoyons un SMS. Vous avez alors 72 heures pour accepter et payer {amount}.",
+                "step3Plain": "Quand votre tour arrive, nous vous envoyons un SMS. Vous avez alors 72 heures pour accepter.",
+                "phone": "Gardez votre téléphone allumé",
+                "phoneLead": "Les offres sont envoyées au {phone}. Sans réponse sous 72 heures, la place passe à la personne suivante.",
+                "leave": "Quitter la liste d'attente"
+            },
+            "notAdmitted": {
+                "hello": "Merci d'avoir postulé, {name}",
+                "title": "Nous ne pouvons pas vous offrir de place cette année",
+                "lead": "La {faculty} a examiné votre candidature avec attention. Nous savons que ce n'est pas la nouvelle que vous espériez.",
+                "leadPlain": "Le service des admissions a examiné votre candidature avec attention. Nous savons que ce n'est pas la nouvelle que vous espériez.",
+                "reason": "Motif",
+                "final": "Les décisions d'admission ne peuvent pas faire l'objet d'un recours. Si une information de votre dossier est erronée, par exemple une note mal saisie, contactez le service des admissions et nous vérifierons.",
+                "choices": "Vos choix"
+            },
+            "receipt": "Reçu des frais de candidature"
         }
     },
     "status": {
