@@ -13,6 +13,8 @@ import (
 	"app/handlers/academicyears"
 	"app/handlers/activerole"
 	"app/handlers/admissionapplications"
+	"app/handlers/admissiondecisions"
+	"app/handlers/admissionreviews"
 	"app/handlers/applicationchoices"
 	"app/handlers/applicationcontacts"
 	"app/handlers/applicationdocuments"
@@ -184,6 +186,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/applications/{application}", admissionapplications.Show).Name("applications.show")
 			route.Post("/applications/{application}/documents/{document}/verification", documentverifications.Store).Name("document-verifications.store")
 			route.Post("/applications/{application}/documents/{document}/requests", documentrequests.Store).Name("document-requests.store")
+			route.Delete("/applications/{application}/decision", admissiondecisions.Destroy).Name("decisions.destroy")
+			route.Get("/reviews", admissionreviews.Index).Name("reviews.index")
+			route.Post("/reviews/decisions", admissiondecisions.Store).Name("decisions.store")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {

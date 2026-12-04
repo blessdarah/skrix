@@ -31,7 +31,12 @@ export function StudentsPanel() {
                             icon: FileText,
                             href: '/staff/students/applications',
                         },
-                        { label: 'staff.studentsPanel.reviewQueue', icon: Inbox },
+                        {
+                            label: 'staff.studentsPanel.reviewQueue',
+                            icon: Inbox,
+                            href: '/staff/students/reviews',
+                            count: panel?.counts.reviews,
+                        },
                         { label: 'staff.studentsPanel.matriculation', icon: IdCard },
                     ],
                 },

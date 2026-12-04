@@ -1913,5 +1913,81 @@
             "document_requested": "Clearer copy requested",
             "other": "Record changed"
         }
+    },
+    "reviews": {
+        "title": "Review queue",
+        "crumb": "Review queue",
+        "glance": "{applications} under review · {places} places · {shortlisted} shortlisted · {waiting} still to decide",
+        "everyProgramme": "Every programme",
+        "match": "{count} applications",
+        "places": "{programme} · {places} places · {shortlisted} shortlisted so far",
+        "caughtUp": "Nothing left to decide",
+        "caughtUpLead": "Every application under review has a decision. New ones appear here as their documents are verified.",
+        "none": "No applications here",
+        "tabs": {
+            "to_review": "To review",
+            "shortlisted": "Shortlisted",
+            "waitlisted": "Waitlisted",
+            "not_admitted": "Not admitted",
+            "all": "All"
+        },
+        "decisions": {
+            "shortlisted": "Shortlisted",
+            "waitlisted": "Waitlisted",
+            "not_admitted": "Not admitted"
+        },
+        "do": {
+            "shortlisted": "Shortlist",
+            "waitlisted": "Waitlist",
+            "not_admitted": "Not admit"
+        },
+        "exam": "Exam",
+        "programme": "Programme",
+        "stage": "Stage",
+        "gce": "GCE · {count} A/L",
+        "bac": "BAC · série {series}",
+        "verified": "{verified} of {total} verified",
+        "resolveFirst": "Verify every document before shortlisting. You can still mark this application not admitted.",
+        "reconsider": "Move back to review",
+        "decidedBy": "Decided by {name}. The applicant hasn't been told.",
+        "choices": "Choices",
+        "openRecord": "Open the full record",
+        "flash": {
+            "shortlisted": "Shortlisted. Applicants hear nothing until the Dean approves the list.",
+            "waitlisted": "Waitlisted. Applicants hear nothing until the Dean approves the list.",
+            "not_admitted": "Marked not admitted. Applicants hear nothing until the Dean approves the list.",
+            "reconsidered": "Moved back to the review queue."
+        },
+        "modal": {
+            "title": "Decide on {count} applications",
+            "quiet": "Applicants hear nothing until the Dean approves the list.",
+            "logged": "Logged with your name",
+            "decision": "Decision",
+            "optional": "Optional",
+            "options": {
+                "shortlisted": "Shortlist for admission",
+                "waitlisted": "Waitlist",
+                "not_admitted": "Not admitted"
+            },
+            "hints": {
+                "shortlisted": "They go on the admission list the Dean approves.",
+                "waitlisted": "Offered a place if one is released.",
+                "not_admitted": "Needs a reason. The applicant sees it in their letter."
+            },
+            "confirm": {
+                "shortlisted": "Shortlist {count}",
+                "waitlisted": "Waitlist {count}",
+                "not_admitted": "Not admit {count}"
+            },
+            "places": "{programme} places",
+            "left": "{count} places left after this.",
+            "over": "{count} more than the places left. Shortlist fewer, or waitlist some.",
+            "note": "Note for the record",
+            "reason": "Reason",
+            "notePlaceholder": "e.g. Strong maths and physics",
+            "reasonPlaceholder": "e.g. Results below the programme's entry rules",
+            "titleOne": "Decide on this application",
+            "unverified": "{count} of these still have documents to verify, so they can only be marked not admitted for now."
+        }
     }
 }

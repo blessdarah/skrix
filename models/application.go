@@ -58,6 +58,18 @@ type ExamResults struct {
 
 // Application is one person's application to an intake. The applicant fills
 // it in over several sittings while it is a draft and the intake is open.
+// Decision is an admissions officer's call on an application, kept from the
+// applicant until the Dean approves the admission list. Its fields never
+// serialise with the application, so no applicant page can leak them; staff
+// views send them explicitly.
+type Decision string
+
+const (
+	DecisionShortlisted Decision = "shortlisted"
+	DecisionWaitlisted  Decision = "waitlisted"
+	DecisionNotAdmitted Decision = "not_admitted"
+)
+
 type Application struct {
 	ID                    int64                 `json:"id"`
 	AdmissionIntakeID     int64                 `json:"admission_intake_id"`
@@ -80,6 +92,11 @@ type Application struct {
 	WithdrawnAt           *time.Time            `json:"withdrawn_at"`
 	WithdrawReason        *string               `json:"withdraw_reason"`
 	FeePaymentID          *int64                `json:"fee_payment_id"`
+	Decision              *Decision             `json:"-"`
+	DecisionProgrammeID   *int64                `json:"-"`
+	DecisionNote          *string               `json:"-"`
+	DecidedByID           *int64                `json:"-"`
+	DecidedAt             *time.Time            `json:"-"`
 	CreatedAt             time.Time             `json:"created_at"`
 	UpdatedAt             time.Time             `json:"updated_at"`
 
@@ -88,6 +105,9 @@ type Application struct {
 	Choices    []ApplicationChoice   `json:"choices,omitzero" model:"has_many"`
 	Documents  []ApplicationDocument `json:"documents,omitzero" model:"has_many"`
 	FeePayment *Payment              `json:"fee_payment,omitzero" model:"belongs_to,foreign_key=fee_payment_id"`
+
+	DecisionProgramme *Programme `json:"-" model:"belongs_to,foreign_key=decision_programme_id"`
+	DecidedBy         *User      `json:"-" model:"belongs_to,foreign_key=decided_by_id"`
 }
 
 // ApplicationChoice is a programme the applicant asks for, ranked from 1.
