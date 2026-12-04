@@ -5,10 +5,10 @@ package ledger
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"slices"
-	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -61,7 +61,7 @@ func Issue(ctx context.Context, user models.User, structure models.FeeStructure,
 		}
 
 		invoice = models.Invoice{
-			Number:         fmt.Sprintf("PENDING-%x", time.Now().UnixNano()),
+			Number:         placeholder(),
 			UserID:         user.ID,
 			AcademicYearID: current.AcademicYearID,
 			FeeStructureID: &current.ID,
@@ -174,7 +174,7 @@ func Record(ctx context.Context, receipt Receipt) (models.Payment, error) {
 		}
 
 		payment = models.Payment{
-			Number:       fmt.Sprintf("PENDING-%x", time.Now().UnixNano()),
+			Number:       placeholder(),
 			UserID:       receipt.UserID,
 			Amount:       receipt.Amount,
 			Channel:      receipt.Channel,
@@ -298,9 +298,15 @@ func AddLines(ctx context.Context, invoice models.Invoice, lines []models.Invoic
 }
 
 func post(ctx context.Context, entry models.LedgerEntry) error {
-	entry.PostedAt = time.Now()
+	entry.PostedAt = date.Now(ctx)
 
 	return model.Create(ctx, &entry)
+}
+
+// placeholder holds a record's unique number until its ID gives it the real
+// one; random so two records created in the same instant never collide.
+func placeholder() string {
+	return "P-" + rand.Text()
 }
 
 // Balance is what a person owes; negative when they hold credit.
