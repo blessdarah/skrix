@@ -100,7 +100,8 @@ func Start(r *web.Request, intake models.AdmissionIntake) (models.Application, e
 		return models.Application{}, auth.Deny("This intake isn't taking applications.")
 	}
 	existing, err := model.Query[models.Application]().
-		WhereEq("admission_intake_id", intake.ID).WhereEq("user_id", user.ID).First(r)
+		WhereEq("admission_intake_id", intake.ID).WhereEq("user_id", user.ID).
+		WhereNe("status", models.ApplicationWithdrawn).First(r)
 	if err == nil {
 		return existing, nil
 	}

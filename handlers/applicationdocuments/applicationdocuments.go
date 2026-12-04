@@ -32,7 +32,8 @@ func (f *Form) Rules() validation.Rules {
 	)
 }
 
-// Store uploads the file for one document, replacing any earlier one.
+// Store uploads the file for one document, replacing any earlier one. After
+// submitting, files can still be replaced until the intake closes.
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[Form]()
 	if err != nil {
@@ -42,7 +43,13 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := admissions.Editable(r, application); err != nil {
+	submitted := application.Status != models.ApplicationDraft
+	if submitted {
+		err = admissions.Amendable(r, application)
+	} else {
+		err = admissions.Editable(r, application)
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 	if !slices.ContainsFunc(application.Intake.Documents.V, func(d models.IntakeDocument) bool { return d.Key == form.Key }) {
@@ -63,8 +70,13 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
+		action := "application.document_uploaded"
+		if submitted {
+			action = "application.document_replaced"
+		}
+
 		return audit.Record(r.WithContext(ctx), audit.Entry{
-			Action: "application.document_uploaded", Subject: &audit.Subject{Type: admissions.ApplicationSubject, ID: application.ID},
+			Action: action, Subject: &audit.Subject{Type: admissions.ApplicationSubject, ID: application.ID},
 			After: map[string]any{"key": form.Key, "stored_file_id": file.ID},
 		})
 	})

@@ -2,6 +2,7 @@
 package applications
 
 import (
+	"slices"
 	"strconv"
 
 	"go.laravel.com/date"
@@ -24,7 +25,7 @@ func path(application models.Application) string {
 // intakes taking applications today.
 func Index(r *web.Request) *web.Response {
 	latest, err := model.Query[models.Application]().WhereEq("user_id", models.CurrentUser(r).ID).
-		OrderByDesc("created_at").Get(r)
+		OrderByDesc("created_at").OrderByDesc("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -96,6 +97,9 @@ func Show(r *web.Request) *web.Response {
 		"applicant":     models.CurrentUser(r),
 		"problems":      admissions.Missing(application),
 		"editable":      admissions.Editable(r, application) == nil,
+		"amendable":     admissions.Amendable(r, application) == nil,
+		"withdrawable":  slices.Contains(admissions.Withdrawable, application.Status),
+		"reapply":       application.Status == models.ApplicationWithdrawn && application.Intake.TakingApplications(date.Today(r)),
 		"today":         date.Today(r),
 		"promptMinutes": int(payments.Expiry.Minutes()),
 		"lists": map[string][]string{

@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react';
 import {
     type Application as ApplicationRecord,
     ChoicesStep,
+    DocumentList,
     DocumentsStep,
     ErrorLine,
     ExamStep,
@@ -14,6 +15,7 @@ import {
     steps,
 } from '@/components/Application';
 import { FeeReceipt, FeeSummary, NextSteps, PayFee, WaitingForPhone } from '@/components/ApplicationFee';
+import { AmendNote, AnswersHeader, ContactCard, StatusDashboard } from '@/components/ApplicationStatus';
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
 import { useAmount, useDay } from '@/components/Fees';
@@ -36,6 +38,9 @@ interface Props {
     lists: Lists;
     applicant: { name: string; phone: string | null };
     promptMinutes: number;
+    amendable: boolean;
+    withdrawable: boolean;
+    reapply: boolean;
 }
 
 const formSteps = steps.filter((s): s is Exclude<Step, 'submit'> => s !== 'submit');
@@ -54,6 +59,9 @@ export default function Application({
     today,
     lists,
     promptMinutes,
+    amendable,
+    withdrawable,
+    reapply,
 }: Props) {
     const { t, locale } = useTranslation();
     const day = useDay();
@@ -70,6 +78,9 @@ export default function Application({
         () => draft && (payment?.status === 'failed' || payment?.status === 'expired') && initialStep() === 'submit',
     );
     const feeView = step === 'submit' && (waiting || paid || paying);
+    const [answers, setAnswersState] = useState(
+        () => new URLSearchParams(window.location.search).get('view') === 'answers',
+    );
     const done = (s: Step) => !missing.some((p) => p.step === s);
     const ready = formSteps.every(done);
     const fee = intake.form_fee;
@@ -89,6 +100,18 @@ export default function Application({
         else url.searchParams.delete('step');
         window.history.replaceState(window.history.state, '', url);
         window.scrollTo({ top: 0 });
+    };
+    const setAnswers = (open: boolean, section?: string) => {
+        setAnswersState(open);
+        const url = new URL(window.location.href);
+        if (open) url.searchParams.set('view', 'answers');
+        else url.searchParams.delete('view');
+        window.history.replaceState(window.history.state, '', url);
+        window.setTimeout(() => {
+            const target = section && document.getElementById(`answers-${section}`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            else window.scrollTo({ top: 0 });
+        });
     };
     const index = step ? steps.indexOf(step) : -1;
     const next = () => setStep(steps[index + 1] ?? null);
@@ -137,6 +160,44 @@ export default function Application({
                   {t('apply.form.closedOn', { date: day(intake.closes_on) })}
               </span>
           ));
+
+    if (!draft && step === null) {
+        return (
+            <>
+                <Head title={answers ? t('apply.status.answersTitle') : t('apply.status.title')} />
+                {answers ? (
+                    <div className="mx-auto grid max-w-page items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                        <section className="flex min-w-0 flex-col gap-5">
+                            <AnswersHeader application={application} onBack={() => setAnswers(false)} />
+                            <Review
+                                application={application}
+                                problems={[]}
+                                editable={false}
+                                draft={false}
+                                onEdit={setStep}
+                                onBack={() => setAnswers(false)}
+                                onPay={() => undefined}
+                                amend={{ lists, amendable }}
+                            />
+                        </section>
+                        <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
+                            <AmendNote application={application} amendable={amendable} />
+                        </aside>
+                    </div>
+                ) : (
+                    <StatusDashboard
+                        application={application}
+                        applicant={applicant}
+                        amendable={amendable}
+                        withdrawable={withdrawable}
+                        reapply={reapply}
+                        today={today}
+                        onAnswers={(section) => setAnswers(true, section)}
+                    />
+                )}
+            </>
+        );
+    }
 
     return (
         <>
@@ -457,6 +518,7 @@ function Review({
     onEdit,
     onBack,
     onPay,
+    amend,
 }: {
     application: ApplicationRecord;
     problems: Problem[];
@@ -465,6 +527,7 @@ function Review({
     onEdit: (s: Step) => void;
     onBack: () => void;
     onPay: () => void;
+    amend?: { lists: Lists; amendable: boolean };
 }) {
     const { t } = useTranslation();
     const { auth, errors } = usePage().props as unknown as {
@@ -527,13 +590,16 @@ function Review({
                         .filter(Boolean)
                         .join(' · ') || '—'}
                 </Fact>
-                <Fact label={t('apply.form.review.address')}>{application.address ?? '—'}</Fact>
-                <Fact label={t('apply.form.review.emergency')}>
-                    {application.emergency_name
-                        ? `${application.emergency_name} (${label('apply.form.relationships', application.emergency_relationship).toLowerCase()}) · ${application.emergency_phone}`
-                        : '—'}
-                </Fact>
+                {!amend && <Fact label={t('apply.form.review.address')}>{application.address ?? '—'}</Fact>}
+                {!amend && (
+                    <Fact label={t('apply.form.review.emergency')}>
+                        {application.emergency_name
+                            ? `${application.emergency_name} (${label('apply.form.relationships', application.emergency_relationship).toLowerCase()}) · ${application.emergency_phone}`
+                            : '—'}
+                    </Fact>
+                )}
             </Summary>
+            {amend && <ContactCard application={application} lists={amend.lists} amendable={amend.amendable} />}
 
             <Summary title={`2 · ${t('apply.form.steps.choices')}`} onEdit={edit('choices')}>
                 {choices.length === 0 && <Fact label="—">—</Fact>}
@@ -576,19 +642,26 @@ function Review({
                 )}
             </Summary>
 
-            <Summary title={`4 · ${t('apply.form.steps.documents')}`} onEdit={edit('documents')}>
-                <Fact
-                    label={t('apply.form.review.uploaded', {
-                        count: intake.documents.filter((d) => uploaded.has(d.key)).length,
-                        total: intake.documents.length,
-                    })}
-                >
-                    {intake.documents
-                        .filter((d) => uploaded.has(d.key))
-                        .map((d) => d.label)
-                        .join(', ') || '—'}
-                </Fact>
-            </Summary>
+            {amend ? (
+                <section id="answers-documents" className="flex scroll-mt-6 flex-col gap-2">
+                    <h2 className="text-base font-semibold">{`4 · ${t('apply.form.steps.documents')}`}</h2>
+                    <DocumentList application={application} editable={amend.amendable} replaceOnly />
+                </section>
+            ) : (
+                <Summary title={`4 · ${t('apply.form.steps.documents')}`} onEdit={edit('documents')}>
+                    <Fact
+                        label={t('apply.form.review.uploaded', {
+                            count: intake.documents.filter((d) => uploaded.has(d.key)).length,
+                            total: intake.documents.length,
+                        })}
+                    >
+                        {intake.documents
+                            .filter((d) => uploaded.has(d.key))
+                            .map((d) => d.label)
+                            .join(', ') || '—'}
+                    </Fact>
+                </Summary>
+            )}
 
             {draft && editable && (
                 <>

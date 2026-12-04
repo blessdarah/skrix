@@ -55,6 +55,9 @@ export interface Application {
     emergency_phone: string | null;
     exam: ExamResults | null;
     submitted_at: string | null;
+    withdrawn_at?: string | null;
+    withdraw_reason?: string | null;
+    updated_at?: string;
     fee_payment?: Payment | null;
     intake: Omit<Intake, 'programmes'> & { programmes: OfferedProgramme[] };
     choices?: { id: number; rank: number; programme_id: number; programme: CatalogueProgramme }[];
@@ -878,7 +881,7 @@ function Subjects({
 }
 
 export function DocumentsStep({ application, editable, onBack, onDone }: StepProps) {
-    const { t, locale } = useTranslation();
+    const { t } = useTranslation();
     const errors = useErrors();
     const asked = application.intake.documents;
     const uploaded = new Map((application.documents ?? []).map((d) => [d.key, d]));
@@ -904,21 +907,40 @@ export function DocumentsStep({ application, editable, onBack, onDone }: StepPro
                 </div>
             </div>
             {errors.key && <ErrorLine>{errors.key}</ErrorLine>}
-            <ul className="overflow-hidden rounded-xl border border-border bg-bg">
-                {asked.map((document) => (
-                    <DocumentRow
-                        key={document.key}
-                        applicationId={application.id}
-                        document={document}
-                        label={locale === 'fr' && document.label_fr ? document.label_fr : document.label}
-                        file={uploaded.get(document.key)}
-                        editable={editable}
-                    />
-                ))}
-            </ul>
+            <DocumentList application={application} editable={editable} />
             <p className="text-sm text-text-muted">{t('apply.form.documents.private')}</p>
             {editable && <StepFooter onBack={onBack} onSave={onDone} note={t('apply.form.documents.later')} />}
         </>
+    );
+}
+
+/** One row per document the intake asks for. After submitting, files can only be replaced. */
+export function DocumentList({
+    application,
+    editable,
+    replaceOnly = false,
+}: {
+    application: Application;
+    editable: boolean;
+    replaceOnly?: boolean;
+}) {
+    const { locale } = useTranslation();
+    const uploaded = new Map((application.documents ?? []).map((d) => [d.key, d]));
+
+    return (
+        <ul className="overflow-hidden rounded-xl border border-border bg-bg">
+            {application.intake.documents.map((document) => (
+                <DocumentRow
+                    key={document.key}
+                    applicationId={application.id}
+                    document={document}
+                    label={locale === 'fr' && document.label_fr ? document.label_fr : document.label}
+                    file={uploaded.get(document.key)}
+                    editable={editable}
+                    replaceOnly={replaceOnly}
+                />
+            ))}
+        </ul>
     );
 }
 
@@ -928,12 +950,14 @@ function DocumentRow({
     label,
     file,
     editable,
+    replaceOnly,
 }: {
     applicationId: number;
     document: IntakeDocument;
     label: string;
     file?: NonNullable<Application['documents']>[number];
     editable: boolean;
+    replaceOnly: boolean;
 }) {
     const { t } = useTranslation();
     const input = useRef<HTMLInputElement>(null);
@@ -1020,7 +1044,7 @@ function DocumentRow({
             </div>
             {editable && progress === null && (
                 <span className="flex shrink-0 items-center gap-1">
-                    {file && (
+                    {file && !replaceOnly && (
                         <IconAction
                             label={t('apply.form.documents.remove')}
                             onClick={() =>
