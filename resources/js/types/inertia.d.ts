@@ -38,6 +38,13 @@ export interface MoneyPanelProps {
     canEdit: boolean;
 }
 
+export interface StudentsPanelProps {
+    counts: { intakes: number };
+    scope: string | null;
+    semester: { name: string; week: number; weeks: number } | null;
+    canManage: boolean;
+}
+
 export interface SharedProps {
     name: string;
     status: string | null;
@@ -47,6 +54,7 @@ export interface SharedProps {
     institution: InstitutionProps;
     academics?: AcademicsPanelProps;
     money?: MoneyPanelProps;
+    students?: StudentsPanelProps;
     [key: string]: unknown;
 }
 

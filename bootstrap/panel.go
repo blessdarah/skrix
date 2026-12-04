@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/admissions"
 	"app/calendar"
 	"app/fees"
 	"app/models"
@@ -111,6 +112,39 @@ func moneyPanel(r *web.Request) (map[string]any, error) {
 		"scope":    scope,
 		"semester": semester,
 		"canEdit":  canEdit,
+	}, nil
+}
+
+// studentsPanel feeds the Students context panel.
+func studentsPanel(r *web.Request) (map[string]any, error) {
+	intakes := 0
+	var semester *semesterProgress
+	if admissions.MayView(r) == nil {
+		var err error
+		if intakes, err = model.Query[models.AdmissionIntake]().
+			WhereIn("status", []any{models.IntakeDraft, models.IntakeOpen}).Count(r); err != nil {
+			return nil, err
+		}
+	}
+	year, err := calendar.Current(r)
+	if err != nil {
+		return nil, err
+	}
+	if year != nil {
+		if semester, err = currentSemester(r, year.ID); err != nil {
+			return nil, err
+		}
+	}
+	scope, err := scopeName(r)
+	if err != nil {
+		return nil, err
+	}
+
+	return map[string]any{
+		"counts":    map[string]int{"intakes": intakes},
+		"scope":     scope,
+		"semester":  semester,
+		"canManage": admissions.MayManage(r) == nil,
 	}, nil
 }
 
