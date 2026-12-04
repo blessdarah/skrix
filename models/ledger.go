@@ -94,17 +94,20 @@ const (
 // Payment is money a person sent through a channel. Only a succeeded
 // payment reaches the ledger; its number is the receipt number.
 type Payment struct {
-	ID           int64          `json:"id"`
-	Number       string         `json:"number"`
-	UserID       int64          `json:"user_id"`
-	Amount       int64          `json:"amount"`
-	Channel      PaymentChannel `json:"channel"`
-	Reference    *string        `json:"reference"`
-	Status       PaymentStatus  `json:"status" db:",default"`
-	PaidAt       *time.Time     `json:"paid_at"`
-	RecordedByID *int64         `json:"recorded_by_id"`
-	CreatedAt    time.Time      `json:"created_at"`
-	UpdatedAt    time.Time      `json:"updated_at"`
+	ID            int64          `json:"id"`
+	Number        string         `json:"number"`
+	UserID        int64          `json:"user_id"`
+	Amount        int64          `json:"amount"`
+	Channel       PaymentChannel `json:"channel"`
+	Reference     *string        `json:"reference"`
+	Status        PaymentStatus  `json:"status" db:",default"`
+	PaidAt        *time.Time     `json:"paid_at"`
+	RecordedByID  *int64         `json:"recorded_by_id"`
+	Phone         *string        `json:"phone"`
+	Purpose       *string        `json:"purpose"`
+	FailureReason *string        `json:"failure_reason"`
+	CreatedAt     time.Time      `json:"created_at"`
+	UpdatedAt     time.Time      `json:"updated_at"`
 }
 
 type EntryKind string
@@ -129,4 +132,36 @@ type LedgerEntry struct {
 	Memo          *string   `json:"memo"`
 	CreatedByID   *int64    `json:"created_by_id"`
 	PostedAt      time.Time `json:"posted_at"`
+}
+
+type SlipStatus string
+
+const (
+	SlipPending   SlipStatus = "pending"
+	SlipConfirmed SlipStatus = "confirmed"
+	SlipRejected  SlipStatus = "rejected"
+	SlipWithdrawn SlipStatus = "withdrawn"
+)
+
+// BankSlip is proof of a payment made at a bank counter. Its payment stays
+// pending until the bursary finds it on the bank statement and confirms it.
+type BankSlip struct {
+	ID           int64      `json:"id"`
+	UserID       int64      `json:"user_id"`
+	PaymentID    int64      `json:"payment_id"`
+	StoredFileID int64      `json:"stored_file_id"`
+	Bank         string     `json:"bank"`
+	SlipNumber   string     `json:"slip_number"`
+	PaidOn       date.Date  `json:"paid_on"`
+	Status       SlipStatus `json:"status" db:",default"`
+	ReviewedByID *int64     `json:"reviewed_by_id"`
+	ReviewedAt   *time.Time `json:"reviewed_at"`
+	RejectReason *string    `json:"reject_reason"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
+
+	User       *User       `json:"user,omitzero" model:"belongs_to"`
+	Payment    *Payment    `json:"payment,omitzero" model:"belongs_to"`
+	StoredFile *StoredFile `json:"stored_file,omitzero" model:"belongs_to"`
+	ReviewedBy *User       `json:"reviewed_by,omitzero" model:"belongs_to,foreign_key=reviewed_by_id"`
 }

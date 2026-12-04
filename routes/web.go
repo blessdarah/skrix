@@ -19,6 +19,8 @@ import (
 	"app/handlers/applications"
 	"app/handlers/applicationsubmissions"
 	"app/handlers/appointments"
+	"app/handlers/bankslipdecisions"
+	"app/handlers/bankslips"
 	"app/handlers/campuses"
 	"app/handlers/courseimportchecks"
 	"app/handlers/courseimports"
@@ -55,7 +57,9 @@ import (
 	"app/handlers/scholarshipschemesubmissions"
 	"app/handlers/semesters"
 	"app/handlers/sessions"
+	"app/handlers/studentbankslips"
 	"app/handlers/studentfees"
+	"app/handlers/studentpayments"
 	"app/handlers/welcome"
 	"app/handlers/windows"
 )
@@ -155,6 +159,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/scholarships/{scheme}/nominations/{nomination}", scholarshipnominations.Show).Name("scholarship-nominations.show")
 				route.Post("/scholarships/{scheme}/nominations/{nomination}/decision", scholarshipnominationdecisions.Store).Name("scholarship-nomination-decisions.store")
 				route.Delete("/scholarships/{scheme}/awards/{award}", scholarshipawards.Destroy).Name("scholarship-awards.destroy")
+				route.Get("/payments", bankslips.Index).Name("payments")
+				route.Post("/slips/{slip}/decision", bankslipdecisions.Store).Name("bank-slip-decisions.store")
 				route.Post("/fee-structure-copies", feestructurecopies.Store).Name("fee-structure-copies.store")
 			})
 		})
@@ -185,6 +191,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {
 			route.Inertia("/", "Student/Home").Name("home")
 			route.Get("/fees", studentfees.Index).Name("fees")
+			route.Get("/fees/pay", studentpayments.Create).Name("payments.create")
+			route.Post("/fees/payments", studentpayments.Store).Name("payments.store")
+			route.Delete("/fees/payments/{payment}", studentpayments.Destroy).Name("payments.destroy")
+			route.Get("/fees/slips/create", studentbankslips.Create).Name("bank-slips.create")
+			route.Post("/fees/slips", studentbankslips.Store).Name("bank-slips.store")
+			route.Get("/fees/slips/{slip}", studentbankslips.Show).Name("bank-slips.show")
+			route.Delete("/fees/slips/{slip}", studentbankslips.Destroy).Name("bank-slips.destroy")
 		})
 	})
 
