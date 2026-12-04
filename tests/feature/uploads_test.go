@@ -72,6 +72,14 @@ func TestFilesNothingRefersToAreDeleted(t *testing.T) {
 	if got := blobs(t, client, "applications"); len(got) != 2 {
 		t.Fatalf("blobs = %v, want the two copies still referred to", got)
 	}
+
+	kept := storedFiles(t, client)[0]
+	as.PostJSON(f.path+"/withdrawal", nil).AssertRedirect(f.path)
+	client.Disk("local").AssertMissing(kept.Path)
+	if got := storedFiles(t, client); len(got) != 1 || got[0].OriginalName != "v3.pdf" {
+		t.Fatalf("files = %+v, want only the latest copy once the application is withdrawn", got)
+	}
+	client.AssertDatabaseHas("application_documents", db.Values{"key": "birth_certificate", "previous_stored_file_id": nil})
 }
 
 func TestAFileIsRemovedWhenItsRecordCannotBeWritten(t *testing.T) {
