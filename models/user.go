@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 
 	"app/support/phone"
@@ -66,4 +67,16 @@ func (Users) FindForLogin(ctx context.Context, login string) (*User, error) {
 	user, err := query.First(ctx)
 
 	return auth.Found(&user, err)
+}
+
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.Name, Email: u.Email}
+}
+
+func (u User) SMSNumber() string {
+	if u.Phone == nil {
+		return ""
+	}
+
+	return *u.Phone
 }

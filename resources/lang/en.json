@@ -559,6 +559,9 @@
                 "lastDay": "Last day",
                 "upload": "Upload a new copy"
             }
+        },
+        "letter": {
+            "title": "Your decision letter"
         }
     },
     "status": {
@@ -2070,5 +2073,43 @@
         "approveLeadOne": "In one programme, with {waitlisted} on the waitlist. Applicants see their outcome straight away, and any change after that needs a logged correction.",
         "programmeCountOne": "1 programme",
         "decidedBy": "Decided by"
+    },
+    "letters": {
+        "crumb": "Decision letters",
+        "title": "Decision letters",
+        "test": "Send a test to me",
+        "send": "Send {count} letters",
+        "sendOne": "Send 1 letter",
+        "letter": "Letter",
+        "kinds": {
+            "offer": "Offer of admission",
+            "waitlist": "Waitlist",
+            "not_admitted": "Not admitted"
+        },
+        "previewAs": "Preview as",
+        "language": "Language",
+        "languageHint": "Each applicant gets the language they use on the portal.",
+        "sendBy": "Send by",
+        "channels": {
+            "portal": "Applicant portal",
+            "email": "Email",
+            "sms": "SMS with portal link"
+        },
+        "noEmail": "{count} applicants have no email",
+        "noEmailLead": "They get SMS and the portal only.",
+        "logged": "Every letter is logged per applicant. Once sent, a decision can only change through a logged correction with a new letter.",
+        "previewNote": "Preview · merge fields highlighted",
+        "nobody": "Nobody on this list gets this letter.",
+        "sentSummary": "{count} letters sent, last on {when}: {emailed} by email, {texted} by SMS, all on the portal.",
+        "confirmTitle": "Send {count} letters?",
+        "confirmTitleOne": "Send 1 letter?",
+        "confirmLead": "Each applicant gets their letter in their own language by {channels}. Letters can't be taken back.",
+        "confirm": "Send letters",
+        "flash": {
+            "sent": "Letters sent. Applicants can read them on the portal now; emails and texts follow shortly.",
+            "test": "A test copy is on its way to your email."
+        },
+        "open": "Decision letters",
+        "allSent": "All letters sent"
     }
 }

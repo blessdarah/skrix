@@ -559,6 +559,9 @@
                 "lastDay": "Dernier jour",
                 "upload": "Envoyer une nouvelle copie"
             }
+        },
+        "letter": {
+            "title": "Votre lettre de décision"
         }
     },
     "status": {
@@ -2070,5 +2073,43 @@
         "approveLeadOne": "Dans un programme, avec {waitlisted} en liste d'attente. Les candidats voient leur résultat aussitôt, et tout changement ensuite passe par une correction consignée.",
         "programmeCountOne": "1 programme",
         "decidedBy": "Décidé par"
+    },
+    "letters": {
+        "crumb": "Lettres de décision",
+        "title": "Lettres de décision",
+        "test": "M'envoyer un test",
+        "send": "Envoyer {count} lettres",
+        "sendOne": "Envoyer 1 lettre",
+        "letter": "Lettre",
+        "kinds": {
+            "offer": "Offre d'admission",
+            "waitlist": "Liste d'attente",
+            "not_admitted": "Non admis"
+        },
+        "previewAs": "Aperçu pour",
+        "language": "Langue",
+        "languageHint": "Chaque candidat reçoit la langue qu'il utilise sur le portail.",
+        "sendBy": "Envoyer par",
+        "channels": {
+            "portal": "Portail des candidats",
+            "email": "E-mail",
+            "sms": "SMS avec lien vers le portail"
+        },
+        "noEmail": "{count} candidats n'ont pas d'e-mail",
+        "noEmailLead": "Ils reçoivent seulement le SMS et le portail.",
+        "logged": "Chaque lettre est consignée par candidat. Une fois envoyée, une décision ne change que par une correction consignée avec une nouvelle lettre.",
+        "previewNote": "Aperçu · champs fusionnés en surbrillance",
+        "nobody": "Personne sur cette liste ne reçoit cette lettre.",
+        "sentSummary": "{count} lettres envoyées, la dernière le {when} : {emailed} par e-mail, {texted} par SMS, toutes sur le portail.",
+        "confirmTitle": "Envoyer {count} lettres ?",
+        "confirmTitleOne": "Envoyer 1 lettre ?",
+        "confirmLead": "Chaque candidat reçoit sa lettre dans sa langue par {channels}. Les lettres ne peuvent pas être reprises.",
+        "confirm": "Envoyer les lettres",
+        "flash": {
+            "sent": "Lettres envoyées. Les candidats peuvent les lire sur le portail ; les e-mails et SMS suivent.",
+            "test": "Une copie de test arrive dans votre boîte e-mail."
+        },
+        "open": "Lettres de décision",
+        "allSent": "Toutes les lettres envoyées"
     }
 }
