@@ -632,7 +632,9 @@
                 "step3Plain": "Quand votre tour arrive, nous vous envoyons un SMS. Vous avez alors 72 heures pour accepter.",
                 "phone": "Gardez votre téléphone allumé",
                 "phoneLead": "Les offres sont envoyées au {phone}. Sans réponse sous 72 heures, la place passe à la personne suivante.",
-                "leave": "Quitter la liste d'attente"
+                "leave": "Quitter la liste d'attente",
+                "offerBy": "Acceptez-la avant le {when}, sinon elle passe à la personne suivante.",
+                "viewOffer": "Voir mon offre"
             },
             "notAdmitted": {
                 "hello": "Merci d'avoir postulé, {name}",
@@ -663,7 +665,8 @@
                 "unpaid": "Non payé",
                 "confirmed": "Place confirmée",
                 "declined": "Refusée",
-                "lapsed": "Expirée"
+                "lapsed": "Expirée",
+                "waitlist": "Offerte depuis la liste d'attente"
             },
             "decline": "Refuser l'offre",
             "letterPdf": "Lettre d'admission (PDF)",
@@ -747,6 +750,17 @@
                 "placeholder": "Par exemple, je rejoins une autre université",
                 "confirm": "Refuser ma place",
                 "keep": "Garder mon offre"
+            },
+            "waitlist": {
+                "news": "Bonne nouvelle de la liste d'attente",
+                "title": "Une place est à vous",
+                "lead": "Quelqu'un a renoncé à sa place, et vous étiez le suivant sur la liste.",
+                "timeLeft": "Temps restant pour accepter",
+                "hours": "heures",
+                "minutes": "minutes",
+                "payBy": "Acceptez et payez avant le {when}",
+                "acceptBy": "Acceptez avant le {when}",
+                "shorter": "Ce délai est plus court que la date limite principale car la place vient de la liste d'attente. Si vous n'acceptez pas à temps, elle passe à la personne suivante."
             }
         }
     },
@@ -2367,7 +2381,9 @@
             "reason": "Motif",
             "check": "Vérification du paiement",
             "place": "Place",
-            "waitlisted": "En attente depuis"
+            "waitlisted": "En attente depuis",
+            "rank": "Rang",
+            "status": "Statut"
         },
         "status": {
             "pending": "En attente",
@@ -2393,7 +2409,7 @@
         "releasedPill": "Expirée · place libérée",
         "deadlinePassed": "Délai dépassé · {date}, 23 h 59",
         "acceptingUntil": "Acceptation jusqu'au {date}, 23 h 59",
-        "placesLine": "{places} places · {open} libres",
+        "placesLine": "{count} places",
         "heldBanner": {
             "title": "{count} offres expirées réservent encore une place",
             "lead": "Vérifiez d'abord s'il y a un paiement tardif : une fois libérée, la place ne peut pas revenir au candidat.",
@@ -2432,8 +2448,32 @@
             "offer.accepted": "Acceptée",
             "offer.declined": "Refusée",
             "offer.lapsed": "Expirée à la date limite",
-            "offer.released": "Place libérée"
+            "offer.released": "Place libérée",
+            "offer.waitlist_offered": "Offerte depuis la liste d'attente"
         },
-        "daysOne": "1 jour"
+        "daysOne": "1 jour",
+        "waitlist": {
+            "send": "Envoyer {count} offres",
+            "sendOne": "Envoyer 1 offre",
+            "queued": "Suivant · offre prête",
+            "waiting": "En attente",
+            "offeredUntil": "Offerte · jusqu'au {when}",
+            "accepted": "Acceptée depuis la liste",
+            "declined": "Refusée",
+            "lapsed": "Expirée",
+            "banner": "{count} places libres pour la liste d'attente",
+            "bannerOne": "1 place libre pour la liste d'attente",
+            "bannerLead": "Les offres vont aux candidats suivants dans l'ordre de la liste, chacun avec 72 heures pour accepter. L'ordre ne peut pas être modifié ici.",
+            "done": "Offres envoyées. Chaque candidat a 72 heures pour accepter.",
+            "title": "Offrir {count} places libres à la liste d'attente",
+            "titleOne": "Offrir 1 place libre à la liste d'attente",
+            "subtitle": "{programme} · dans l'ordre de la liste",
+            "timeToAccept": "Délai pour accepter",
+            "window": "{hours} heures · jusqu'au {when}",
+            "notice": "Chaque candidat reçoit un SMS et un e-mail dans sa langue et voit l'offre sur le portail. Une place sans réponse expire et reste réservée jusqu'à ce que vous la libériez."
+        },
+        "placesLineOne": "1 place",
+        "openLine": "{count} libres",
+        "openLineOne": "1 libre"
     }
 }

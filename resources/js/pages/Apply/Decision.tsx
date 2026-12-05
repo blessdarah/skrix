@@ -324,6 +324,7 @@ function Admitted({ application, applicant, outcome, today }: Section) {
 function Waitlisted({ application, applicant, outcome }: Section) {
     const { t } = useTranslation();
     const day = useDay();
+    const when = useWhen();
     const amount = useAmount();
     const local = useLocalName();
     const [leaving, setLeaving] = useState(false);
@@ -334,6 +335,34 @@ function Waitlisted({ application, applicant, outcome }: Section) {
         <Layout
             main={
                 <>
+                    {outcome.offer && (
+                        <section className="flex flex-col gap-3 rounded-xl border border-leaf-500/30 bg-leaf-50 p-4 md:p-6">
+                            <span className="text-sm font-semibold text-leaf-700">
+                                {t('apply.offer.waitlist.news')}
+                            </span>
+                            <span className="font-display text-xl font-semibold tracking-tight">
+                                {outcome.offer.status === 'pending'
+                                    ? t('apply.offer.waitlist.title')
+                                    : t(`apply.decision.offer.${outcome.offer.status}` as TranslationKey)}
+                            </span>
+                            {outcome.offer.status === 'pending' && (
+                                <span className="text-base">
+                                    {t('apply.decision.waitlisted.offerBy', { when: when(outcome.offer.expires_at) })}
+                                </span>
+                            )}
+                            <Button
+                                variant={outcome.offer.status === 'pending' ? 'primary' : undefined}
+                                href={`/apply/applications/${application.id}/offer`}
+                                className="self-start"
+                            >
+                                {outcome.offer.status === 'pending'
+                                    ? intake.acceptance_fee > 0
+                                        ? t('apply.decision.acceptPay', { amount: amount(intake.acceptance_fee) })
+                                        : t('apply.decision.accept')
+                                    : t('apply.decision.waitlisted.viewOffer')}
+                            </Button>
+                        </section>
+                    )}
                     <Card>
                         <span className="font-display text-xl font-semibold tracking-tight">
                             {t('apply.decision.waitlisted.title')}
@@ -382,9 +411,15 @@ function Waitlisted({ application, applicant, outcome }: Section) {
                     <section className="flex flex-col gap-3 rounded-xl border border-border bg-bg p-5">
                         <LetterLink application={application} outcome={outcome} />
                     </section>
-                    <Button variant="ghost" className="text-red-700 hover:bg-red-50" onClick={() => setLeaving(true)}>
-                        {t('apply.decision.waitlisted.leave')}
-                    </Button>
+                    {outcome.offer?.status !== 'pending' && (
+                        <Button
+                            variant="ghost"
+                            className="text-red-700 hover:bg-red-50"
+                            onClick={() => setLeaving(true)}
+                        >
+                            {t('apply.decision.waitlisted.leave')}
+                        </Button>
+                    )}
                     {leaving && (
                         <WithdrawDialog application={application} paidAmount={paid} onClose={() => setLeaving(false)} />
                     )}

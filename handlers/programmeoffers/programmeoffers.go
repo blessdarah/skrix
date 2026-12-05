@@ -50,12 +50,17 @@ type Row struct {
 	Payment       *models.Payment    `json:"payment"`
 }
 
-// Waiting is one application on the programme's waiting list.
+// Waiting is one application on the programme's waiting list, with its
+// rank and the place offered from the list, if any.
 type Waiting struct {
-	ApplicationID int64      `json:"application_id"`
-	Number        *string    `json:"number"`
-	Applicant     string     `json:"applicant"`
-	DecidedAt     *time.Time `json:"decided_at"`
+	Rank          int                 `json:"rank"`
+	ApplicationID int64               `json:"application_id"`
+	Number        *string             `json:"number"`
+	Applicant     string              `json:"applicant"`
+	DecidedAt     *time.Time          `json:"decided_at"`
+	Offer         *models.OfferStatus `json:"offer"`
+	OfferID       *int64              `json:"offer_id"`
+	ExpiresAt     *time.Time          `json:"expires_at"`
 }
 
 // Detail is one offer opened in the drawer.
@@ -124,6 +129,32 @@ func Index(r *web.Request) *web.Response {
 		"canManage": admissions.MayManage(r) == nil,
 		"offer":     nil,
 	}
+	listed, err := admissions.OnWaitlist(intake.ID, programmeID).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	waiting, err := admissions.NextOnWaitlist(intake.ID, programmeID).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	props["counts"].(map[string]int)["waitlist"] = listed
+	props["sendable"] = min(standing.Open, waiting)
+	props["next"] = []Waiting{}
+	if n := props["sendable"].(int); n > 0 {
+		next, err := admissions.NextOnWaitlist(intake.ID, programmeID).With("user").Limit(n).Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		queued := make([]Waiting, len(next))
+		for i, a := range next {
+			queued[i] = Waiting{ApplicationID: a.ID, Number: a.Number}
+			if a.User != nil {
+				queued[i].Applicant = a.User.Name
+			}
+		}
+		props["next"] = queued
+	}
+	props["window"] = admissions.WaitlistWindow.Hours()
 	if filter.Tab == "waitlist" {
 		page, err := waitlist(r, intake.ID, programmeID, filter.Search)
 		if err != nil {
@@ -164,21 +195,53 @@ func Index(r *web.Request) *web.Response {
 }
 
 func waitlist(r *web.Request, intakeID, programmeID int64, search string) (*pagination.Paginator[Waiting], error) {
-	query := model.Query[models.Application]().With("user").WhereEq("admission_intake_id", intakeID).
-		WhereEq("decision_programme_id", programmeID).WhereEq("status", models.ApplicationWaitlisted)
+	query := admissions.OnWaitlist(intakeID, programmeID).With("user")
 	if search = strings.TrimSpace(search); search != "" {
 		like := "%" + search + "%"
 		query = query.WhereRaw("(number ilike ? or user_id in (select id from users where name ilike ?))", like, like)
 	}
-	page, err := query.OrderBy("decided_at").OrderBy("id").Paginate(r, r.Page(perPage))
+	page, err := query.Paginate(r, r.Page(perPage))
 	if err != nil {
 		return nil, err
 	}
+	ids := make([]int64, 0, len(page.Items()))
+	for _, a := range page.Items() {
+		ids = append(ids, a.ID)
+	}
+	ranks := map[int64]int{}
+	offers := map[int64]models.Offer{}
+	if len(ids) > 0 {
+		type ranked struct {
+			ID   int64 `db:"id"`
+			Rank int   `db:"rank"`
+		}
+		rows, err := db.Select[ranked](r, `select id, rank from (
+				select id, row_number() over (order by decided_at, id) as rank from applications
+				where admission_intake_id = ? and decision = ? and decision_programme_id = ? and status in (?, ?)
+			) ranked where id = any(?)`,
+			intakeID, models.DecisionWaitlisted, programmeID, models.ApplicationWaitlisted, models.ApplicationAdmitted, ids)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			ranks[row.ID] = row.Rank
+		}
+		found, err := model.Query[models.Offer]().WhereIn("application_id", ids).Get(r)
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range found {
+			offers[o.ApplicationID] = o
+		}
+	}
 
 	return page.Map(func(a models.Application) Waiting {
-		w := Waiting{ApplicationID: a.ID, Number: a.Number, DecidedAt: a.DecidedAt}
+		w := Waiting{Rank: ranks[a.ID], ApplicationID: a.ID, Number: a.Number, DecidedAt: a.DecidedAt}
 		if a.User != nil {
 			w.Applicant = a.User.Name
+		}
+		if o, ok := offers[a.ID]; ok {
+			w.Offer, w.OfferID, w.ExpiresAt = &o.Status, &o.ID, &o.ExpiresAt
 		}
 		return w
 	}), nil

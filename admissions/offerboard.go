@@ -39,10 +39,15 @@ func StandingsIn(r *web.Request, intakeID int64) ([]Standing, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return standings(r, intakeID, where, args)
+}
+
+func standings(ctx context.Context, intakeID int64, where string, args []any) ([]Standing, error) {
 	if where == "" {
 		where = "true"
 	}
-	standings, err := db.Select[Standing](r, `
+	standings, err := db.Select[Standing](ctx, `
 		select ip.programme_id, p.code, p.name, p.name_fr, ip.places,
 			count(o.id) filter (where o.status = ?) as accepted,
 			count(o.id) filter (where o.status = ?) as pending,

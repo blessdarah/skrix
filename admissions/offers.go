@@ -81,7 +81,13 @@ func openOffer(ctx context.Context, applicationID int64) (models.Offer, error) {
 	if err != nil {
 		return offer, err
 	}
+	application, err := model.Find[models.Application](ctx, offer.ApplicationID)
+	if err != nil {
+		return offer, err
+	}
 	switch {
+	case application.Status != models.ApplicationAdmitted && application.Status != models.ApplicationWaitlisted:
+		return offer, auth.Deny("This application is no longer open, so its offer can't be taken up.")
 	case offer.Status == models.OfferAccepted:
 		return offer, auth.Deny("You have already accepted this offer.")
 	case offer.Status == models.OfferDeclined:
@@ -198,6 +204,12 @@ func accept(ctx context.Context, offer models.Offer, payment *models.Payment) er
 	before := offer
 	if err := model.Update(ctx, &offer, db.Values{"status": models.OfferAccepted, "accepted_at": date.Now(ctx)}); err != nil {
 		return err
+	}
+	if offer.Kind == models.OfferWaitlist {
+		if _, err := model.Query[models.Application]().WhereEq("id", offer.ApplicationID).WhereEq("status", models.ApplicationWaitlisted).
+			Update(ctx, db.Values{"status": models.ApplicationAdmitted}); err != nil {
+			return err
+		}
 	}
 	after := map[string]any{"status": offer.Status}
 	if payment != nil {

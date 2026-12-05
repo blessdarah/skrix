@@ -51,6 +51,11 @@ func Withdraw(r *web.Request, application models.Application, reason string) (mo
 		if !slices.Contains(Withdrawable, current.Status) {
 			return auth.Deny("This application can't be withdrawn.")
 		}
+		if waiting, err := model.Query[models.Offer]().WhereEq("application_id", current.ID).WhereEq("status", models.OfferPending).Exists(ctx); err != nil {
+			return err
+		} else if waiting {
+			return auth.Deny("A place is waiting for you: decline the offer instead.")
+		}
 
 		before := current
 		values := db.Values{"status": models.ApplicationWithdrawn, "withdrawn_at": date.Now(ctx), "withdraw_reason": nil}

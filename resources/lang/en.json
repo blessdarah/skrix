@@ -632,7 +632,9 @@
                 "step3Plain": "When it's your turn we text you. You then have 72 hours to accept.",
                 "phone": "Keep your phone on",
                 "phoneLead": "Offers go to {phone}. If 72 hours pass without an answer, the place moves to the next person.",
-                "leave": "Leave the waiting list"
+                "leave": "Leave the waiting list",
+                "offerBy": "Accept it by {when}, or it goes to the next person.",
+                "viewOffer": "View my offer"
             },
             "notAdmitted": {
                 "hello": "Thank you for applying, {name}",
@@ -663,7 +665,8 @@
                 "unpaid": "Not yet paid",
                 "confirmed": "Place confirmed",
                 "declined": "Declined",
-                "lapsed": "Lapsed"
+                "lapsed": "Lapsed",
+                "waitlist": "Offered from waitlist"
             },
             "decline": "Decline offer",
             "letterPdf": "Offer letter (PDF)",
@@ -747,6 +750,17 @@
                 "placeholder": "For example, I'm going to another university",
                 "confirm": "Decline my place",
                 "keep": "Keep my offer"
+            },
+            "waitlist": {
+                "news": "Good news from the waiting list",
+                "title": "A place is now yours",
+                "lead": "Someone gave up their place, and you were next on the list.",
+                "timeLeft": "Time left to accept",
+                "hours": "hours",
+                "minutes": "minutes",
+                "payBy": "Accept and pay by {when}",
+                "acceptBy": "Accept by {when}",
+                "shorter": "This is shorter than the main deadline because the place came from the waiting list. If you don't accept in time, it goes to the next person."
             }
         }
     },
@@ -2367,7 +2381,9 @@
             "reason": "Reason",
             "check": "Payment check",
             "place": "Place",
-            "waitlisted": "Waitlisted on"
+            "waitlisted": "Waitlisted on",
+            "rank": "Rank",
+            "status": "Status"
         },
         "status": {
             "pending": "Pending",
@@ -2393,7 +2409,7 @@
         "releasedPill": "Lapsed · place released",
         "deadlinePassed": "Deadline passed · {date}, 23:59",
         "acceptingUntil": "Accepting until {date}, 23:59",
-        "placesLine": "{places} places · {open} open",
+        "placesLine": "{count} places",
         "heldBanner": {
             "title": "{count} lapsed offers still hold a place",
             "lead": "Check for a late payment first: once released, a place can't come back to the applicant.",
@@ -2432,8 +2448,32 @@
             "offer.accepted": "Accepted",
             "offer.declined": "Declined",
             "offer.lapsed": "Lapsed at the deadline",
-            "offer.released": "Place released"
+            "offer.released": "Place released",
+            "offer.waitlist_offered": "Offered from the waiting list"
         },
-        "daysOne": "1 day"
+        "daysOne": "1 day",
+        "waitlist": {
+            "send": "Send {count} offers",
+            "sendOne": "Send 1 offer",
+            "queued": "Next · offer queued",
+            "waiting": "Waiting",
+            "offeredUntil": "Offered · until {when}",
+            "accepted": "Accepted from waitlist",
+            "declined": "Declined",
+            "lapsed": "Lapsed",
+            "banner": "{count} places open for the waiting list",
+            "bannerOne": "1 place open for the waiting list",
+            "bannerLead": "Offers go to the next applicants in list order, each with 72 hours to accept. The order can't be changed here.",
+            "done": "Offers sent. Each applicant has 72 hours to accept.",
+            "title": "Offer {count} open places from the waiting list",
+            "titleOne": "Offer 1 open place from the waiting list",
+            "subtitle": "{programme} · in list order",
+            "timeToAccept": "Time to accept",
+            "window": "{hours} hours · until {when}",
+            "notice": "Each applicant gets an SMS and an email in their own language, and sees the offer on the portal. A place left unanswered lapses and stays held until you release it."
+        },
+        "placesLineOne": "1 place",
+        "openLine": "{count} open",
+        "openLineOne": "1 open"
     }
 }

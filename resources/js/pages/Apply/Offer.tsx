@@ -75,7 +75,10 @@ export default function Offer({ application, applicant, outcome, now }: Props) {
                 : offer.payment?.status === 'pending'
                   ? 'waiting'
                   : step;
-    const pill = pills[state];
+    const pill =
+        state === 'accept' && offer.kind === 'waitlist'
+            ? { label: 'apply.offer.pills.waitlist' as TranslationKey, className: 'bg-cobalt-50 text-cobalt-700' }
+            : pills[state];
 
     return (
         <>
@@ -186,6 +189,8 @@ function Layout({ children, aside }: { children: ReactNode; aside?: ReactNode })
 }
 
 function acceptBy(application: Props['application'], offer: OfferRecord) {
+    if (offer.kind === 'waitlist') return offer.expires_at.slice(0, 10);
+
     return application.intake.accept_by ?? offer.expires_at.slice(0, 10);
 }
 
@@ -266,6 +271,7 @@ function Accept({
 }) {
     const { t } = useTranslation();
     const day = useDay();
+    const when = useWhen();
     const amount = useAmount();
     const local = useLocalName();
     const [agreed, setAgreed] = useState(false);
@@ -276,6 +282,11 @@ function Accept({
     const fee = application.intake.acceptance_fee;
     const deadline = acceptBy(application, offer);
     const left = daysBetween(now, deadline);
+    const waitlist = offer.kind === 'waitlist';
+    const minutesLeft = Math.max(
+        Math.floor((new Date(offer.expires_at).getTime() - new Date(now).getTime()) / 60_000),
+        0,
+    );
     const year = application.intake.academic_year;
 
     const proceed = () => {
@@ -323,10 +334,54 @@ function Accept({
                 </Card>
             }
         >
+            {waitlist && (
+                <section className="flex flex-col gap-4 rounded-xl border border-leaf-500/30 bg-leaf-50 p-4 md:p-5">
+                    <span className="flex flex-col gap-1">
+                        <span className="text-sm font-semibold text-leaf-700">{t('apply.offer.waitlist.news')}</span>
+                        <span className="font-display text-xl font-semibold tracking-tight">
+                            {t('apply.offer.waitlist.title')}
+                        </span>
+                        <span className="text-base">{t('apply.offer.waitlist.lead')}</span>
+                    </span>
+                    <div className="flex flex-col gap-3 rounded-lg bg-bg p-4">
+                        <span className="text-xs font-semibold tracking-wide text-text-subtle uppercase">
+                            {t('apply.offer.waitlist.timeLeft')}
+                        </span>
+                        <div className="grid grid-cols-2 gap-3">
+                            {[
+                                [Math.floor(minutesLeft / 60), t('apply.offer.waitlist.hours')],
+                                [minutesLeft % 60, t('apply.offer.waitlist.minutes')],
+                            ].map(([value, label]) => (
+                                <span key={label} className="flex flex-col items-center rounded-lg bg-cobalt-50 py-3">
+                                    <span className="font-display text-2xl font-semibold text-cobalt-700 tabular-nums">
+                                        {value}
+                                    </span>
+                                    <span className="text-sm text-cobalt-700">{label}</span>
+                                </span>
+                            ))}
+                        </div>
+                        <span className="h-1.5 overflow-hidden rounded-full bg-sand-200">
+                            <span
+                                className="block h-full rounded-full bg-cobalt-600"
+                                style={{
+                                    width: `${Math.min(100, Math.max(0, 100 - (minutesLeft / (72 * 60)) * 100))}%`,
+                                }}
+                            />
+                        </span>
+                        <span className="text-base font-semibold">
+                            {fee > 0
+                                ? t('apply.offer.waitlist.payBy', { when: when(offer.expires_at) })
+                                : t('apply.offer.waitlist.acceptBy', { when: when(offer.expires_at) })}
+                        </span>
+                        <span className="text-sm text-text-muted">{t('apply.offer.waitlist.shorter')}</span>
+                    </div>
+                </section>
+            )}
             <ProgrammeCard
                 application={application}
                 outcome={outcome}
                 badge={
+                    !waitlist &&
                     left >= 0 && (
                         <span className="flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
                             <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
@@ -351,7 +406,7 @@ function Accept({
                     <Fact label={t('apply.offer.facts.faculty')}>{local(programme?.department?.faculty) || '—'}</Fact>
                     {year && <Fact label={t('apply.decision.facts.starts')}>{day(year.starts_on)}</Fact>}
                     <Fact label={t('apply.decision.acceptBy')}>
-                        {t('apply.offer.deadline', { date: day(deadline) })}
+                        {waitlist ? when(offer.expires_at) : t('apply.offer.deadline', { date: day(deadline) })}
                     </Fact>
                 </dl>
                 <div className="flex flex-col gap-3 border-t border-border pt-4">
@@ -562,7 +617,9 @@ function Lapsed({ application, outcome }: Omit<Props, 'now' | 'applicant'>) {
     const day = useDay();
     const amount = useAmount();
     const fee = application.intake.acceptance_fee;
+    const when = useWhen();
     const deadline = acceptBy(application, outcome.offer);
+    const ended = outcome.offer.kind === 'waitlist' ? when(outcome.offer.expires_at) : day(deadline);
 
     return (
         <Layout>
@@ -572,7 +629,7 @@ function Lapsed({ application, outcome }: Omit<Props, 'now' | 'applicant'>) {
                 </span>
                 <span className="flex flex-col gap-1">
                     <span className="text-base font-semibold text-red-700">
-                        {t('apply.offer.lapsed.title', { date: day(deadline) })}
+                        {t('apply.offer.lapsed.title', { date: ended })}
                     </span>
                     <span className="text-base">
                         {fee > 0

@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Check, CircleAlert, FileText, Handshake } from 'lucide-react';
+import { Check, CircleAlert, FileText, Handshake, Plus } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
@@ -38,10 +38,14 @@ interface OfferRow {
 }
 
 interface WaitingRow {
+    rank: number;
     application_id: number;
     number: string | null;
     applicant: string;
     decided_at: string | null;
+    offer: Status | null;
+    offer_id: number | null;
+    expires_at: string | null;
 }
 
 interface Detail extends OfferRow {
@@ -70,6 +74,9 @@ interface Props {
     offer: Detail | null;
     canManage: boolean;
     today: string;
+    sendable: number;
+    next: WaitingRow[];
+    window: number;
 }
 
 const tabs: Tab[] = ['pending', 'accepted', 'declined', 'lapsed', 'waitlist'];
@@ -107,7 +114,19 @@ function Applicant({ name, number }: { name: string; number: string | null }) {
     );
 }
 
-export default function ProgrammeOffers({ intake, programme, filter, counts, rows, offer, canManage, today }: Props) {
+export default function ProgrammeOffers({
+    intake,
+    programme,
+    filter,
+    counts,
+    rows,
+    offer,
+    canManage,
+    today,
+    sendable,
+    next,
+    window,
+}: Props) {
     const { t, locale } = useTranslation();
     const plural = usePlural();
     const day = useDay();
@@ -116,6 +135,8 @@ export default function ProgrammeOffers({ intake, programme, filter, counts, row
     const flash = usePage().flash as { status?: string };
     const [search, setSearch] = useState(filter.q ?? '');
     const [releasing, setReleasing] = useState<number[] | null>(null);
+    const [sending, setSending] = useState(false);
+    const queued = next.map((w) => w.application_id);
     const path = `/staff/students/offers/${programme.programme_id}`;
     const name = locale === 'fr' && programme.name_fr ? programme.name_fr : programme.name;
     const visit = (params: Partial<{ tab: Tab; q: string; page: number; offer: number }>, only?: string[]) =>
@@ -231,6 +252,13 @@ export default function ProgrammeOffers({ intake, programme, filter, counts, row
     const columns: Column<OfferRow | WaitingRow>[] = waitlist
         ? [
               {
+                  key: 'rank',
+                  header: t('offers.columns.rank'),
+                  width: '80px',
+                  align: 'end',
+                  cell: (row) => <span className="font-semibold tabular-nums">{(row as WaitingRow).rank}</span>,
+              },
+              {
                   key: 'applicant',
                   header: t('offers.columns.applicant'),
                   cell: (row) => <Applicant name={row.applicant} number={row.number} />,
@@ -243,6 +271,29 @@ export default function ProgrammeOffers({ intake, programme, filter, counts, row
                       const decided = (row as WaitingRow).decided_at;
 
                       return <span>{decided ? day(decided) : '—'}</span>;
+                  },
+              },
+              {
+                  key: 'status',
+                  header: t('offers.columns.status'),
+                  width: '260px',
+                  cell: (row) => {
+                      const w = row as WaitingRow;
+                      if (w.offer) {
+                          return (
+                              <Pill className={statusTones[w.offer]}>
+                                  {w.offer === 'pending' && w.expires_at
+                                      ? t('offers.waitlist.offeredUntil', { when: when(w.expires_at) })
+                                      : t(`offers.waitlist.${w.offer}` as TranslationKey)}
+                              </Pill>
+                          );
+                      }
+
+                      return queued.includes(w.application_id) ? (
+                          <Pill className="bg-cobalt-50 text-cobalt-700">{t('offers.waitlist.queued')}</Pill>
+                      ) : (
+                          <Pill className="bg-sand-100 text-text-muted">{t('offers.waitlist.waiting')}</Pill>
+                      );
                   },
               },
           ]
@@ -288,12 +339,17 @@ export default function ProgrammeOffers({ intake, programme, filter, counts, row
                                 </Pill>
                             )}
                             <span className="text-sm text-text-muted">
-                                {t('offers.placesLine', { places: programme.places, open: programme.open })}
+                                {plural('offers.placesLine', programme.places)} ·{' '}
+                                {plural('offers.openLine', programme.open)}
                             </span>
                         </span>
                     }
                     actions={
-                        canManage && programme.held > 0 ? (
+                        canManage && sendable > 0 ? (
+                            <Button variant="primary" onClick={() => setSending(true)}>
+                                {plural('offers.waitlist.send', sendable)}
+                            </Button>
+                        ) : canManage && programme.held > 0 ? (
                             <Button
                                 variant="primary"
                                 onClick={() =>
@@ -314,6 +370,33 @@ export default function ProgrammeOffers({ intake, programme, filter, counts, row
                         <Check className="size-4" aria-hidden />
                         {t('offers.release.done')}
                     </p>
+                )}
+
+                {flash.status === 'waitlistOffered' && (
+                    <p
+                        role="status"
+                        className="flex items-center gap-2 rounded-md bg-leaf-50 px-4 py-3 text-base text-leaf-700"
+                    >
+                        <Check className="size-4" aria-hidden />
+                        {t('offers.waitlist.done')}
+                    </p>
+                )}
+
+                {sendable > 0 && (
+                    <section
+                        className="flex items-start gap-3 rounded-xl border border-cobalt-200 bg-cobalt-50 px-4 py-3.5"
+                        role="status"
+                    >
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cobalt-600 text-white">
+                            <Plus className="size-4" aria-hidden />
+                        </span>
+                        <span className="flex flex-col gap-0.5 text-base">
+                            <span className="font-semibold text-cobalt-800">
+                                {plural('offers.waitlist.banner', sendable)}
+                            </span>
+                            <span>{t('offers.waitlist.bannerLead')}</span>
+                        </span>
+                    </section>
                 )}
 
                 {programme.held > 0 && (
@@ -414,6 +497,18 @@ export default function ProgrammeOffers({ intake, programme, filter, counts, row
                         offer={detail}
                         name={name}
                         onClose={() => visit({ offer: 0, page: rows.current_page }, ['offer', 'filter'])}
+                    />
+                )}
+            </Presence>
+            <Presence when={sending ? next : null}>
+                {(queue) => (
+                    <SendModal
+                        queue={queue}
+                        intake={intake.id}
+                        programme={programme.programme_id}
+                        name={name}
+                        hours={window}
+                        onClose={() => setSending(false)}
                     />
                 )}
             </Presence>
@@ -582,6 +677,82 @@ function ReleaseModal({ ids, onClose }: { ids: number[]; onClose: () => void }) 
             <p className="text-base">{t('offers.release.lead')}</p>
             <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800">{t('offers.release.warning')}</p>
             {errors.offers && <p className="text-sm text-red-700">{errors.offers}</p>}
+        </Modal>
+    );
+}
+
+function SendModal({
+    queue,
+    intake,
+    programme,
+    name,
+    hours,
+    onClose,
+}: {
+    queue: WaitingRow[];
+    intake: number;
+    programme: number;
+    name: string;
+    hours: number;
+    onClose: () => void;
+}) {
+    const { t } = useTranslation();
+    const plural = usePlural();
+    const when = useWhen();
+    const [sending, setSending] = useState(false);
+    const [until] = useState(() => new Date(Date.now() + hours * 3_600_000).toISOString());
+    const errors = usePage().props.errors as Record<string, string>;
+
+    return (
+        <Modal
+            open
+            width={520}
+            onClose={onClose}
+            title={plural('offers.waitlist.title', queue.length)}
+            subtitle={t('offers.waitlist.subtitle', { programme: name })}
+            actions={
+                <>
+                    <Button onClick={onClose}>{t('common.cancel')}</Button>
+                    <Button
+                        variant="primary"
+                        loading={sending}
+                        onClick={() =>
+                            router.post(
+                                `/staff/students/offers/${programme}/waitlist-offers`,
+                                { intake, count: queue.length },
+                                {
+                                    preserveScroll: true,
+                                    onStart: () => setSending(true),
+                                    onFinish: () => setSending(false),
+                                    onSuccess: onClose,
+                                },
+                            )
+                        }
+                    >
+                        {plural('offers.waitlist.send', queue.length)}
+                    </Button>
+                </>
+            }
+        >
+            <ol className="flex flex-col divide-y divide-border rounded-lg border border-border bg-bg">
+                {queue.map((w) => (
+                    <li key={w.application_id} className="flex items-center gap-3 px-4 py-2.5">
+                        <Applicant name={w.applicant} number={w.number} />
+                    </li>
+                ))}
+            </ol>
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-bg px-4 py-3">
+                <span className="flex flex-col">
+                    <span className="text-xs font-semibold tracking-wide text-text-subtle uppercase">
+                        {t('offers.waitlist.timeToAccept')}
+                    </span>
+                    <span className="text-base font-semibold">
+                        {t('offers.waitlist.window', { hours, when: when(until) })}
+                    </span>
+                </span>
+            </div>
+            <p className="text-sm text-text-muted">{t('offers.waitlist.notice')}</p>
+            {errors.count && <p className="text-sm text-red-700">{errors.count}</p>}
         </Modal>
     );
 }
