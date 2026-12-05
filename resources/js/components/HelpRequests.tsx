@@ -55,7 +55,8 @@ const tones: Record<HelpStatus, string> = {
 /** The status of a request; applicants and staff see "replied" from their own side. */
 export function HelpStatusPill({ status, staff = false }: { status: HelpStatus; staff?: boolean }) {
     const { t } = useTranslation();
-    const key = staff && (status === 'new' || status === 'replied') ? `help.status.${status}Staff` : `help.status.${status}`;
+    const key =
+        staff && (status === 'new' || status === 'replied') ? `help.status.${status}Staff` : `help.status.${status}`;
 
     return (
         <span
