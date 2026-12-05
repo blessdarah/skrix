@@ -106,7 +106,8 @@
             "statusChanges": "Status changes",
             "holds": "Holds",
             "applications": "Applications",
-            "offers": "Offers"
+            "offers": "Offers",
+            "requests": "Requests"
         }
     },
     "student": {
@@ -2475,5 +2476,192 @@
         "placesLineOne": "1 place",
         "openLine": "{count} open",
         "openLineOne": "1 open"
+    },
+    "help": {
+        "title": "Help centre",
+        "lead": "Ask admissions a question, or ask them to fix something on your record.",
+        "open": "Open",
+        "resolved": "Resolved",
+        "none": "No requests yet",
+        "noneLead": "When you ask admissions something, you can follow it here.",
+        "talk": "Talk to admissions",
+        "talkLead": "Ask a question, report a payment that isn't showing, or ask for a correction to your name or date of birth.",
+        "ask": "Ask a question or fix a detail",
+        "startFirst": "Start an application first, then you can send admissions a request about it.",
+        "replyWithin": "We reply within 2 working days, by SMS and here in My requests.",
+        "replyBy": "Reply by {date}",
+        "myRequests": "My requests",
+        "newRequest": "Send a new request",
+        "sent": "Request sent. Admissions will reply by {date}, and we'll text you when they do.",
+        "needsInfo": "Admissions needs more from you by {date}",
+        "needsInfoLead": "Read their message below and reply with what they asked for. Your request waits until you do.",
+        "closed": "This request is resolved, so it can't take new replies.",
+        "replyTo": "Reply to admissions",
+        "attach": "Attach file",
+        "fileTypes": "PDF, JPG or PNG · up to 2 MB",
+        "sendReply": "Send reply",
+        "removeFile": "Remove file",
+        "details": "Request details",
+        "tracking": "Tracking",
+        "type": "Type",
+        "change": "Change",
+        "application": "Application",
+        "handledBy": "Handled by",
+        "notYet": "Not picked up yet",
+        "smsNote": "Every status change is sent by SMS to {phone}.",
+        "admissionsOfficer": "Admissions officer",
+        "applicant": "Applicant",
+        "you": "You",
+        "kinds": {
+            "correction": "Correct a detail",
+            "correctionLead": "Name or date of birth",
+            "payment": "Payment not showing",
+            "paymentLead": "Paid but not on your record",
+            "document": "Document problem",
+            "documentLead": "Upload failed or was rejected",
+            "other": "Something else",
+            "otherLead": "Any other question"
+        },
+        "fields": {
+            "name": "My name",
+            "date_of_birth": "My date of birth",
+            "nameTitle": "Name correction",
+            "date_of_birthTitle": "Date of birth correction"
+        },
+        "status": {
+            "title": "Status",
+            "new": "Sent",
+            "in_review": "In review",
+            "needs_info": "Need more info",
+            "replied": "Reply sent",
+            "repliedStaff": "Applicant replied",
+            "resolved": "Resolved",
+            "newStaff": "New"
+        },
+        "events": {
+            "new": "Sent",
+            "in_review": "In review · {name} picked it up",
+            "needs_info": "Need more info · SMS sent",
+            "replied": "Applicant replied",
+            "resolved": "Resolved · SMS sent"
+        },
+        "history": {
+            "sent": "Sent",
+            "in_review": "In review",
+            "needs_info": "Need more info · waiting on you",
+            "needs_info_done": "Need more info · you replied",
+            "resolved": "Resolved"
+        },
+        "form": {
+            "title": "New request",
+            "what": "What do you need help with?",
+            "which": "What needs correcting?",
+            "onRecord": "On your record now",
+            "notGiven": "Not given",
+            "correct": {
+                "name": "Correct spelling",
+                "date_of_birth": "Correct date of birth"
+            },
+            "asOnCertificate": "Exactly as written on your birth certificate",
+            "why": "Why is it different?",
+            "optional": "Optional",
+            "evidence": "Birth certificate",
+            "subject": "Subject",
+            "message": "Message",
+            "attach": "Attachment (optional)",
+            "subjectHint": {
+                "payment": "e.g. Paid registration on 18 Sep, still unpaid",
+                "document": "e.g. My A Level slip upload keeps failing",
+                "other": "e.g. Is there a hostel for first years?"
+            },
+            "textYou": "We'll text {phone} when admissions replies.",
+            "send": "Send request"
+        },
+        "next": {
+            "title": "What happens next",
+            "one": "You get a tracking number and an SMS.",
+            "two": "An admissions officer looks into it within {days} working days.",
+            "three": "You hear back here and by SMS, with a note explaining what was done."
+        },
+        "corrected": {
+            "title": "What can be corrected",
+            "name": "Name spelling · with birth certificate",
+            "dateOfBirth": "Date of birth · with birth certificate",
+            "choices": "Programme choices · locked once submitted"
+        }
+    },
+    "requests": {
+        "title": "Requests",
+        "lead": "Questions and corrections from applicants, oldest reply due first.",
+        "tabs": {
+            "open": "Open",
+            "needs_info": "Need more info",
+            "resolved": "Resolved",
+            "all": "All"
+        },
+        "search": "Search name, HLP or APP number",
+        "none": "No requests here",
+        "noneLead": "All caught up: every request has an answer.",
+        "columns": {
+            "request": "Request",
+            "applicant": "Applicant",
+            "subject": "Subject",
+            "status": "Status",
+            "replyBy": "Reply by",
+            "assigned": "Assigned"
+        },
+        "due": {
+            "overdue": "{count} overdue",
+            "tomorrow": "{count} due tomorrow",
+            "unassigned": "{count} not yet assigned",
+            "overdueOne": "1 overdue",
+            "tomorrowOne": "1 due tomorrow",
+            "unassignedOne": "1 not yet assigned"
+        },
+        "overdue": "Overdue",
+        "waitingOn": "Waiting on applicant",
+        "you": "You",
+        "nobody": "Nobody",
+        "replyBy": "Reply by {date}",
+        "applicantBy": "Applicant replies by {date}",
+        "readOnly": "View only. You can follow requests from your faculty's applicants; replies and status changes stay with Admissions.",
+        "conversation": "Conversation",
+        "applicantSees": "Applicant sees",
+        "staffOnly": "Internal · staff only",
+        "internalNote": "Internal note",
+        "notSent": "Not sent to the applicant",
+        "hiddenNotes": "{count} internal notes · visible to Admissions only",
+        "reply": "Reply to applicant",
+        "note": "Internal note",
+        "replyHint": "Replies are also sent by SMS",
+        "noteHint": "Only admissions staff see notes",
+        "replyPlaceholder": "Write to {name}…",
+        "notePlaceholder": "Write a note for admissions colleagues…",
+        "setStatus": "Set status to",
+        "keepStatus": "Keep as it is",
+        "repliesBy": "Applicant replies by",
+        "clockStops": "Your 2-day clock stops until they reply.",
+        "saveNote": "Save note",
+        "sendReply": "Send reply",
+        "sendAndAsk": "Send and ask for info",
+        "sendAndResolve": "Send and resolve",
+        "cantReply": "You can't reply or change the status. Admissions officers handle requests.",
+        "facts": {
+            "phone": "Phone",
+            "application": "Application",
+            "admittedTo": "Admitted to",
+            "offer": "Offer"
+        },
+        "offer": {
+            "pending": "Waiting for answer",
+            "accepted": "Accepted",
+            "declined": "Declined",
+            "lapsed": "Lapsed"
+        },
+        "change": "Requested change",
+        "onRecord": "Record now",
+        "asked": "Applicant asks for",
+        "changeNote": "Check the evidence attached. Changing the record itself comes with correction approvals.",
+        "hiddenNotesOne": "1 internal note · visible to Admissions only"
     }
 }
