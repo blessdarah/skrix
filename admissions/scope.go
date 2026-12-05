@@ -68,3 +68,20 @@ func reach(r *web.Request, from, link string) (string, []any, error) {
 		return "1 = 0", nil, nil
 	}
 }
+
+// VisibleOffers limits an offer query to the active role's reach, by the
+// programme the place is in.
+func VisibleOffers(r *web.Request) (func(*model.Builder[models.Offer]) *model.Builder[models.Offer], error) {
+	where, args, err := reach(r, "programmes p", "p.id = offers.programme_id")
+	if err != nil {
+		return nil, err
+	}
+
+	return func(q *model.Builder[models.Offer]) *model.Builder[models.Offer] {
+		if where == "" {
+			return q
+		}
+
+		return q.WhereRaw(where, args...)
+	}, nil
+}

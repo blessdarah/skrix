@@ -105,7 +105,8 @@
             "allStudents": "All students",
             "statusChanges": "Status changes",
             "holds": "Holds",
-            "applications": "Applications"
+            "applications": "Applications",
+            "offers": "Offers"
         }
     },
     "student": {
@@ -2321,5 +2322,118 @@
             "waitlist": "Waiting list",
             "notAdmitted": "Admission decision"
         }
+    },
+    "offers": {
+        "title": "Offers",
+        "noIntake": "No intakes yet",
+        "noIntakeLead": "Offers appear here once a Dean approves an admission list.",
+        "lastDay": "last day",
+        "days": "{count} days",
+        "banner": {
+            "acceptBy": "Accept by {date} · {days}",
+            "acceptByLead": "{count} admitted applicants haven't accepted yet. Unpaid offers lapse at 23:59 on the deadline.",
+            "lapsed": "{count} offers lapsed on {date}",
+            "lapsedLead": "Their places stay held until you release them from each programme's Lapsed tab.",
+            "acceptByLeadOne": "1 admitted applicant hasn't accepted yet. Unpaid offers lapse at 23:59 on the deadline.",
+            "lapsedOne": "1 offer lapsed on {date}"
+        },
+        "tabs": {
+            "all": "All programmes",
+            "open": "Open places"
+        },
+        "search": "Search programme or code",
+        "searchApplicants": "Search name, APP or offer reference",
+        "noOffers": "No offers made yet in this intake",
+        "totals": "{offers} offers · {accepted} accepted ({percent}%) · {pending} pending · {declined} declined · {lapsed} lapsed",
+        "none": "No programmes match",
+        "waiting": "{count} on waitlist",
+        "noWaitlist": "No waitlist",
+        "columns": {
+            "programme": "Programme",
+            "places": "Places",
+            "accepted": "Accepted",
+            "pending": "Pending",
+            "declined": "Declined",
+            "held": "Held",
+            "open": "Open",
+            "waitlist": "Waitlist",
+            "applicant": "Applicant",
+            "offer": "Offer",
+            "acceptBy": "Accept by",
+            "payment": "Payment",
+            "accepted_at": "Accepted",
+            "paid": "Paid · {amount} XAF",
+            "declined_at": "Declined",
+            "reason": "Reason",
+            "check": "Payment check",
+            "place": "Place",
+            "waitlisted": "Waitlisted on"
+        },
+        "status": {
+            "pending": "Pending",
+            "accepted": "Accepted",
+            "declined": "Declined",
+            "lapsed": "Lapsed",
+            "waitlist": "Waitlist"
+        },
+        "payment": {
+            "waiting": "Prompt waiting on phone",
+            "none": "Not started",
+            "notFound": "No payment found",
+            "pending": "Prompt waiting on phone",
+            "failed": "Payment failed",
+            "expired": "Prompt expired",
+            "succeeded": "Paid"
+        },
+        "paidWith": "Paid · {channel}",
+        "noFee": "No fee",
+        "noReason": "No reason given",
+        "held": "Held",
+        "released": "Released",
+        "releasedPill": "Lapsed · place released",
+        "deadlinePassed": "Deadline passed · {date}, 23:59",
+        "acceptingUntil": "Accepting until {date}, 23:59",
+        "placesLine": "{places} places · {open} open",
+        "heldBanner": {
+            "title": "{count} lapsed offers still hold a place",
+            "lead": "Check for a late payment first: once released, a place can't come back to the applicant.",
+            "titleOne": "1 lapsed offer still holds a place"
+        },
+        "release": {
+            "button": "Release {count} places",
+            "title": "Release {count} places?",
+            "lead": "The lapsed offers stay lapsed, and their places become open again for this programme.",
+            "warning": "This can't be undone. If an applicant shows a payment made before the deadline, settle it before releasing their place.",
+            "confirm": "Release {count} places",
+            "done": "Places released.",
+            "selected": "{count} selected",
+            "skipping": "{count} already released are left out",
+            "buttonOne": "Release 1 place",
+            "titleOne": "Release 1 place?",
+            "confirmOne": "Release 1 place"
+        },
+        "noMatch": "No offers match your search",
+        "empty": {
+            "pending": "No offers waiting for an answer",
+            "accepted": "No offers accepted yet",
+            "declined": "No offers declined",
+            "lapsed": "No offers have lapsed",
+            "waitlist": "Nobody is on this programme's waiting list"
+        },
+        "letter": "Offer letter",
+        "programmeChoice": "{programme} · {choice} choice",
+        "issued": "Issued",
+        "code": "Verification code",
+        "timeline": "Timeline",
+        "openApplication": "Open application",
+        "trail": {
+            "made": "Offer made",
+            "offer.fee_requested": "Acceptance fee prompt sent",
+            "offer.accepted": "Accepted",
+            "offer.declined": "Declined",
+            "offer.lapsed": "Lapsed at the deadline",
+            "offer.released": "Place released"
+        },
+        "daysOne": "1 day"
     }
 }
