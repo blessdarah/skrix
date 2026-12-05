@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { ArrowLeftRight, FileText, FileUser, Handshake, IdCard, Inbox, Lock, Users } from 'lucide-react';
+import { ArrowLeftRight, FileText, FileUser, Handshake, IdCard, Inbox, Lock, MessageSquare, Users } from 'lucide-react';
 
 import { ModulePanel } from '@/layouts/ModulePanel';
 import type { StudentsPanelProps } from '@/types/inertia';
@@ -36,6 +36,12 @@ export function StudentsPanel() {
                             icon: Inbox,
                             href: '/staff/students/reviews',
                             count: panel?.counts.reviews,
+                        },
+                        {
+                            label: 'staff.studentsPanel.requests',
+                            icon: MessageSquare,
+                            href: '/staff/students/requests',
+                            count: panel?.counts.requests,
                         },
                         {
                             label: 'staff.studentsPanel.offers',

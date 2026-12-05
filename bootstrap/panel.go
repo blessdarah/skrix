@@ -120,7 +120,7 @@ func moneyPanel(r *web.Request) (map[string]any, error) {
 
 // studentsPanel feeds the Students context panel.
 func studentsPanel(r *web.Request) (map[string]any, error) {
-	intakes, reviews, offers := 0, 0, 0
+	intakes, reviews, offers, requests := 0, 0, 0, 0
 	var semester *semesterProgress
 	if admissions.MayView(r) == nil {
 		visible, err := admissions.VisibleIntakes(r)
@@ -141,6 +141,14 @@ func studentsPanel(r *web.Request) (map[string]any, error) {
 		if offers, err = model.Query[models.Offer]().Scope(visibleOffers).WhereEq("status", models.OfferPending).Count(r); err != nil {
 			return nil, err
 		}
+		visibleRequests, err := admissions.VisibleRequests(r)
+		if err != nil {
+			return nil, err
+		}
+		if requests, err = model.Query[models.HelpRequest]().Scope(visibleRequests).
+			WhereIn("status", []any{models.HelpNew, models.HelpInReview, models.HelpReplied}).Count(r); err != nil {
+			return nil, err
+		}
 	}
 	year, err := calendar.Current(r)
 	if err != nil {
@@ -157,7 +165,7 @@ func studentsPanel(r *web.Request) (map[string]any, error) {
 	}
 
 	return map[string]any{
-		"counts":    map[string]int{"intakes": intakes, "reviews": reviews, "offers": offers},
+		"counts":    map[string]int{"intakes": intakes, "reviews": reviews, "offers": offers, "requests": requests},
 		"scope":     scope,
 		"semester":  semester,
 		"canManage": admissions.MayManage(r) == nil,
