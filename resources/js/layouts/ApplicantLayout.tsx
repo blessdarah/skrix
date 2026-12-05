@@ -16,7 +16,9 @@ const nav: TranslationKey[] = [
 
 export function ApplicantLayout({ children }: { children: ReactNode }) {
     const { t } = useTranslation();
-    const signedIn = usePage().props.auth.user !== null;
+    const auth = usePage().props.auth;
+    const signedIn = auth.user !== null;
+    const applicant = auth.roles.some((role) => role.key === 'applicant');
 
     return (
         <div className="min-h-dvh bg-surface">
@@ -32,16 +34,26 @@ export function ApplicantLayout({ children }: { children: ReactNode }) {
                         </span>
                     </Link>
                     <nav className="hidden gap-5 lg:flex">
-                        {nav.map((key) => (
-                            <span
-                                key={key}
-                                aria-disabled
-                                title={t('common.comingSoon')}
-                                className="text-base text-text-muted"
-                            >
-                                {t(key)}
-                            </span>
-                        ))}
+                        {nav.map((key) =>
+                            key === 'apply.nav.help' && applicant ? (
+                                <Link
+                                    key={key}
+                                    href="/apply/requests"
+                                    className="text-base text-text-muted hover:text-text"
+                                >
+                                    {t(key)}
+                                </Link>
+                            ) : (
+                                <span
+                                    key={key}
+                                    aria-disabled
+                                    title={t('common.comingSoon')}
+                                    className="text-base text-text-muted"
+                                >
+                                    {t(key)}
+                                </span>
+                            ),
+                        )}
                     </nav>
                     <div className="ml-auto flex items-center gap-2 sm:gap-3">
                         <span className="max-sm:hidden">

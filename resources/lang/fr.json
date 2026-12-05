@@ -106,7 +106,8 @@
             "statusChanges": "Changements de statut",
             "holds": "Blocages",
             "applications": "Candidatures",
-            "offers": "Offres"
+            "offers": "Offres",
+            "requests": "Demandes"
         }
     },
     "student": {
@@ -2475,5 +2476,192 @@
         "placesLineOne": "1 place",
         "openLine": "{count} libres",
         "openLineOne": "1 libre"
+    },
+    "help": {
+        "title": "Centre d'aide",
+        "lead": "Posez une question au service des admissions, ou demandez-lui de corriger votre dossier.",
+        "open": "En cours",
+        "resolved": "Résolues",
+        "none": "Aucune demande",
+        "noneLead": "Quand vous demandez quelque chose aux admissions, vous pouvez le suivre ici.",
+        "talk": "Contacter les admissions",
+        "talkLead": "Posez une question, signalez un paiement qui n'apparaît pas, ou demandez la correction de votre nom ou de votre date de naissance.",
+        "ask": "Poser une question ou corriger un détail",
+        "startFirst": "Commencez d'abord une candidature, puis vous pourrez envoyer une demande à son sujet.",
+        "replyWithin": "Nous répondons sous 2 jours ouvrables, par SMS et ici dans Mes demandes.",
+        "replyBy": "Répondre avant le {date}",
+        "myRequests": "Mes demandes",
+        "newRequest": "Envoyer une nouvelle demande",
+        "sent": "Demande envoyée. Les admissions répondront avant le {date}, et nous vous enverrons un SMS.",
+        "needsInfo": "Les admissions ont besoin d'informations avant le {date}",
+        "needsInfoLead": "Lisez leur message ci-dessous et répondez avec ce qu'ils demandent. Votre demande attend votre réponse.",
+        "closed": "Cette demande est résolue, elle ne prend plus de réponses.",
+        "replyTo": "Répondre aux admissions",
+        "attach": "Joindre un fichier",
+        "fileTypes": "PDF, JPG ou PNG · 2 Mo maximum",
+        "sendReply": "Envoyer la réponse",
+        "removeFile": "Retirer le fichier",
+        "details": "Détails de la demande",
+        "tracking": "Suivi",
+        "type": "Type",
+        "change": "Modification",
+        "application": "Candidature",
+        "handledBy": "Traitée par",
+        "notYet": "Pas encore prise en charge",
+        "smsNote": "Chaque changement de statut est envoyé par SMS au {phone}.",
+        "admissionsOfficer": "Chargé des admissions",
+        "applicant": "Candidat",
+        "you": "Vous",
+        "kinds": {
+            "correction": "Corriger un détail",
+            "correctionLead": "Nom ou date de naissance",
+            "payment": "Paiement non visible",
+            "paymentLead": "Payé mais absent du dossier",
+            "document": "Problème de document",
+            "documentLead": "Envoi échoué ou refusé",
+            "other": "Autre chose",
+            "otherLead": "Toute autre question"
+        },
+        "fields": {
+            "name": "Mon nom",
+            "date_of_birth": "Ma date de naissance",
+            "nameTitle": "Correction du nom",
+            "date_of_birthTitle": "Correction de la date de naissance"
+        },
+        "status": {
+            "title": "Statut",
+            "new": "Envoyée",
+            "in_review": "En cours d'examen",
+            "needs_info": "Informations demandées",
+            "replied": "Réponse envoyée",
+            "repliedStaff": "Le candidat a répondu",
+            "resolved": "Résolue",
+            "newStaff": "Nouvelle"
+        },
+        "events": {
+            "new": "Envoyée",
+            "in_review": "En cours d'examen · prise en charge par {name}",
+            "needs_info": "Informations demandées · SMS envoyé",
+            "replied": "Le candidat a répondu",
+            "resolved": "Résolue · SMS envoyé"
+        },
+        "history": {
+            "sent": "Envoyée",
+            "in_review": "En cours d'examen",
+            "needs_info": "Informations demandées · en attente de vous",
+            "needs_info_done": "Informations demandées · vous avez répondu",
+            "resolved": "Résolue"
+        },
+        "form": {
+            "title": "Nouvelle demande",
+            "what": "De quoi avez-vous besoin ?",
+            "which": "Que faut-il corriger ?",
+            "onRecord": "Dans votre dossier",
+            "notGiven": "Non renseignée",
+            "correct": {
+                "name": "Orthographe correcte",
+                "date_of_birth": "Date de naissance correcte"
+            },
+            "asOnCertificate": "Exactement comme sur votre acte de naissance",
+            "why": "Pourquoi est-ce différent ?",
+            "optional": "Facultatif",
+            "evidence": "Acte de naissance",
+            "subject": "Objet",
+            "message": "Message",
+            "attach": "Pièce jointe (facultative)",
+            "subjectHint": {
+                "payment": "ex. Inscription payée le 18 sept., toujours impayée",
+                "document": "ex. L'envoi de mon relevé d'A Level échoue",
+                "other": "ex. Y a-t-il une cité pour les premières années ?"
+            },
+            "textYou": "Nous enverrons un SMS au {phone} quand les admissions répondront.",
+            "send": "Envoyer la demande"
+        },
+        "next": {
+            "title": "Et ensuite ?",
+            "one": "Vous recevez un numéro de suivi et un SMS.",
+            "two": "Un chargé des admissions l'examine sous {days} jours ouvrables.",
+            "three": "Vous recevez une réponse ici et par SMS, avec une note expliquant ce qui a été fait."
+        },
+        "corrected": {
+            "title": "Ce qui peut être corrigé",
+            "name": "Orthographe du nom · avec l'acte de naissance",
+            "dateOfBirth": "Date de naissance · avec l'acte de naissance",
+            "choices": "Choix de filières · verrouillés après l'envoi"
+        }
+    },
+    "requests": {
+        "title": "Demandes",
+        "lead": "Questions et corrections des candidats, la réponse la plus ancienne due en premier.",
+        "tabs": {
+            "open": "En cours",
+            "needs_info": "Informations demandées",
+            "resolved": "Résolues",
+            "all": "Toutes"
+        },
+        "search": "Rechercher un nom, un numéro HLP ou APP",
+        "none": "Aucune demande ici",
+        "noneLead": "Tout est à jour : chaque demande a une réponse.",
+        "columns": {
+            "request": "Demande",
+            "applicant": "Candidat",
+            "subject": "Objet",
+            "status": "Statut",
+            "replyBy": "Répondre avant",
+            "assigned": "Attribuée à"
+        },
+        "due": {
+            "overdue": "{count} en retard",
+            "tomorrow": "{count} à rendre demain",
+            "unassigned": "{count} non attribuées",
+            "overdueOne": "1 en retard",
+            "tomorrowOne": "1 à rendre demain",
+            "unassignedOne": "1 non attribuée"
+        },
+        "overdue": "En retard",
+        "waitingOn": "En attente du candidat",
+        "you": "Vous",
+        "nobody": "Personne",
+        "replyBy": "Répondre avant le {date}",
+        "applicantBy": "Le candidat répond avant le {date}",
+        "readOnly": "Lecture seule. Vous suivez les demandes des candidats de votre faculté ; les réponses et les statuts restent aux Admissions.",
+        "conversation": "Conversation",
+        "applicantSees": "Visible du candidat",
+        "staffOnly": "Interne · personnel seulement",
+        "internalNote": "Note interne",
+        "notSent": "Non envoyée au candidat",
+        "hiddenNotes": "{count} notes internes · visibles des Admissions seulement",
+        "reply": "Répondre au candidat",
+        "note": "Note interne",
+        "replyHint": "Les réponses sont aussi envoyées par SMS",
+        "noteHint": "Seul le personnel des admissions voit les notes",
+        "replyPlaceholder": "Écrire à {name}…",
+        "notePlaceholder": "Écrire une note pour vos collègues des admissions…",
+        "setStatus": "Changer le statut",
+        "keepStatus": "Garder tel quel",
+        "repliesBy": "Le candidat répond avant le",
+        "clockStops": "Votre délai de 2 jours s'arrête jusqu'à sa réponse.",
+        "saveNote": "Enregistrer la note",
+        "sendReply": "Envoyer la réponse",
+        "sendAndAsk": "Envoyer et demander",
+        "sendAndResolve": "Envoyer et résoudre",
+        "cantReply": "Vous ne pouvez ni répondre ni changer le statut. Les chargés des admissions traitent les demandes.",
+        "facts": {
+            "phone": "Téléphone",
+            "application": "Candidature",
+            "admittedTo": "Admis en",
+            "offer": "Offre"
+        },
+        "offer": {
+            "pending": "En attente de réponse",
+            "accepted": "Acceptée",
+            "declined": "Refusée",
+            "lapsed": "Expirée"
+        },
+        "change": "Modification demandée",
+        "onRecord": "Dossier actuel",
+        "asked": "Le candidat demande",
+        "changeNote": "Vérifiez la pièce jointe. La modification du dossier lui-même viendra avec les approbations de correction.",
+        "hiddenNotesOne": "1 note interne · visible des Admissions seulement"
     }
 }

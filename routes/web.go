@@ -20,6 +20,7 @@ import (
 	"app/handlers/admissionlistapprovals"
 	"app/handlers/admissionlistreturns"
 	"app/handlers/admissionlists"
+	"app/handlers/admissionrequests"
 	"app/handlers/admissionreviews"
 	"app/handlers/applicationchoices"
 	"app/handlers/applicationcontacts"
@@ -55,6 +56,8 @@ import (
 	"app/handlers/feestructuresubmissions"
 	"app/handlers/files"
 	"app/handlers/gradescales"
+	"app/handlers/helpreplies"
+	"app/handlers/helprequests"
 	"app/handlers/home"
 	"app/handlers/inbox"
 	"app/handlers/inboxapprovals"
@@ -75,6 +78,7 @@ import (
 	"app/handlers/programmeoffers"
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
+	"app/handlers/requestanswers"
 	"app/handlers/scholarshipawards"
 	"app/handlers/scholarshipnominationdecisions"
 	"app/handlers/scholarshipnominations"
@@ -223,6 +227,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/offers/releases", offerreleases.Store).Name("offer-releases.store")
 			route.Get("/offers/{programme}", programmeoffers.Index).Name("programme-offers.index")
 			route.Post("/offers/{programme}/waitlist-offers", waitlistoffers.Store).Name("waitlist-offers.store")
+			route.Get("/requests", admissionrequests.Index).Name("requests.index")
+			route.Get("/requests/{request}", admissionrequests.Show).Name("requests.show")
+			route.Post("/requests/{request}/answers", requestanswers.Store).Name("request-answers.store")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {
@@ -247,6 +254,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/{application}/offer/payment", offerpayments.Destroy).Name("offer.payment.destroy")
 			route.Post("/{application}/offer/acceptance", offeracceptances.Store).Name("offer.acceptance.store")
 			route.Post("/{application}/offer/decline", offerdeclines.Store).Name("offer.decline.store")
+		})
+
+		route.Prefix("/apply/requests").Name("apply.requests.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {
+			route.Get("/", helprequests.Index).Name("index")
+			route.Get("/create", helprequests.Create).Name("create")
+			route.Post("/", helprequests.Store).Name("store")
+			route.Get("/{request}", helprequests.Show).Name("show")
+			route.Post("/{request}/replies", helpreplies.Store).Name("replies.store")
 		})
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {
