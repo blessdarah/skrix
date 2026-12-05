@@ -15,17 +15,26 @@ export interface LetterContent {
     date: string;
 }
 
+export interface LetterVerification {
+    code: string;
+    site: string;
+    qr: string;
+    size: number;
+}
+
 /** A decision letter as the applicant reads it. With highlight, merged-in values show in the primary colour, as on the admissions preview. */
 export function DecisionLetter({
     letter,
     institution,
     faculty,
     highlight = false,
+    verification,
 }: {
     letter: LetterContent;
     institution: string;
     faculty?: string;
     highlight?: boolean;
+    verification?: LetterVerification;
 }) {
     const segments = (parts: LetterSegment[]) =>
         parts.map((part, index) =>
@@ -65,10 +74,33 @@ export function DecisionLetter({
             {letter.paragraphs.map((paragraph, index) => (
                 <p key={index}>{segments(paragraph)}</p>
             ))}
-            <p className="flex flex-col">
-                <span>{letter.signer}</span>
-                <span className="text-sm text-text-muted">{letter.signer_role}</span>
-            </p>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <p className="flex flex-col">
+                    <span>{letter.signer}</span>
+                    <span className="text-sm text-text-muted">{letter.signer_role}</span>
+                </p>
+                {verification && <VerificationStamp verification={verification} />}
+            </div>
         </article>
+    );
+}
+
+function VerificationStamp({ verification }: { verification: LetterVerification }) {
+    return (
+        <div className="flex shrink-0 items-center gap-4 self-start rounded-md border border-border px-3 py-3 sm:self-auto">
+            <span className="flex flex-col gap-1">
+                <span className="text-xs text-text-muted">{verification.site}</span>
+                <span className="font-mono text-sm">{verification.code}</span>
+            </span>
+            <svg
+                viewBox={`0 0 ${verification.size} ${verification.size}`}
+                className="size-20 shrink-0"
+                shapeRendering="crispEdges"
+                aria-hidden
+            >
+                <rect width="100%" height="100%" fill="white" />
+                <path d={verification.qr} fill="currentColor" />
+            </svg>
+        </div>
     );
 }

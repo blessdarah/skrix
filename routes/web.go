@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -25,6 +26,7 @@ import (
 	"app/handlers/applicationdecisions"
 	"app/handlers/applicationdocuments"
 	"app/handlers/applicationexams"
+	"app/handlers/applicationletterpdfs"
 	"app/handlers/applicationletters"
 	"app/handlers/applicationpayments"
 	"app/handlers/applicationpersonal"
@@ -63,6 +65,7 @@ import (
 	"app/handlers/intakeprogrammes"
 	"app/handlers/intakes"
 	"app/handlers/language"
+	"app/handlers/letterverifications"
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
 	"app/handlers/scholarshipawards"
@@ -87,6 +90,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
 		route.Post("/login", sessions.Store).Name("login.store")
+	})
+
+	route.Prefix("/verify").Name("verify.").Middleware(middleware.ThrottlePerMinute(30).WithBucket("verify")).Group(func(route *routing.Router) {
+		route.Get("/", letterverifications.Index).Name("index")
+		route.Get("/{code}", letterverifications.Show).Name("show")
 	})
 
 	route.Prefix("/apply").Name("apply.").Group(func(route *routing.Router) {
@@ -221,6 +229,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/{application}/withdrawal", applicationwithdrawals.Store).Name("withdrawal.store")
 			route.Get("/{application}/decision", applicationdecisions.Show).Name("decision.show")
 			route.Get("/{application}/letter", applicationletters.Show).Name("letter.show")
+			route.Get("/{application}/letter/pdf", applicationletterpdfs.Show).Name("letter.pdf")
 		})
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {

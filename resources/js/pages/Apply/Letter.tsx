@@ -1,10 +1,11 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ChevronLeft, Printer } from 'lucide-react';
+import { Check, ChevronLeft, Copy, Download, Printer, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 
 import type { Application } from '@/components/Application';
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
-import { DecisionLetter, type LetterContent } from '@/components/DecisionLetter';
+import { DecisionLetter, type LetterContent, type LetterVerification } from '@/components/DecisionLetter';
 import { useDay } from '@/components/Fees';
 import { ApplicantLayout } from '@/layouts/ApplicantLayout';
 import { cn } from '@/lib/cn';
@@ -17,9 +18,10 @@ interface Props {
     outcome: Outcome & { letter: NonNullable<Outcome['letter']> };
     letter: LetterContent;
     language: 'en' | 'fr';
+    verification: LetterVerification;
 }
 
-export default function Letter({ application, outcome, letter, language }: Props) {
+export default function Letter({ application, outcome, letter, language, verification }: Props) {
     const { t } = useTranslation();
     const day = useDay();
     const { institution } = usePage().props;
@@ -45,12 +47,24 @@ export default function Letter({ application, outcome, letter, language }: Props
                         <span className="flex flex-wrap items-center gap-2 text-base text-text-muted">
                             <CodePill>{outcome.letter.reference}</CodePill>
                             {t('apply.letter.sent', { date: day(outcome.letter.sent_at.slice(0, 10)) })}
+                            <span aria-hidden>·</span>
+                            {t('apply.letter.pdfPages')}
                         </span>
                     </div>
-                    <Button onClick={() => window.print()}>
-                        <Printer className="size-4" aria-hidden />
-                        {t('apply.letter.print')}
-                    </Button>
+                    <div className="flex gap-3">
+                        <Button onClick={() => window.print()}>
+                            <Printer className="size-4" aria-hidden />
+                            {t('apply.letter.print')}
+                        </Button>
+                        <a
+                            href={`${path}/letter/pdf`}
+                            download
+                            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-base font-semibold whitespace-nowrap text-white surface-primary shadow-primary transition hover:brightness-105"
+                        >
+                            <Download className="size-4" aria-hidden />
+                            {t('apply.letter.download')}
+                        </a>
+                    </div>
                 </header>
 
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -60,6 +74,7 @@ export default function Letter({ application, outcome, letter, language }: Props
                                 letter={letter}
                                 institution={institution.name}
                                 faculty={localFaculty(outcome, language)}
+                                verification={verification}
                             />
                         </div>
                     </section>
@@ -94,6 +109,7 @@ export default function Letter({ application, outcome, letter, language }: Props
                             </div>
                             <span className="text-sm text-text-muted">{t('apply.letter.printHint')}</span>
                         </section>
+                        <VerificationCard code={verification.code} site={verification.site} />
                         {offer && intake.accept_by && (
                             <section className="flex flex-col gap-3 rounded-xl border border-border bg-bg p-5">
                                 <span className="text-base font-semibold">
@@ -115,6 +131,38 @@ export default function Letter({ application, outcome, letter, language }: Props
 }
 
 Letter.layout = ApplicantLayout;
+
+function VerificationCard({ code, site }: { code: string; site: string }) {
+    const { t } = useTranslation();
+    const [copied, setCopied] = useState(false);
+
+    const copy = async () => {
+        await navigator.clipboard.writeText(code);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+        <section className="flex flex-col gap-3 rounded-xl border border-border bg-bg p-5">
+            <span className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="size-4 text-success" aria-hidden />
+                {t('apply.letter.verifiable')}
+            </span>
+            <span className="text-sm text-text-muted">{t('apply.letter.verifiableHint', { site })}</span>
+            <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+                <span className="font-mono text-base">{code}</span>
+                <button
+                    type="button"
+                    onClick={copy}
+                    className="flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                >
+                    {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+                    {copied ? t('apply.letter.copied') : t('apply.letter.copy')}
+                </button>
+            </div>
+        </section>
+    );
+}
 
 function localFaculty(outcome: Outcome, locale: string) {
     const faculty = outcome.programme?.department?.faculty;

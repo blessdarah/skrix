@@ -243,6 +243,10 @@ func SendLetters(r *web.Request, list models.AdmissionList, email, text bool) (i
 		if len(applications) == 0 {
 			return auth.Deny("Every applicant on this list already has their letter.")
 		}
+		institution, err := models.CurrentInstitution(ctx)
+		if err != nil {
+			return err
+		}
 		now := date.Now(ctx)
 		by := models.CurrentUser(r).ID
 		for _, application := range applications {
@@ -254,7 +258,7 @@ func SendLetters(r *web.Request, list models.AdmissionList, email, text bool) (i
 			letter.Reference = strings.ReplaceAll(list.Code, "-", "/") + fmt.Sprintf("/%04d", numbered)
 			record := models.DecisionLetter{
 				ApplicationID: application.ID, AdmissionListID: list.ID, Kind: letter.Kind, Locale: letter.Locale,
-				Reference: letter.Reference, Emailed: email && application.User != nil && application.User.Email != "",
+				Reference: letter.Reference, VerificationCode: NewVerificationCode(institution), Emailed: email && application.User != nil && application.User.Email != "",
 				Texted: text && application.User != nil && application.User.SMSNumber() != "", SentByID: by, SentAt: now,
 			}
 			if err := model.Create(ctx, &record); err != nil {

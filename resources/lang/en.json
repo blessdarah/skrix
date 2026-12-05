@@ -567,9 +567,15 @@
             "sent": "Sent {date}",
             "print": "Print",
             "view": "View",
-            "printHint": "Print keeps the language you're viewing. Choose “Save as PDF” to keep a copy.",
+            "printHint": "Print keeps the language you’re viewing. The PDF has the letter in both languages.",
             "acceptBy": "Accept by {date}",
-            "toDecision": "Go to your decision"
+            "toDecision": "Go to your decision",
+            "download": "Download PDF",
+            "pdfPages": "PDF, 2 pages (English, then French)",
+            "verifiable": "Verifiable letter",
+            "verifiableHint": "Banks, embassies and scholarship bodies can confirm this letter is genuine at {site} with this code, or by scanning the QR code.",
+            "copy": "Copy",
+            "copied": "Copied"
         },
         "decision": {
             "title": "Your decision",
@@ -2187,5 +2193,30 @@
         },
         "open": "Decision letters",
         "allSent": "All letters sent"
+    },
+    "verify": {
+        "title": "Check a decision letter",
+        "intro": "Enter the verification code printed at the foot of an admission letter to confirm the university issued it.",
+        "code": "Verification code",
+        "codeHint": "For example HU-V7K2-9QPD. Dashes and spaces don’t matter.",
+        "check": "Check a code",
+        "genuine": "Genuine letter",
+        "genuineHint": "The university issued a letter with this code. Check that the details below match the letter you were given.",
+        "notFound": "No letter has this code",
+        "notFoundHint": "We couldn’t find a letter with the code {code}. Check it against the letter and try again. If it still doesn’t match, the letter may not be genuine.",
+        "letter": "Letter",
+        "applicant": "Issued to",
+        "programme": "Programme",
+        "faculty": "Faculty",
+        "year": "Academic year",
+        "reference": "Reference",
+        "issued": "Issued on",
+        "signedBy": "Approved by",
+        "another": "Have another letter?",
+        "kinds": {
+            "offer": "Offer of admission",
+            "waitlist": "Waiting list",
+            "notAdmitted": "Admission decision"
+        }
     }
 }
