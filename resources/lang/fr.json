@@ -567,9 +567,15 @@
             "sent": "Envoyée le {date}",
             "print": "Imprimer",
             "view": "Langue",
-            "printHint": "L'impression garde la langue affichée. Choisissez « Enregistrer au format PDF » pour garder une copie.",
+            "printHint": "L’impression garde la langue affichée. Le PDF contient la lettre dans les deux langues.",
             "acceptBy": "Accepter avant le {date}",
-            "toDecision": "Aller à votre décision"
+            "toDecision": "Aller à votre décision",
+            "download": "Télécharger le PDF",
+            "pdfPages": "PDF, 2 pages (anglais, puis français)",
+            "verifiable": "Lettre vérifiable",
+            "verifiableHint": "Les banques, ambassades et organismes de bourses peuvent vérifier l’authenticité de cette lettre sur {site} avec ce code, ou en scannant le code QR.",
+            "copy": "Copier",
+            "copied": "Copié"
         },
         "decision": {
             "title": "Votre décision",
@@ -2187,5 +2193,30 @@
         },
         "open": "Lettres de décision",
         "allSent": "Toutes les lettres envoyées"
+    },
+    "verify": {
+        "title": "Vérifier une lettre de décision",
+        "intro": "Saisissez le code de vérification imprimé au bas d’une lettre d’admission pour confirmer que l’université l’a émise.",
+        "code": "Code de vérification",
+        "codeHint": "Par exemple HU-V7K2-9QPD. Les tirets et les espaces n’ont pas d’importance.",
+        "check": "Vérifier un code",
+        "genuine": "Lettre authentique",
+        "genuineHint": "L’université a émis une lettre avec ce code. Vérifiez que les informations ci-dessous correspondent à la lettre qui vous a été remise.",
+        "notFound": "Aucune lettre n’a ce code",
+        "notFoundHint": "Nous n’avons trouvé aucune lettre avec le code {code}. Comparez-le à la lettre et réessayez. S’il ne correspond toujours pas, la lettre n’est peut-être pas authentique.",
+        "letter": "Lettre",
+        "applicant": "Émise à",
+        "programme": "Programme",
+        "faculty": "Faculté",
+        "year": "Année académique",
+        "reference": "Référence",
+        "issued": "Émise le",
+        "signedBy": "Approuvée par",
+        "another": "Une autre lettre ?",
+        "kinds": {
+            "offer": "Offre d’admission",
+            "waitlist": "Liste d’attente",
+            "notAdmitted": "Décision d’admission"
+        }
     }
 }

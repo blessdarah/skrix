@@ -63,18 +63,27 @@ func OutcomeOf(ctx context.Context, application models.Application) (Outcome, er
 // LetterIn is the letter an applicant was sent, laid out in either language
 // so they can read the copy they need.
 func LetterIn(ctx context.Context, application models.Application, record models.DecisionLetter, locale string) (Content, error) {
-	list, err := model.Query[models.AdmissionList]().With("intake.academic_year", "faculty").WhereEq("id", record.AdmissionListID).Sole(ctx)
+	letter, err := sentLetter(ctx, application, record, locale)
 	if err != nil {
 		return Content{}, err
 	}
+
+	return letter.Content(), nil
+}
+
+func sentLetter(ctx context.Context, application models.Application, record models.DecisionLetter, locale string) (Letter, error) {
+	list, err := model.Query[models.AdmissionList]().With("intake.academic_year", "faculty").WhereEq("id", record.AdmissionListID).Sole(ctx)
+	if err != nil {
+		return Letter{}, err
+	}
 	if err := model.Load(ctx, &application, "user", "decision_programme"); err != nil {
-		return Content{}, err
+		return Letter{}, err
 	}
 	letter, err := LetterFor(ctx, list, application, locale)
 	if err != nil {
-		return Content{}, err
+		return Letter{}, err
 	}
 	letter.Kind, letter.Reference, letter.Date = record.Kind, record.Reference, record.SentAt
 
-	return letter.Content(), nil
+	return letter, nil
 }

@@ -1,6 +1,8 @@
 package feature_test
 
 import (
+	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -60,6 +62,7 @@ func TestApplicantsReadTheirDecisionOnlyOnceTheDeanApproves(t *testing.T) {
 		AssertProp("outcome.status", "admitted").AssertProp("outcome.programme.code", programme.Code).
 		AssertProp("outcome.rank", float64(1)).AssertProp("outcome.note", "").AssertProp("outcome.letter", nil)
 	applicant.Get(f.path + "/letter").AssertNotFound()
+	applicant.Get(f.path + "/letter/pdf").AssertNotFound()
 	refused.Get("/apply/applications/"+itoa(refuse.ID)+"/decision").AssertInertia("Apply/Decision").
 		AssertProp("outcome.status", "not_admitted").AssertProp("outcome.note", "Below the entry rules.")
 	refused.Get(decision).AssertNotFound()
@@ -78,4 +81,29 @@ func TestApplicantsReadTheirDecisionOnlyOnceTheDeanApproves(t *testing.T) {
 	if !strings.HasPrefix(english.Title, "Offer of admission") || english.Reference != french.Reference {
 		t.Fatalf("letter = %+v, want the same letter in English", english)
 	}
+
+	record, err := model.Query[models.DecisionLetter]().WhereEq("application_id", admit.ID).Sole(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`^[A-Z0-9]{1,4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$`).MatchString(record.VerificationCode) {
+		t.Fatalf("verification code = %q, want PREFIX-XXXX-XXXX", record.VerificationCode)
+	}
+	applicant.Get(f.path+"/letter").AssertProp("verification.code", record.VerificationCode)
+
+	filename := strings.ReplaceAll(record.Reference, "/", "-") + ".pdf"
+	pdf := applicant.Get(f.path + "/letter/pdf").AssertOK().AssertDownload(filename).AssertHeader("Content-Type", "application/pdf")
+	if !strings.HasPrefix(pdf.Body, "%PDF-") {
+		t.Fatalf("download starts %q, want a PDF", pdf.Body[:min(len(pdf.Body), 10)])
+	}
+	refused.Get(f.path + "/letter/pdf").AssertNotFound()
+
+	typed := strings.ToLower(strings.ReplaceAll(record.VerificationCode, "-", " "))
+	client.Get("/verify?code=" + url.QueryEscape(typed)).AssertRedirect("/verify/" + admissions.NormalizeCode(record.VerificationCode))
+	client.Get("/verify/"+admissions.NormalizeCode(record.VerificationCode)).AssertInertia("Verify/Show").
+		AssertProp("letter.code", record.VerificationCode).AssertProp("letter.kind", "offer").
+		AssertProp("letter.reference", record.Reference).AssertProp("letter.applicant", f.applicant.Name).
+		AssertProp("letter.programme.code", programme.Code).AssertProp("letter.signer", dean.Name)
+	client.Get("/verify/HU-0000-0000").AssertInertia("Verify/Show").AssertProp("letter", nil)
+	client.Get("/verify").AssertInertia("Verify/Index")
 }

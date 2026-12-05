@@ -40,10 +40,17 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	verify := admissions.VerifyURL(r, outcome.Letter.VerificationCode)
+	qr, size, err := admissions.QRPath(verify)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Apply/Letter", inertia.Props{
-		"application": application,
-		"outcome":     outcome,
-		"letter":      letter,
-		"language":    query.Locale,
+		"application":  application,
+		"outcome":      outcome,
+		"letter":       letter,
+		"language":     query.Locale,
+		"verification": map[string]any{"code": outcome.Letter.VerificationCode, "site": admissions.VerifySite(r), "qr": qr, "size": size},
 	})
 }
