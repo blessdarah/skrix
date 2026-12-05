@@ -92,7 +92,7 @@ func TestApplicantsReadTheirDecisionOnlyOnceTheDeanApproves(t *testing.T) {
 	applicant.Get(f.path+"/letter").AssertProp("verification.code", record.VerificationCode)
 
 	filename := strings.ReplaceAll(record.Reference, "/", "-") + ".pdf"
-	pdf := applicant.Get(f.path + "/letter/pdf").AssertOK().AssertDownload(filename).AssertHeader("Content-Type", "application/pdf")
+	pdf := applicant.Get(f.path+"/letter/pdf").AssertOK().AssertDownload(filename).AssertHeader("Content-Type", "application/pdf")
 	if !strings.HasPrefix(pdf.Body, "%PDF-") {
 		t.Fatalf("download starts %q, want a PDF", pdf.Body[:min(len(pdf.Body), 10)])
 	}
