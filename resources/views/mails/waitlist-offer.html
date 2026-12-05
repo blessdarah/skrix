@@ -1,0 +1,9 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>{{.Title}}</h1>
+<p>{{.Lead}}</p>
+<p><strong>{{.Pay}}</strong></p>
+
+{{template "mail::button" (dict "Label" .Button "URL" .URL)}}
+{{end}}

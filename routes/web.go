@@ -85,6 +85,7 @@ import (
 	"app/handlers/studentbankslips"
 	"app/handlers/studentfees"
 	"app/handlers/studentpayments"
+	"app/handlers/waitlistoffers"
 	"app/handlers/welcome"
 	"app/handlers/windows"
 )
@@ -221,6 +222,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/offers", offers.Index).Name("offers.index")
 			route.Post("/offers/releases", offerreleases.Store).Name("offer-releases.store")
 			route.Get("/offers/{programme}", programmeoffers.Index).Name("programme-offers.index")
+			route.Post("/offers/{programme}/waitlist-offers", waitlistoffers.Store).Name("waitlist-offers.store")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {
