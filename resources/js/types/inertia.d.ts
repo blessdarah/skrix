@@ -39,7 +39,7 @@ export interface MoneyPanelProps {
 }
 
 export interface StudentsPanelProps {
-    counts: { intakes: number; reviews: number };
+    counts: { intakes: number; reviews: number; offers: number };
     scope: string | null;
     semester: { name: string; week: number; weeks: number } | null;
     canManage: boolean;

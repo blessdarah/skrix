@@ -35,4 +35,5 @@ var All = []db.Migration{
 	{Name: "2026_12_04_500700_create_decision_letters_table", Run: createDecisionLettersTable},
 	{Name: "2026_12_05_500800_add_verification_codes_to_decision_letters", Run: addVerificationCodesToDecisionLetters},
 	{Name: "2026_12_05_500900_create_offers_table", Run: createOffersTable},
+	{Name: "2026_12_05_501000_add_releases_to_offers", Run: addReleasesToOffers},
 }

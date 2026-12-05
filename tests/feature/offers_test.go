@@ -18,6 +18,9 @@ type offerFixture struct {
 	applicationFixture
 	application models.Application
 	offer       string
+	programme   models.Programme
+	registrar   models.User
+	dean        models.User
 }
 
 // admitted takes an application through the review queue and the Dean's
@@ -60,7 +63,10 @@ func admitted(t *testing.T, client *laraveltest.Client, fee int64) offerFixture 
 	path := lists + "/" + itoa(list.ID)
 	client.ActingAs(&dean).PostJSON(path+"/approval", nil).AssertRedirect(path)
 
-	return offerFixture{applicationFixture: f, application: application, offer: f.path + "/offer"}
+	return offerFixture{
+		applicationFixture: f, application: application, offer: f.path + "/offer",
+		programme: programme, registrar: registrar, dean: dean,
+	}
 }
 
 func offerOf(t *testing.T, client *laraveltest.Client, applicationID int64) models.Offer {

@@ -70,6 +70,9 @@ import (
 	"app/handlers/offeracceptances"
 	"app/handlers/offerdeclines"
 	"app/handlers/offerpayments"
+	"app/handlers/offerreleases"
+	"app/handlers/offers"
+	"app/handlers/programmeoffers"
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
 	"app/handlers/scholarshipawards"
@@ -215,6 +218,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/admission-lists/{list}/letters", admissionletters.Index).Name("admission-letters.index")
 			route.Post("/admission-lists/{list}/letters", admissionletters.Store).Name("admission-letters.store")
 			route.Post("/admission-lists/{list}/letter-tests", admissionlettertests.Store).Name("admission-letter-tests.store")
+			route.Get("/offers", offers.Index).Name("offers.index")
+			route.Post("/offers/releases", offerreleases.Store).Name("offer-releases.store")
+			route.Get("/offers/{programme}", programmeoffers.Index).Name("programme-offers.index")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {

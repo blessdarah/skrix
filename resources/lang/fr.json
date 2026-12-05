@@ -105,7 +105,8 @@
             "allStudents": "Tous les étudiants",
             "statusChanges": "Changements de statut",
             "holds": "Blocages",
-            "applications": "Candidatures"
+            "applications": "Candidatures",
+            "offers": "Offres"
         }
     },
     "student": {
@@ -2321,5 +2322,118 @@
             "waitlist": "Liste d’attente",
             "notAdmitted": "Décision d’admission"
         }
+    },
+    "offers": {
+        "title": "Offres",
+        "noIntake": "Aucune session pour l'instant",
+        "noIntakeLead": "Les offres apparaissent ici dès qu'un doyen approuve une liste d'admission.",
+        "lastDay": "dernier jour",
+        "days": "{count} jours",
+        "banner": {
+            "acceptBy": "Accepter avant le {date} · {days}",
+            "acceptByLead": "{count} admis n'ont pas encore accepté. Les offres non payées expirent à 23 h 59 le jour limite.",
+            "lapsed": "{count} offres ont expiré le {date}",
+            "lapsedLead": "Leurs places restent réservées jusqu'à ce que vous les libériez depuis l'onglet Expirées de chaque filière.",
+            "acceptByLeadOne": "1 admis n'a pas encore accepté. Les offres non payées expirent à 23 h 59 le jour limite.",
+            "lapsedOne": "1 offre a expiré le {date}"
+        },
+        "tabs": {
+            "all": "Toutes les filières",
+            "open": "Places libres"
+        },
+        "search": "Rechercher une filière ou un code",
+        "searchApplicants": "Rechercher un nom, un APP ou une référence",
+        "noOffers": "Aucune offre faite pour cette session",
+        "totals": "{offers} offres · {accepted} acceptées ({percent} %) · {pending} en attente · {declined} refusées · {lapsed} expirées",
+        "none": "Aucune filière ne correspond",
+        "waiting": "{count} en liste d'attente",
+        "noWaitlist": "Pas de liste d'attente",
+        "columns": {
+            "programme": "Filière",
+            "places": "Places",
+            "accepted": "Acceptées",
+            "pending": "En attente",
+            "declined": "Refusées",
+            "held": "Réservées",
+            "open": "Libres",
+            "waitlist": "Liste d'attente",
+            "applicant": "Candidat",
+            "offer": "Offre",
+            "acceptBy": "Accepter avant",
+            "payment": "Paiement",
+            "accepted_at": "Acceptée",
+            "paid": "Payé · {amount} XAF",
+            "declined_at": "Refusée",
+            "reason": "Motif",
+            "check": "Vérification du paiement",
+            "place": "Place",
+            "waitlisted": "En attente depuis"
+        },
+        "status": {
+            "pending": "En attente",
+            "accepted": "Acceptées",
+            "declined": "Refusées",
+            "lapsed": "Expirées",
+            "waitlist": "Liste d'attente"
+        },
+        "payment": {
+            "waiting": "Demande en attente sur le téléphone",
+            "none": "Pas commencé",
+            "notFound": "Aucun paiement trouvé",
+            "pending": "Demande en attente sur le téléphone",
+            "failed": "Paiement échoué",
+            "expired": "Demande expirée",
+            "succeeded": "Payé"
+        },
+        "paidWith": "Payé · {channel}",
+        "noFee": "Sans frais",
+        "noReason": "Aucun motif donné",
+        "held": "Réservée",
+        "released": "Libérée",
+        "releasedPill": "Expirée · place libérée",
+        "deadlinePassed": "Délai dépassé · {date}, 23 h 59",
+        "acceptingUntil": "Acceptation jusqu'au {date}, 23 h 59",
+        "placesLine": "{places} places · {open} libres",
+        "heldBanner": {
+            "title": "{count} offres expirées réservent encore une place",
+            "lead": "Vérifiez d'abord s'il y a un paiement tardif : une fois libérée, la place ne peut pas revenir au candidat.",
+            "titleOne": "1 offre expirée réserve encore une place"
+        },
+        "release": {
+            "button": "Libérer {count} places",
+            "title": "Libérer {count} places ?",
+            "lead": "Les offres restent expirées et leurs places redeviennent libres pour cette filière.",
+            "warning": "Cette action est irréversible. Si un candidat présente un paiement effectué avant la date limite, régularisez-le avant de libérer sa place.",
+            "confirm": "Libérer {count} places",
+            "done": "Places libérées.",
+            "selected": "{count} sélectionnées",
+            "skipping": "{count} déjà libérées sont ignorées",
+            "buttonOne": "Libérer 1 place",
+            "titleOne": "Libérer 1 place ?",
+            "confirmOne": "Libérer 1 place"
+        },
+        "noMatch": "Aucune offre ne correspond à votre recherche",
+        "empty": {
+            "pending": "Aucune offre en attente de réponse",
+            "accepted": "Aucune offre acceptée pour l'instant",
+            "declined": "Aucune offre refusée",
+            "lapsed": "Aucune offre n'a expiré",
+            "waitlist": "Personne n'est sur la liste d'attente de cette filière"
+        },
+        "letter": "Lettre d'admission",
+        "programmeChoice": "{programme} · {choice} choix",
+        "issued": "Émise le",
+        "code": "Code de vérification",
+        "timeline": "Historique",
+        "openApplication": "Ouvrir la candidature",
+        "trail": {
+            "made": "Offre faite",
+            "offer.fee_requested": "Demande de frais d'acceptation envoyée",
+            "offer.accepted": "Acceptée",
+            "offer.declined": "Refusée",
+            "offer.lapsed": "Expirée à la date limite",
+            "offer.released": "Place libérée"
+        },
+        "daysOne": "1 jour"
     }
 }
