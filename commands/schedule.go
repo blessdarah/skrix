@@ -16,5 +16,6 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Command("roles:expire").EveryFifteenMinutes().OnOneRunner().WithoutOverlappingFor(30 * time.Minute)
 	s.Command("holds:sweep").DailyAt("01:00").OnOneRunner().WithoutOverlappingFor(6 * time.Hour)
 	s.Command("intakes:close").DailyAt("00:05").OnOneRunner().WithoutOverlappingFor(time.Hour)
+	s.Command("offers:lapse").EveryFiveMinutes().OnOneRunner().WithoutOverlappingFor(30 * time.Minute)
 	s.Command("payments:check").EveryMinute().OnOneRunner().WithoutOverlappingFor(10 * time.Minute)
 }

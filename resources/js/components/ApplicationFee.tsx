@@ -25,19 +25,33 @@ function Card({ children, className }: { children: ReactNode; className?: string
     );
 }
 
-/** Choose a wallet and the number that approves the application fee. */
+interface PayCopy {
+    title: string;
+    lead: string;
+    back: string;
+}
+
+/**
+ * Choose a wallet and the number that approves a fee: the application fee
+ * by default, or another fee posted to action.
+ */
 export function PayFee({
     application,
     phone,
     onBack,
+    action = `/apply/applications/${application.id}/payment`,
+    previous = application.fee_payment,
+    copy,
 }: {
     application: Application;
     phone: string | null;
     onBack: () => void;
+    action?: string;
+    previous?: Payment | null;
+    copy?: PayCopy;
 }) {
     const { t } = useTranslation();
     const errors = usePage().props.errors as Record<string, string>;
-    const previous = application.fee_payment;
     const [channel, setChannel] = useState<Mobile>(previous?.channel === 'orange_money' ? 'orange_money' : 'mtn_momo');
     const [other, setOther] = useState(!phone);
     const [number, setNumber] = useState(phone ? phone.replace(/^\+237/, '') : '');
@@ -57,8 +71,8 @@ export function PayFee({
             )}
             <Card>
                 <div className="flex flex-col gap-1">
-                    <h2 className="text-lg font-semibold">{t('apply.form.fee.title')}</h2>
-                    <p className="text-base text-text-muted">{t('apply.form.fee.lead')}</p>
+                    <h2 className="text-lg font-semibold">{copy?.title ?? t('apply.form.fee.title')}</h2>
+                    <p className="text-base text-text-muted">{copy?.lead ?? t('apply.form.fee.lead')}</p>
                 </div>
 
                 <fieldset className="flex flex-col gap-2">
@@ -180,7 +194,7 @@ export function PayFee({
             <footer className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-border bg-bg/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
                 <Button onClick={onBack}>
                     <ChevronLeft className="size-4" aria-hidden />
-                    {t('apply.form.fee.back')}
+                    {copy?.back ?? t('apply.form.fee.back')}
                 </Button>
                 <span className="ml-auto hidden text-sm whitespace-nowrap text-text-muted md:block">
                     {t('apply.form.fee.noCharge')}
@@ -191,7 +205,7 @@ export function PayFee({
                     loading={sending}
                     onClick={() =>
                         router.post(
-                            `/apply/applications/${application.id}/payment`,
+                            action,
                             { channel, phone: number },
                             {
                                 preserveScroll: true,
@@ -210,12 +224,26 @@ export function PayFee({
 
 /**
  * The prompt is on the phone. The page reloads every two seconds, which asks
- * the provider again, until the payment settles and the application is in.
+ * the provider again, until the payment settles: by default the application
+ * fee, which submits the application.
  */
-export function WaitingForPhone({ application, minutes }: { application: Application; minutes: number }) {
+export function WaitingForPhone({
+    application,
+    minutes,
+    payment = application.fee_payment as Payment,
+    cancel = `/apply/applications/${application.id}/payment`,
+    only = ['application', 'problems', 'editable'],
+    done,
+}: {
+    application: Application;
+    minutes: number;
+    payment?: Payment;
+    cancel?: string;
+    only?: string[];
+    done?: { title: string; lead: string };
+}) {
     const { t } = useTranslation();
     const amount = useAmount();
-    const payment = application.fee_payment as Payment;
     const total = minutes * 60;
     const deadline = new Date(payment.created_at).getTime() + total * 1000;
     const [now, setNow] = useState(() => Date.now());
@@ -223,12 +251,13 @@ export function WaitingForPhone({ application, minutes }: { application: Applica
 
     useEffect(() => {
         const tick = window.setInterval(() => setNow(Date.now()), 1000);
-        const poll = window.setInterval(() => router.reload({ only: ['application', 'problems', 'editable'] }), 2000);
+        const poll = window.setInterval(() => router.reload({ only }), 2000);
 
         return () => {
             window.clearInterval(tick);
             window.clearInterval(poll);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const left = Math.max(0, Math.round((deadline - now) / 1000));
@@ -283,9 +312,13 @@ export function WaitingForPhone({ application, minutes }: { application: Applica
                             <span className="flex size-6 items-center justify-center rounded-full bg-cobalt-50 text-xs font-semibold text-cobalt-700">
                                 {i + 1}
                             </span>
-                            <span className="text-base font-semibold">{t(`apply.form.fee.how.${key}`)}</span>
+                            <span className="text-base font-semibold">
+                                {key === 'submit' && done ? done.title : t(`apply.form.fee.how.${key}`)}
+                            </span>
                             <span className="text-sm text-text-muted">
-                                {t(`apply.form.fee.how.${key}Lead`, { amount: amount(payment.amount) })}
+                                {key === 'submit' && done
+                                    ? done.lead
+                                    : t(`apply.form.fee.how.${key}Lead`, { amount: amount(payment.amount) })}
                             </span>
                         </li>
                     ))}
@@ -301,7 +334,7 @@ export function WaitingForPhone({ application, minutes }: { application: Applica
                 <Button
                     loading={cancelling}
                     onClick={() =>
-                        router.delete(`/apply/applications/${application.id}/payment`, {
+                        router.delete(cancel, {
                             preserveScroll: true,
                             onStart: () => setCancelling(true),
                             onFinish: () => setCancelling(false),

@@ -620,7 +620,6 @@
             "payNow": "Pay now · acceptance",
             "acceptPay": "Accept and pay {amount}",
             "accept": "Accept my place",
-            "acceptSoon": "Accepting online opens soon. We'll text you when it does, well before the deadline.",
             "waitlisted": {
                 "title": "You're on the waiting list",
                 "lead": "{programme} is full for now. If a place frees up, it goes to the next person on the list.",
@@ -643,7 +642,111 @@
                 "final": "Admission decisions can't be appealed. If something on your application is wrong, for example a grade recorded incorrectly, contact admissions and we will check it.",
                 "choices": "Your choices"
             },
-            "receipt": "Application fee receipt"
+            "receipt": "Application fee receipt",
+            "offer": {
+                "accepted": "View my confirmed place",
+                "declined": "View declined offer",
+                "lapsed": "View ended offer"
+            }
+        },
+        "offer": {
+            "titles": {
+                "accept": "Accept your offer",
+                "pay": "Pay the acceptance fee",
+                "accepted": "Your place is confirmed",
+                "declined": "You declined your offer",
+                "lapsed": "Your offer has ended"
+            },
+            "pills": {
+                "admitted": "Admitted",
+                "unpaid": "Not yet paid",
+                "confirmed": "Place confirmed",
+                "declined": "Declined",
+                "lapsed": "Lapsed"
+            },
+            "decline": "Decline offer",
+            "letterPdf": "Offer letter (PDF)",
+            "back": "Back to my application",
+            "lastDay": "Last day to accept",
+            "dayLeft": "1 day left",
+            "daysLeft": "{count} days left",
+            "deadline": "{date}, 23:59",
+            "facts": {
+                "faculty": "Faculty"
+            },
+            "means": {
+                "title": "What accepting means",
+                "place": "You keep your place in {programme} for {year}.",
+                "one": "You can hold only one place. Accepting closes your other choices.",
+                "fee": "You pay the {amount} acceptance fee now. It counts towards your first-year fees.",
+                "originals": "You bring your original documents to matriculation so the registry can check them."
+            },
+            "fees": {
+                "title": "Fees for {year}",
+                "acceptance": "Acceptance fee",
+                "now": "Due now, to accept",
+                "none": "There is no acceptance fee for this intake.",
+                "rest": "Tuition and other fees are billed after matriculation. You'll see them on your statement."
+            },
+            "agree": "I accept this place for {year} and confirm the information on my application is true.",
+            "nextPay": "Next, approve the payment on your phone.",
+            "nextFree": "Your place is confirmed straight away.",
+            "pay": {
+                "title": "Pay the acceptance fee",
+                "lead": "We send a payment request to your phone. Your place is confirmed as soon as you approve it.",
+                "back": "Back to my offer",
+                "doneTitle": "Your place is confirmed",
+                "doneLead": "As soon as the payment lands, your place is yours.",
+                "amount": "Amount",
+                "for": "For",
+                "programme": "Programme",
+                "offer": "Offer"
+            },
+            "paid": "Paid",
+            "receipt": "Receipt",
+            "transaction": "{channel} transaction",
+            "paidFrom": "Paid from",
+            "paidOn": "Paid on",
+            "welcome": "Welcome to {institution}, {name}",
+            "welcomePaid": "We received your {amount} acceptance fee. Your place in {programme} for {year} is confirmed.",
+            "welcomeFree": "Your place in {programme} for {year} is confirmed.",
+            "matriculation": {
+                "title": "Next: matriculation",
+                "originals": "Bring your original certificates and ID to the registry.",
+                "photo": "Have your student photo taken for your ID card.",
+                "medical": "Complete the medical check at the university health centre.",
+                "account": "We'll text you when matriculation opens, with the dates for your faculty."
+            },
+            "declined": {
+                "title": "You declined your place",
+                "lead": "Your place in {programme} goes to the next person on the waiting list.",
+                "yours": "Your offer",
+                "on": "Declined on",
+                "reason": "Your reason",
+                "charged": "Charged",
+                "none": "Nothing",
+                "changed": "Changed your mind?",
+                "changedLead": "A declined offer can't be taken back. If you think this was a mistake, contact admissions."
+            },
+            "lapsed": {
+                "title": "Your offer ended on {date}",
+                "lead": "The {amount} acceptance fee wasn't paid by the deadline, so the place went to the next person on the waiting list.",
+                "leadFree": "The offer wasn't accepted by the deadline, so the place went to the next person on the waiting list.",
+                "what": "What this means",
+                "paid": "If you paid and the money left your account, contact admissions with your transaction number.",
+                "again": "You can apply again in a later intake."
+            },
+            "declineDialog": {
+                "title": "Decline your place?",
+                "undo": "You can't undo this.",
+                "next": "Your place goes to the next person on the waiting list.",
+                "charge": "Nothing is charged.",
+                "why": "Why are you declining?",
+                "optional": "Optional",
+                "placeholder": "For example, I'm going to another university",
+                "confirm": "Decline my place",
+                "keep": "Keep my offer"
+            }
         }
     },
     "status": {

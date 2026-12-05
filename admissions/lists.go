@@ -185,8 +185,8 @@ func SendList(r *web.Request, intakeID, facultyID int64, comment *string) (model
 
 // SyncList keeps an admission list in step with its approval request. When
 // the Dean approves it, every application on it takes its decision as its
-// outcome, which the applicant then sees, and the document copies kept for
-// comparison go.
+// outcome, which the applicant then sees, admitted applicants get their
+// offer, and the document copies kept for comparison go.
 func SyncList(ctx context.Context, e events.ApprovalChanged) error {
 	status := map[models.ApprovalStatus]models.AdmissionListStatus{
 		models.ApprovalPending:  models.AdmissionListPending,
@@ -235,15 +235,29 @@ func publish(ctx context.Context, listID int64) error {
 		return err
 	}
 	var earlier []int64
+	var admitted []models.Application
 	for _, application := range applications {
 		if err := model.Update(ctx, &application, db.Values{"status": outcomes[*application.Decision]}); err != nil {
 			return err
+		}
+		if outcomes[*application.Decision] == models.ApplicationAdmitted {
+			application.Status = models.ApplicationAdmitted
+			admitted = append(admitted, application)
 		}
 		released, err := releaseEarlierCopies(ctx, application.ID)
 		if err != nil {
 			return err
 		}
 		earlier = append(earlier, released...)
+	}
+	if len(admitted) > 0 {
+		list, err := model.Query[models.AdmissionList]().With("intake").WhereEq("id", listID).Sole(ctx)
+		if err != nil {
+			return err
+		}
+		if err := makeOffers(ctx, *list.Intake, admitted); err != nil {
+			return err
+		}
 	}
 	if len(earlier) == 0 {
 		return nil

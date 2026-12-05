@@ -22,6 +22,7 @@ type Outcome struct {
 	Rank        int16                    `json:"rank"`
 	Note        string                   `json:"note"`
 	Letter      *models.DecisionLetter   `json:"letter"`
+	Offer       *models.Offer            `json:"offer"`
 }
 
 // OutcomeOf is the application's published decision. Applications without
@@ -54,6 +55,11 @@ func OutcomeOf(ctx context.Context, application models.Application) (Outcome, er
 	if err == nil {
 		outcome.Letter = &letter
 	} else if !db.IsNotFound(err) {
+		return Outcome{}, err
+	}
+
+	outcome.Offer, err = OfferOf(ctx, application.ID)
+	if err != nil {
 		return Outcome{}, err
 	}
 

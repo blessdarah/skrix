@@ -53,8 +53,8 @@ func CheckAmount(amount, left int64) error {
 }
 
 // Left is what the user still owes, less the payments already waiting to
-// settle, so two payments can't both cover the same amount. Application fee
-// prompts are left out: the fee is charged only once it is paid.
+// settle, so two payments can't both cover the same amount. Application and
+// acceptance fee prompts are left out: those fees are charged only once paid.
 func Left(ctx context.Context, userID int64) (int64, error) {
 	balance, err := ledger.Balance(ctx, userID)
 	if err != nil {
@@ -64,7 +64,8 @@ func Left(ctx context.Context, userID int64) (int64, error) {
 		Total int64 `db:"total"`
 	}
 	rows, err := db.Select[sum](ctx, `select coalesce(sum(amount), 0)::bigint as total from payments
-		where user_id = ? and status = ? and not exists (select 1 from applications a where a.fee_payment_id = payments.id)`,
+		where user_id = ? and status = ? and not exists (select 1 from applications a where a.fee_payment_id = payments.id)
+		and not exists (select 1 from offers o where o.payment_id = payments.id)`,
 		userID, models.PaymentPending)
 	if err != nil || len(rows) == 0 {
 		return balance, err
