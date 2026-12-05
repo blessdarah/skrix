@@ -7,7 +7,7 @@ import { Card, StatusPill, WithdrawDialog } from '@/components/ApplicationStatus
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
 import { useAmount, useDay } from '@/components/Fees';
-import { formatPhone, useWhen } from '@/components/Payments';
+import { formatPhone, type Payment, useWhen } from '@/components/Payments';
 import { ApplicantLayout } from '@/layouts/ApplicantLayout';
 import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
@@ -22,6 +22,18 @@ interface Programme {
     department?: { faculty?: { name: string; name_fr: string | null } };
 }
 
+export interface Offer {
+    id: number;
+    kind: 'place' | 'waitlist';
+    status: 'pending' | 'accepted' | 'declined' | 'lapsed';
+    expires_at: string;
+    payment: Payment | null;
+    accepted_at: string | null;
+    declined_at: string | null;
+    decline_reason: string | null;
+    lapsed_at: string | null;
+}
+
 export interface Outcome {
     status: 'admitted' | 'waitlisted' | 'not_admitted';
     published_at: string | null;
@@ -29,6 +41,7 @@ export interface Outcome {
     rank: number;
     note: string;
     letter: { kind: string; reference: string; sent_at: string } | null;
+    offer: Offer | null;
 }
 
 interface Props {
@@ -289,11 +302,19 @@ function Admitted({ application, applicant, outcome, today }: Section) {
                             <span className="font-semibold tabular-nums">{amount(fee)}</span>
                         </div>
                     )}
-                    <Button variant="primary" disabled title={t('common.comingSoon')}>
-                        {fee > 0 ? t('apply.decision.acceptPay', { amount: amount(fee) }) : t('apply.decision.accept')}
-                    </Button>
+                    {outcome.offer && (
+                        <Button
+                            variant={outcome.offer.status === 'pending' ? 'primary' : undefined}
+                            href={`/apply/applications/${application.id}/offer`}
+                        >
+                            {outcome.offer.status !== 'pending'
+                                ? t(`apply.decision.offer.${outcome.offer.status}`)
+                                : fee > 0
+                                  ? t('apply.decision.acceptPay', { amount: amount(fee) })
+                                  : t('apply.decision.accept')}
+                        </Button>
+                    )}
                     <LetterLink application={application} outcome={outcome} />
-                    <p className="text-sm text-text-muted">{t('apply.decision.acceptSoon')}</p>
                 </section>
             }
         />

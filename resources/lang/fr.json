@@ -620,7 +620,6 @@
             "payNow": "À payer · acceptation",
             "acceptPay": "Accepter et payer {amount}",
             "accept": "Accepter ma place",
-            "acceptSoon": "L'acceptation en ligne ouvre bientôt. Nous vous enverrons un SMS dès l'ouverture, bien avant la date limite.",
             "waitlisted": {
                 "title": "Vous êtes sur la liste d'attente",
                 "lead": "{programme} est complet pour le moment. Si une place se libère, elle va à la personne suivante sur la liste.",
@@ -643,7 +642,111 @@
                 "final": "Les décisions d'admission ne peuvent pas faire l'objet d'un recours. Si une information de votre dossier est erronée, par exemple une note mal saisie, contactez le service des admissions et nous vérifierons.",
                 "choices": "Vos choix"
             },
-            "receipt": "Reçu des frais de candidature"
+            "receipt": "Reçu des frais de candidature",
+            "offer": {
+                "accepted": "Voir ma place confirmée",
+                "declined": "Voir l'offre refusée",
+                "lapsed": "Voir l'offre expirée"
+            }
+        },
+        "offer": {
+            "titles": {
+                "accept": "Acceptez votre offre",
+                "pay": "Payez les frais d'acceptation",
+                "accepted": "Votre place est confirmée",
+                "declined": "Vous avez refusé votre offre",
+                "lapsed": "Votre offre a expiré"
+            },
+            "pills": {
+                "admitted": "Admis",
+                "unpaid": "Non payé",
+                "confirmed": "Place confirmée",
+                "declined": "Refusée",
+                "lapsed": "Expirée"
+            },
+            "decline": "Refuser l'offre",
+            "letterPdf": "Lettre d'admission (PDF)",
+            "back": "Retour à ma candidature",
+            "lastDay": "Dernier jour pour accepter",
+            "dayLeft": "1 jour restant",
+            "daysLeft": "{count} jours restants",
+            "deadline": "{date}, 23 h 59",
+            "facts": {
+                "faculty": "Faculté"
+            },
+            "means": {
+                "title": "Ce qu'implique l'acceptation",
+                "place": "Vous gardez votre place en {programme} pour {year}.",
+                "one": "Vous ne pouvez garder qu'une seule place. Accepter clôt vos autres choix.",
+                "fee": "Vous payez maintenant les frais d'acceptation de {amount}. Ils comptent dans vos frais de première année.",
+                "originals": "Vous apportez vos documents originaux à l'inscription pour vérification par la scolarité."
+            },
+            "fees": {
+                "title": "Frais pour {year}",
+                "acceptance": "Frais d'acceptation",
+                "now": "À payer maintenant, pour accepter",
+                "none": "Cette session n'a pas de frais d'acceptation.",
+                "rest": "Les frais de scolarité et autres frais sont facturés après l'inscription. Ils apparaîtront sur votre relevé."
+            },
+            "agree": "J'accepte cette place pour {year} et confirme que les informations de ma candidature sont exactes.",
+            "nextPay": "Ensuite, approuvez le paiement sur votre téléphone.",
+            "nextFree": "Votre place est confirmée immédiatement.",
+            "pay": {
+                "title": "Payez les frais d'acceptation",
+                "lead": "Nous envoyons une demande de paiement sur votre téléphone. Votre place est confirmée dès que vous l'approuvez.",
+                "back": "Retour à mon offre",
+                "doneTitle": "Votre place est confirmée",
+                "doneLead": "Dès que le paiement arrive, la place est à vous.",
+                "amount": "Montant",
+                "for": "Objet",
+                "programme": "Filière",
+                "offer": "Offre"
+            },
+            "paid": "Payé",
+            "receipt": "Reçu",
+            "transaction": "Transaction {channel}",
+            "paidFrom": "Payé depuis",
+            "paidOn": "Payé le",
+            "welcome": "Bienvenue à {institution}, {name}",
+            "welcomePaid": "Nous avons reçu vos frais d'acceptation de {amount}. Votre place en {programme} pour {year} est confirmée.",
+            "welcomeFree": "Votre place en {programme} pour {year} est confirmée.",
+            "matriculation": {
+                "title": "Prochaine étape : l'inscription",
+                "originals": "Apportez vos diplômes originaux et votre pièce d'identité à la scolarité.",
+                "photo": "Faites prendre votre photo pour votre carte d'étudiant.",
+                "medical": "Passez la visite médicale au centre de santé universitaire.",
+                "account": "Nous vous enverrons un SMS à l'ouverture des inscriptions, avec les dates de votre faculté."
+            },
+            "declined": {
+                "title": "Vous avez refusé votre place",
+                "lead": "Votre place en {programme} revient à la personne suivante sur la liste d'attente.",
+                "yours": "Votre offre",
+                "on": "Refusée le",
+                "reason": "Votre motif",
+                "charged": "Facturé",
+                "none": "Rien",
+                "changed": "Vous avez changé d'avis ?",
+                "changedLead": "Une offre refusée ne peut pas être reprise. Si vous pensez qu'il s'agit d'une erreur, contactez le service des admissions."
+            },
+            "lapsed": {
+                "title": "Votre offre a expiré le {date}",
+                "lead": "Les frais d'acceptation de {amount} n'ont pas été payés à temps : la place est revenue à la personne suivante sur la liste d'attente.",
+                "leadFree": "L'offre n'a pas été acceptée à temps : la place est revenue à la personne suivante sur la liste d'attente.",
+                "what": "Ce que cela signifie",
+                "paid": "Si vous avez payé et que l'argent a quitté votre compte, contactez les admissions avec votre numéro de transaction.",
+                "again": "Vous pouvez candidater de nouveau lors d'une prochaine session."
+            },
+            "declineDialog": {
+                "title": "Refuser votre place ?",
+                "undo": "Vous ne pourrez pas revenir en arrière.",
+                "next": "Votre place revient à la personne suivante sur la liste d'attente.",
+                "charge": "Rien n'est facturé.",
+                "why": "Pourquoi refusez-vous ?",
+                "optional": "Facultatif",
+                "placeholder": "Par exemple, je rejoins une autre université",
+                "confirm": "Refuser ma place",
+                "keep": "Garder mon offre"
+            }
         }
     },
     "status": {

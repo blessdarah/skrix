@@ -28,6 +28,7 @@ import (
 	"app/handlers/applicationexams"
 	"app/handlers/applicationletterpdfs"
 	"app/handlers/applicationletters"
+	"app/handlers/applicationoffers"
 	"app/handlers/applicationpayments"
 	"app/handlers/applicationpersonal"
 	"app/handlers/applications"
@@ -66,6 +67,9 @@ import (
 	"app/handlers/intakes"
 	"app/handlers/language"
 	"app/handlers/letterverifications"
+	"app/handlers/offeracceptances"
+	"app/handlers/offerdeclines"
+	"app/handlers/offerpayments"
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
 	"app/handlers/scholarshipawards"
@@ -230,6 +234,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/{application}/decision", applicationdecisions.Show).Name("decision.show")
 			route.Get("/{application}/letter", applicationletters.Show).Name("letter.show")
 			route.Get("/{application}/letter/pdf", applicationletterpdfs.Show).Name("letter.pdf")
+			route.Get("/{application}/offer", applicationoffers.Show).Name("offer.show")
+			route.Post("/{application}/offer/payment", offerpayments.Store).Name("offer.payment.store")
+			route.Delete("/{application}/offer/payment", offerpayments.Destroy).Name("offer.payment.destroy")
+			route.Post("/{application}/offer/acceptance", offeracceptances.Store).Name("offer.acceptance.store")
+			route.Post("/{application}/offer/decline", offerdeclines.Store).Name("offer.decline.store")
 		})
 
 		route.Prefix("/student").Name("student.").Group(func(route *routing.Router) {

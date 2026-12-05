@@ -7,5 +7,6 @@ var All = []laravel.Command{
 	&ExpireRoles{},
 	&SweepHolds{},
 	&CloseIntakes{},
+	&LapseOffers{},
 	&CheckPayments{},
 }
