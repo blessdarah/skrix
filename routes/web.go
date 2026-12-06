@@ -39,6 +39,8 @@ import (
 	"app/handlers/bankslipdecisions"
 	"app/handlers/bankslips"
 	"app/handlers/campuses"
+	"app/handlers/correctionapprovals"
+	"app/handlers/correctionreturns"
 	"app/handlers/courseimportchecks"
 	"app/handlers/courseimports"
 	"app/handlers/courses"
@@ -79,6 +81,7 @@ import (
 	"app/handlers/programmeoptions"
 	"app/handlers/programmes"
 	"app/handlers/requestanswers"
+	"app/handlers/requestcorrections"
 	"app/handlers/scholarshipawards"
 	"app/handlers/scholarshipnominationdecisions"
 	"app/handlers/scholarshipnominations"
@@ -230,6 +233,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/requests", admissionrequests.Index).Name("requests.index")
 			route.Get("/requests/{request}", admissionrequests.Show).Name("requests.show")
 			route.Post("/requests/{request}/answers", requestanswers.Store).Name("request-answers.store")
+			route.Post("/requests/{request}/corrections", requestcorrections.Store).Name("request-corrections.store")
+			route.Post("/requests/{request}/correction-approvals", correctionapprovals.Store).Name("correction-approvals.store")
+			route.Post("/requests/{request}/correction-returns", correctionreturns.Store).Name("correction-returns.store")
 		})
 
 		route.Prefix("/apply/applications").Name("apply.applications.").Middleware(access.Applicant{}).Group(func(route *routing.Router) {

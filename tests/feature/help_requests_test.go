@@ -158,3 +158,102 @@ func TestRequestsStayWithTheirApplicantAndTheRolesFaculty(t *testing.T) {
 	client.ActingAs(&lecturer).Get(helpInbox).AssertForbidden()
 	client.ActingAs(&f.applicant).Get(detail).AssertForbidden()
 }
+
+func TestNameCorrectionsChangeTheRecordOnlyOnceASecondOfficerApproves(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	sent := notificationtest.New(client)
+	f := admitted(t, client, 0)
+	second, _ := staffWith(t, client, "registrar", models.ScopeUniversity, nil)
+	was, corrected := f.applicant.Name, f.applicant.Name+" Bih"
+	client.ActingAs(&f.applicant).Upload("/apply/requests", map[string][]string{
+		"application": {itoa(f.application.ID)}, "kind": {"correction"}, "field": {"name"}, "requested_value": {corrected},
+	}, scan("birth.pdf")).AssertRedirectContains("/apply/requests/")
+	request := requestOf(t, client, f.applicant.ID)
+	page := helpInbox + "/" + itoa(request.ID)
+	applicantPage := "/apply/requests/" + itoa(request.ID)
+	name := func() string {
+		t.Helper()
+		user, err := model.Find[models.User](client.Context(), f.applicant.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return user.Name
+	}
+
+	officer := client.ActingAs(&f.registrar)
+	officer.Get(page).AssertProp("correction.can_send", true).AssertProp("correction.approvers.0", second.Name)
+	officer.PostJSON(page+"/corrections", map[string]any{}).AssertInvalid("checked", "record_note")
+	note := `A Level slip shows "Bi"; birth certificate shows "Bih". Same person.`
+	officer.PostJSON(page+"/corrections", map[string]any{"checked": true, "record_note": note}).AssertRedirect(page)
+
+	request = requestOf(t, client, f.applicant.ID)
+	if request.Status != models.HelpAwaiting || request.CheckedByID == nil || *request.CheckedByID != f.registrar.ID ||
+		request.ApprovalRequestID == nil || name() != was {
+		t.Fatalf("request = %+v, name = %q, want it waiting for approval with the record unchanged", request, name())
+	}
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "help_request.sent_for_approval", "subject_id": request.ID})
+	client.ActingAs(&f.applicant).Get(applicantPage).AssertProp("request.status", "in_review").AssertProp("request.record_note", nil)
+	sent.AssertSentTimes[admissions.RequestNotice](1)
+
+	officer.Get(page).AssertProp("correction.own_correction", true).AssertProp("correction.can_decide", false)
+	officer.PostJSON(page+"/correction-approvals", map[string]any{}).AssertForbidden()
+	officer.PostJSON(helpInbox+"/"+itoa(request.ID)+"/answers", map[string]any{"body": "Done", "status": "resolved"}).AssertForbidden()
+	if name() != was {
+		t.Fatal("the officer who checked the documents approved their own correction")
+	}
+
+	approver := client.ActingAs(&second)
+	approver.Get(page).AssertProp("correction.can_decide", true).AssertProp("correction.checked_by", f.registrar.Name)
+	approver.PostJSON(page+"/correction-returns", map[string]any{}).AssertInvalid("comment")
+	approver.PostJSON(page+"/correction-returns", map[string]any{"comment": "Attach the A Level slip too."}).AssertRedirect(page)
+	if request = requestOf(t, client, f.applicant.ID); request.Status != models.HelpInReview || name() != was {
+		t.Fatalf("request = %+v, want it back with the officer and the record unchanged", request)
+	}
+	client.AssertDatabaseHas("help_messages", db.Values{"help_request_id": request.ID, "event": "sent_back", "body": "Attach the A Level slip too.", "internal": true})
+
+	officer.PostJSON(page+"/corrections", map[string]any{"checked": true, "record_note": note}).AssertRedirect(page)
+	approver.PostJSON(page+"/correction-approvals", map[string]any{}).AssertRedirect(page)
+	request = requestOf(t, client, f.applicant.ID)
+	if request.Status != models.HelpResolved || request.CorrectedAt == nil || request.ResolvedAt == nil || name() != corrected {
+		t.Fatalf("request = %+v, name = %q, want the record corrected and the request resolved", request, name())
+	}
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "help_request.corrected", "subject_id": request.ID, "actor_id": second.ID})
+	client.AssertDatabaseHas("audit_events", db.Values{"action": "application.corrected", "subject_id": f.application.ID})
+	sent.AssertSentTimes[admissions.RequestNotice](2)
+	renamed, err := model.Find[models.User](client.Context(), f.applicant.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sent.AssertSentTo(&renamed, func(s notificationtest.Sent[admissions.RequestNotice]) bool {
+		return s.Notification.Status == models.HelpCorrected
+	})
+	client.ActingAs(&f.applicant).Get(applicantPage).AssertProp("request.status", "resolved")
+	approver.PostJSON(page+"/correction-approvals", map[string]any{}).AssertForbidden()
+}
+
+func TestADateOfBirthCorrectionApprovedFromTheInboxUpdatesTheApplication(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	notificationtest.New(client)
+	f := admitted(t, client, 0)
+	second, _ := staffWith(t, client, "registrar", models.ScopeUniversity, nil)
+	client.ActingAs(&f.applicant).Upload("/apply/requests", map[string][]string{
+		"application": {itoa(f.application.ID)}, "kind": {"correction"}, "field": {"date_of_birth"}, "requested_value": {"2006-03-14"},
+	}, scan("birth.pdf")).AssertRedirectContains("/apply/requests/")
+	request := requestOf(t, client, f.applicant.ID)
+	page := helpInbox + "/" + itoa(request.ID)
+
+	client.ActingAs(&f.registrar).PostJSON(page+"/corrections", map[string]any{"checked": true, "record_note": "Birth certificate reads 14 March 2006."}).AssertRedirect(page)
+	request = requestOf(t, client, f.applicant.ID)
+	client.ActingAs(&second).Post("/staff/inbox/"+itoa(*request.ApprovalRequestID)+"/approval", nil).AssertRedirect("/staff/inbox")
+
+	application, err := model.Find[models.Application](client.Context(), f.application.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if application.DateOfBirth == nil || application.DateOfBirth.String() != "2006-03-14" {
+		t.Fatalf("date of birth = %v, want the approved correction", application.DateOfBirth)
+	}
+	if request = requestOf(t, client, f.applicant.ID); request.Status != models.HelpResolved {
+		t.Fatalf("request = %+v, want it resolved once approved", request)
+	}
+}

@@ -38,6 +38,7 @@ func Index(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
+		admissions.AsApplicantSees(&request)
 		summaries[i] = Summary{HelpRequest: request}
 		for j := len(thread) - 1; j >= 0; j-- {
 			if thread[j].Body != nil {
@@ -151,6 +152,7 @@ func Show(r *web.Request) *web.Response {
 		handler = &request.AssignedTo.Name
 		request.AssignedTo = nil
 	}
+	admissions.AsApplicantSees(&request)
 
 	return inertia.Render("Apply/Request", inertia.Props{
 		"request": request, "handler": handler, "thread": thread, "phone": models.CurrentUser(r).Phone,

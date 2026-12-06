@@ -2536,14 +2536,18 @@
             "replied": "Reply sent",
             "repliedStaff": "Applicant replied",
             "resolved": "Resolved",
-            "newStaff": "New"
+            "newStaff": "New",
+            "awaiting_approval": "Awaiting approval"
         },
         "events": {
             "new": "Sent",
             "in_review": "In review · {name} picked it up",
             "needs_info": "Need more info · SMS sent",
             "replied": "Applicant replied",
-            "resolved": "Resolved · SMS sent"
+            "resolved": "Resolved · SMS sent",
+            "awaiting_approval": "Sent for approval by {name}",
+            "corrected": "Record corrected · SMS sent",
+            "sent_back": "Correction sent back by {name}"
         },
         "history": {
             "sent": "Sent",
@@ -2661,7 +2665,58 @@
         "change": "Requested change",
         "onRecord": "Record now",
         "asked": "Applicant asks for",
-        "changeNote": "Check the evidence attached. Changing the record itself comes with correction approvals.",
-        "hiddenNotesOne": "1 internal note · visible to Admissions only"
+        "changeNote": "Check the evidence, then review the correction to send it for approval.",
+        "hiddenNotesOne": "1 internal note · visible to Admissions only",
+        "correction": {
+            "review": "Review correction",
+            "approve": "Review approval",
+            "reviewTitle": "Review {field} correction",
+            "approveTitle": "Approve {field} correction",
+            "fields": {
+                "name": "name",
+                "date_of_birth": "date of birth"
+            },
+            "onRecord": "On record now",
+            "correctTo": "Correct to",
+            "sources": "Check against documents",
+            "withRequest": "Sent with this request",
+            "applicationDocument": "On the application",
+            "open": "Open",
+            "noSources": "No documents to compare yet.",
+            "checked": "I checked the documents against the request. Same person.",
+            "recordNote": "Note added to the record",
+            "recordNoteHint": "Kept with the change on the record and in the audit log. The applicant doesn't see it.",
+            "secondTitle": "Needs a second approver",
+            "secondLead": "You checked the documents, so someone else approves. When they do, the record changes everywhere.",
+            "goesTo": "Goes to the Registrar: {names}",
+            "noApprover": "No other Registrar can approve it yet. It waits in the Inbox until one is appointed.",
+            "applicantSeesReview": "Applicant sees \"In review\" until approved",
+            "send": "Send for approval",
+            "checkedBy": "Documents checked by {name} · {date}",
+            "writtenBy": "Written by {name}.",
+            "dutiesTitle": "Separation of duties",
+            "dutiesLead": "{name} checked the documents, so they can't approve their own correction. You approve as second officer; both names go on the audit log.",
+            "ownTitle": "You can't approve your own correction",
+            "ownLead": "You checked the documents on this request. Name and date-of-birth changes need a second officer or the Registrar.",
+            "waitingTitle": "Waiting for the Registrar",
+            "waitingLead": "Nothing on the record changes until they approve it.",
+            "nothingChanged": "Nothing has changed on the record",
+            "changesOnApproval": "The record changes on approval · SMS to applicant",
+            "approveButton": "Approve correction",
+            "sendBack": "Send back",
+            "sendBackReason": "What should the officer check again?",
+            "sendBackButton": "Send back to officer",
+            "banner": "Waiting for approval · sent by {name} on {date}",
+            "changedTitle": "What changed",
+            "changedField": "{field}: {was} → {now}",
+            "checkedApproved": "Checked by {checked} · approved by {approved}",
+            "sentFlash": "Sent for approval. The record changes once the Registrar approves.",
+            "approvedFlash": "Correction approved. The record is updated and the applicant has been told.",
+            "sentBackFlash": "Sent back to the officer. The record is unchanged.",
+            "fieldLabels": {
+                "name": "Name",
+                "date_of_birth": "Date of birth"
+            }
+        }
     }
 }

@@ -8,7 +8,8 @@ import { cn } from '@/lib/cn';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
 export type HelpKind = 'correction' | 'payment' | 'document' | 'other';
-export type HelpStatus = 'new' | 'in_review' | 'needs_info' | 'replied' | 'resolved';
+export type HelpStatus = 'new' | 'in_review' | 'needs_info' | 'replied' | 'awaiting_approval' | 'resolved';
+export type HelpEvent = HelpStatus | 'corrected' | 'sent_back';
 
 export interface HelpRequest {
     id: number;
@@ -23,6 +24,8 @@ export interface HelpRequest {
     reply_by: string;
     info_due_on: string | null;
     resolved_at: string | null;
+    corrected_at?: string | null;
+    record_note?: string | null;
     created_at: string;
 }
 
@@ -33,7 +36,7 @@ export interface Message {
     internal: boolean;
     body: string | null;
     file: { name: string; size: number; url: string } | null;
-    event: HelpStatus | null;
+    event: HelpEvent | null;
     created_at: string;
 }
 
@@ -49,6 +52,7 @@ const tones: Record<HelpStatus, string> = {
     in_review: 'bg-sand-100 text-text-muted',
     needs_info: 'bg-amber-50 text-amber-700',
     replied: 'bg-violet-50 text-violet-700',
+    awaiting_approval: 'bg-amber-50 text-amber-700',
     resolved: 'bg-leaf-50 text-leaf-700',
 };
 
@@ -126,7 +130,13 @@ export function Thread({
                 const event = message.event && (
                     <li key={`${message.id}-event`} className="flex items-center gap-3 text-xs text-text-subtle">
                         <span className="h-px grow bg-border" aria-hidden />
-                        <span className={cn(message.event === 'needs_info' && 'font-semibold text-amber-700')}>
+                        <span
+                            className={cn(
+                                (message.event === 'needs_info' || message.event === 'awaiting_approval') &&
+                                    'font-semibold text-amber-700',
+                                message.event === 'corrected' && 'font-semibold text-leaf-700',
+                            )}
+                        >
                             {t(`help.events.${message.event}` as TranslationKey, { name: message.author })} ·{' '}
                             {when(message.created_at)}
                         </span>

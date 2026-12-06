@@ -2536,14 +2536,18 @@
             "replied": "Réponse envoyée",
             "repliedStaff": "Le candidat a répondu",
             "resolved": "Résolue",
-            "newStaff": "Nouvelle"
+            "newStaff": "Nouvelle",
+            "awaiting_approval": "En attente d'approbation"
         },
         "events": {
             "new": "Envoyée",
             "in_review": "En cours d'examen · prise en charge par {name}",
             "needs_info": "Informations demandées · SMS envoyé",
             "replied": "Le candidat a répondu",
-            "resolved": "Résolue · SMS envoyé"
+            "resolved": "Résolue · SMS envoyé",
+            "awaiting_approval": "Envoyée pour approbation par {name}",
+            "corrected": "Dossier corrigé · SMS envoyé",
+            "sent_back": "Correction renvoyée par {name}"
         },
         "history": {
             "sent": "Envoyée",
@@ -2661,7 +2665,58 @@
         "change": "Modification demandée",
         "onRecord": "Dossier actuel",
         "asked": "Le candidat demande",
-        "changeNote": "Vérifiez la pièce jointe. La modification du dossier lui-même viendra avec les approbations de correction.",
-        "hiddenNotesOne": "1 note interne · visible des Admissions seulement"
+        "changeNote": "Vérifiez les pièces, puis examinez la correction pour l'envoyer en approbation.",
+        "hiddenNotesOne": "1 note interne · visible des Admissions seulement",
+        "correction": {
+            "review": "Examiner la correction",
+            "approve": "Examiner l'approbation",
+            "reviewTitle": "Examiner la correction · {field}",
+            "approveTitle": "Approuver la correction · {field}",
+            "fields": {
+                "name": "nom",
+                "date_of_birth": "date de naissance"
+            },
+            "onRecord": "Au dossier",
+            "correctTo": "Corriger en",
+            "sources": "Comparer aux documents",
+            "withRequest": "Envoyé avec cette demande",
+            "applicationDocument": "Dans la candidature",
+            "open": "Ouvrir",
+            "noSources": "Aucun document à comparer pour l'instant.",
+            "checked": "J'ai comparé les documents à la demande. C'est la même personne.",
+            "recordNote": "Note ajoutée au dossier",
+            "recordNoteHint": "Conservée avec la modification au dossier et dans le journal d'audit. Le candidat ne la voit pas.",
+            "secondTitle": "Un second approbateur est nécessaire",
+            "secondLead": "Vous avez vérifié les documents, donc une autre personne approuve. Dès son approbation, le dossier change partout.",
+            "goesTo": "Envoyée au Registraire : {names}",
+            "noApprover": "Aucun autre Registraire ne peut encore l'approuver. Elle attend dans la boîte de réception jusqu'à une nomination.",
+            "applicantSeesReview": "Le candidat voit « En cours d'examen » jusqu'à l'approbation",
+            "send": "Envoyer pour approbation",
+            "checkedBy": "Documents vérifiés par {name} · {date}",
+            "writtenBy": "Rédigée par {name}.",
+            "dutiesTitle": "Séparation des tâches",
+            "dutiesLead": "{name} a vérifié les documents et ne peut donc pas approuver sa propre correction. Vous approuvez en tant que second agent ; les deux noms figurent au journal d'audit.",
+            "ownTitle": "Vous ne pouvez pas approuver votre propre correction",
+            "ownLead": "Vous avez vérifié les documents de cette demande. Les modifications du nom et de la date de naissance exigent un second agent ou le Registraire.",
+            "waitingTitle": "En attente du Registraire",
+            "waitingLead": "Rien ne change au dossier avant son approbation.",
+            "nothingChanged": "Rien n'a changé au dossier",
+            "changesOnApproval": "Le dossier change à l'approbation · SMS au candidat",
+            "approveButton": "Approuver la correction",
+            "sendBack": "Renvoyer",
+            "sendBackReason": "Que doit revérifier l'agent ?",
+            "sendBackButton": "Renvoyer à l'agent",
+            "banner": "En attente d'approbation · envoyée par {name} le {date}",
+            "changedTitle": "Ce qui a changé",
+            "changedField": "{field} : {was} → {now}",
+            "checkedApproved": "Vérifiée par {checked} · approuvée par {approved}",
+            "sentFlash": "Envoyée pour approbation. Le dossier change dès que le Registraire approuve.",
+            "approvedFlash": "Correction approuvée. Le dossier est à jour et le candidat a été prévenu.",
+            "sentBackFlash": "Renvoyée à l'agent. Le dossier est inchangé.",
+            "fieldLabels": {
+                "name": "Nom",
+                "date_of_birth": "Date de naissance"
+            }
+        }
     }
 }
