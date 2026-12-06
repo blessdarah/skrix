@@ -1,12 +1,12 @@
-import { Head, router, usePage } from '@inertiajs/react';
-import { CalendarDays, Check, CircleAlert, FileUser, Lock, Plus, Trash2 } from 'lucide-react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { CalendarDays, Check, CircleAlert, Clock, FileUser, Lock, Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
 import { Modal } from '@/components/Drawer';
 import { useAmount, useDay } from '@/components/Fees';
-import { Field, TextInput } from '@/components/Field';
+import { Field, TextArea, TextInput } from '@/components/Field';
 import {
     type CatalogueProgramme,
     type Intake as IntakeRecord,
@@ -41,6 +41,15 @@ interface Props {
     routes: Route[];
     today: string;
     canManage: boolean;
+    deans: Record<string, string>;
+    capAsks: Record<string, CapAsk>;
+}
+
+interface CapAsk {
+    programme_id: number;
+    requested_cap: number;
+    status: 'pending' | 'returned';
+    comment: string | null;
 }
 
 interface Choice {
@@ -63,7 +72,17 @@ const dateLabels: Record<DateField, TranslationKey> = {
 
 const iso = (value: string | null) => (value ? value.slice(0, 10) : '');
 
-export default function Intake({ intake, catalogue, window, problems, routes, today, canManage }: Props) {
+export default function Intake({
+    intake,
+    catalogue,
+    window,
+    problems,
+    routes,
+    today,
+    canManage,
+    deans,
+    capAsks,
+}: Props) {
     const { t, locale } = useTranslation();
     const amount = useAmount();
     const day = useDay();
@@ -78,6 +97,8 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
     const [step, setStep] = useState<Step>(editable ? 'dates' : 'review');
     const [sending, setSending] = useState(false);
     const [confirm, setConfirm] = useState<'discard' | 'close' | null>(null);
+    const [capFor, setCapFor] = useState<CatalogueProgramme | null>(null);
+    const capRequest = useForm({ programme_id: 0, requested_cap: '', reason: '' });
     const [form, setForm] = useState(() => ({
         name: intake.name,
         name_fr: intake.name_fr ?? '',
@@ -115,6 +136,26 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
     const required = form.documents.filter((d) => d.required).length;
     const blocking = all.filter((p) => !p.warning);
     const at = steps.indexOf(step);
+    const deanOf = (programme: CatalogueProgramme) => {
+        const faculty = programme.department?.faculty;
+        const name = faculty ? deans[faculty.id] : undefined;
+
+        return faculty && name ? t('intakes.deanOf', { name, code: faculty.code }) : t('intakes.theDean');
+    };
+    const overCap = (programme: CatalogueProgramme) => {
+        const places = Number(choices[programme.id]?.places) || 0;
+
+        return choices[programme.id]?.selected && programme.approved_cap !== null && places > programme.approved_cap;
+    };
+    const askCap = (programme: CatalogueProgramme) => {
+        capRequest.clearErrors();
+        capRequest.setData({
+            programme_id: programme.id,
+            requested_cap: choices[programme.id].places,
+            reason: '',
+        });
+        setCapFor(programme);
+    };
 
     const payload = () => ({
         ...form,
@@ -198,6 +239,7 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
                     <Notice>{t('intakes.opened', { date: day(form.opens_on) })}</Notice>
                 )}
                 {page.flash.status === 'intakeClosed' && <Notice>{t('intakes.closedNotice')}</Notice>}
+                {page.flash.status === 'capRequested' && <Notice>{t('intakes.capRequestedFlash')}</Notice>}
                 {!draft && (
                     <p className="flex items-center gap-2 rounded-md bg-sand-100 px-4 py-3 text-base text-text-muted">
                         <Lock className="size-4" aria-hidden />
@@ -358,28 +400,38 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
                             >
                                 {errors.programmes && <ErrorLine>{errors.programmes}</ErrorLine>}
                                 <div className="overflow-hidden rounded-xl border border-border bg-bg">
-                                    <div className="hidden grid-cols-[28px_minmax(0,1fr)_220px_110px] gap-4 border-b border-border px-4 py-2.5 text-xs font-semibold tracking-caps text-text-muted uppercase md:grid">
+                                    <div className="hidden grid-cols-[28px_minmax(0,1fr)_220px_96px_110px] gap-4 border-b border-border px-4 py-2.5 text-xs font-semibold tracking-caps text-text-muted uppercase md:grid">
                                         <span />
                                         <span>{t('intakes.programme')}</span>
                                         <span>{t('intakes.route')}</span>
+                                        <span className="text-right">{t('intakes.approvedCap')}</span>
                                         <span className="text-right">{t('intakes.places')}</span>
                                     </div>
                                     <ul>
                                         {catalogue.map((programme, index) => {
                                             const choice = choices[programme.id];
                                             const position = chosen.findIndex((p) => p.id === programme.id);
+                                            const above = overCap(programme);
+                                            const ask = capAsks[programme.id];
                                             const error =
-                                                position >= 0
+                                                (position >= 0
                                                     ? (errors[`programmes.${position}.places`] ??
                                                       errors[`programmes.${position}.route`] ??
                                                       errors[`programmes.${position}`])
-                                                    : undefined;
+                                                    : undefined) ??
+                                                (above
+                                                    ? t('intakes.overCap', {
+                                                          places: amount(Number(choice.places)),
+                                                          cap: amount(programme.approved_cap ?? 0),
+                                                          who: deanOf(programme),
+                                                      })
+                                                    : undefined);
 
                                             return (
                                                 <li
                                                     key={programme.id}
                                                     className={cn(
-                                                        'grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-sand-100 px-4 py-3 last:border-b-0 md:grid-cols-[28px_minmax(0,1fr)_220px_110px]',
+                                                        'grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-sand-100 px-4 py-3 last:border-b-0 md:grid-cols-[28px_minmax(0,1fr)_220px_96px_110px]',
                                                         error && 'shadow-[inset_3px_0_0_var(--color-red-600)]',
                                                         index % 2 === 1 && 'bg-sand-25/50',
                                                     )}
@@ -432,6 +484,14 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
                                                                     />
                                                                 )}
                                                             </span>
+                                                            <span className="col-start-2 text-sm text-text-muted tabular-nums md:col-start-auto md:text-right">
+                                                                <span className="md:hidden">
+                                                                    {t('intakes.approvedCap')}:{' '}
+                                                                </span>
+                                                                {programme.approved_cap === null
+                                                                    ? '—'
+                                                                    : amount(programme.approved_cap)}
+                                                            </span>
                                                             <TextInput
                                                                 aria-label={t('intakes.places')}
                                                                 inputMode="numeric"
@@ -447,14 +507,45 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
                                                             />
                                                         </>
                                                     ) : (
-                                                        <span className="col-start-2 text-sm text-text-muted md:col-span-2 md:col-start-auto">
+                                                        <span className="col-start-2 text-sm text-text-muted md:col-span-3 md:col-start-auto">
                                                             {t('intakes.notInIntake')}
                                                         </span>
                                                     )}
                                                     {error && (
-                                                        <p className="col-span-full flex items-center gap-1.5 pl-11 text-sm text-red-700">
-                                                            <CircleAlert className="size-3.5" aria-hidden />
-                                                            {error}
+                                                        <div className="col-span-full flex flex-wrap items-start justify-between gap-x-4 gap-y-1 pl-11">
+                                                            <p className="flex items-start gap-1.5 text-sm text-red-700">
+                                                                <CircleAlert
+                                                                    className="mt-0.5 size-3.5 shrink-0"
+                                                                    aria-hidden
+                                                                />
+                                                                {error}
+                                                            </p>
+                                                            {above && editable && ask?.status !== 'pending' && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => askCap(programme)}
+                                                                    className="text-sm font-semibold text-primary hover:underline"
+                                                                >
+                                                                    {t('intakes.requestCap')}
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                    {choice.selected && ask && (
+                                                        <p className="col-span-full flex items-start gap-1.5 pl-11 text-sm text-text-muted">
+                                                            <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                                                            <span>
+                                                                {ask.status === 'pending'
+                                                                    ? t('intakes.capWaiting', {
+                                                                          cap: amount(ask.requested_cap),
+                                                                      })
+                                                                    : t('intakes.capReturned', {
+                                                                          cap: amount(ask.requested_cap),
+                                                                      })}
+                                                                {ask.status === 'returned' && ask.comment && (
+                                                                    <> “{ask.comment}”</>
+                                                                )}
+                                                            </span>
                                                         </p>
                                                     )}
                                                 </li>
@@ -644,6 +735,79 @@ export default function Intake({ intake, catalogue, window, problems, routes, to
                 {confirm === 'close'
                     ? t('intakes.closeLead')
                     : t('intakes.discardLead', { name: intakeTitle(intake, locale) })}
+            </Modal>
+
+            <Modal
+                open={capFor !== null}
+                onClose={() => setCapFor(null)}
+                width={460}
+                title={t('intakes.capTitle', { code: capFor?.code ?? '' })}
+                subtitle={capFor?.name}
+                actions={
+                    <>
+                        <Button onClick={() => setCapFor(null)}>{t('common.cancel')}</Button>
+                        <Button
+                            variant="primary"
+                            loading={capRequest.processing}
+                            onClick={() => {
+                                capRequest.transform((data) => ({
+                                    ...data,
+                                    requested_cap: Number(data.requested_cap) || 0,
+                                    reason: data.reason.trim() || null,
+                                }));
+                                capRequest.post(`${path}/cap-requests`, {
+                                    preserveScroll: true,
+                                    onSuccess: () => setCapFor(null),
+                                });
+                            }}
+                        >
+                            {t('intakes.capSend')}
+                        </Button>
+                    </>
+                }
+            >
+                {capFor && (
+                    <div className="flex flex-col gap-4 text-text">
+                        <p className="text-text-muted">{t('intakes.capLead', { who: deanOf(capFor) })}</p>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg px-3.5 py-3">
+                                <span className="text-xs font-semibold tracking-caps text-text-muted uppercase">
+                                    {t('intakes.capNow')}
+                                </span>
+                                <span className="text-lg font-semibold tabular-nums">
+                                    {capFor.approved_cap === null ? t('intakes.capNone') : amount(capFor.approved_cap)}
+                                </span>
+                            </div>
+                            <Field label={t('intakes.capWanted')} error={capRequest.errors.requested_cap}>
+                                {(f) => (
+                                    <TextInput
+                                        id={f.id}
+                                        invalid={f.invalid}
+                                        inputMode="numeric"
+                                        value={capRequest.data.requested_cap}
+                                        onChange={(event) =>
+                                            capRequest.setData('requested_cap', event.target.value.replace(/\D/g, ''))
+                                        }
+                                    />
+                                )}
+                            </Field>
+                        </div>
+                        <Field label={t('intakes.capReason')} error={capRequest.errors.reason}>
+                            {(f) => (
+                                <TextArea
+                                    id={f.id}
+                                    invalid={f.invalid}
+                                    maxLength={1000}
+                                    value={capRequest.data.reason}
+                                    onChange={(event) => capRequest.setData('reason', event.target.value)}
+                                />
+                            )}
+                        </Field>
+                        {capRequest.errors.programme_id && (
+                            <p className="text-sm text-danger">{capRequest.errors.programme_id}</p>
+                        )}
+                    </div>
+                )}
             </Modal>
         </>
     );

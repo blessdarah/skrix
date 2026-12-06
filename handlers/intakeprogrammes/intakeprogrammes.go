@@ -67,12 +67,29 @@ func Update(r *web.Request) *web.Response {
 		ids = append(ids, entry.ProgrammeID)
 	}
 	if len(ids) > 0 {
-		found, err := model.Query[models.Programme]().WhereIn("id", ids).Count(r)
+		found, err := model.Query[models.Programme]().With("department.faculty").WhereIn("id", ids).Get(r)
 		if err != nil {
 			return web.Fail(err)
 		}
-		if found != len(ids) {
+		if len(found) != len(ids) {
 			return web.Invalid("programmes", "A programme chosen is no longer in the catalogue.")
+		}
+		byID := make(map[int64]models.Programme, len(found))
+		for _, p := range found {
+			byID[p.ID] = p
+		}
+		var deans map[int64]string
+		for i, entry := range form.Programmes {
+			programme := byID[entry.ProgrammeID]
+			if !admissions.AboveCap(programme, entry.Places) {
+				continue
+			}
+			if deans == nil {
+				if deans, err = admissions.Deans(r); err != nil {
+					return web.Fail(err)
+				}
+			}
+			return web.Invalid(fmt.Sprintf("programmes.%d.places", i), admissions.OverCap(programme, entry.Places, deans))
 		}
 	}
 

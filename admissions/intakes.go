@@ -195,6 +195,9 @@ func Check(intake models.AdmissionIntake, today date.Date) []Problem {
 			}
 			add(StepProgrammes, "programmes", name+"set the day of the entrance exam.")
 		}
+		if p.Programme != nil && AboveCap(*p.Programme, p.Places) {
+			add(StepProgrammes, "programmes", fmt.Sprintf("%s: %d places is above the approved cap of %d.", p.Programme.Code, p.Places, *p.Programme.ApprovedCap))
+		}
 	}
 
 	documents := intake.Documents.V
