@@ -24,9 +24,29 @@ import (
 // Subject is how audit events name an intake.
 const Subject = "admission_intake"
 
-// MayManage allows the Registrar and admissions staff, who enter lifecycle
-// records for the whole university, to set up, open and close intakes.
+// MayManage allows admissions work on applications, decisions, offers and
+// requests: the Registrar and university-wide lifecycle editors everywhere,
+// and a faculty's admissions officer within that faculty. Each record is
+// still looked up within the active role's reach.
 func MayManage(r *web.Request) error {
+	if MaySetUp(r) == nil {
+		return nil
+	}
+
+	return auth.Authorize(r, func(*models.User) error {
+		active, err := access.Active(r)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(active != nil && active.ScopeType == models.ScopeFaculty && active.Role != nil && active.Role.Grants(models.Lifecycle, models.Enter))
+	})
+}
+
+// MaySetUp allows those who set up and open intakes, which take students
+// into every faculty at once: the Registrar and other university-wide
+// lifecycle editors, never a faculty's admissions officer.
+func MaySetUp(r *web.Request) error {
 	return auth.Authorize(r, access.CanUniversityWide(r, models.Lifecycle, models.Enter))
 }
 

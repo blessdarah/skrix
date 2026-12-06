@@ -168,7 +168,7 @@ func studentsPanel(r *web.Request) (map[string]any, error) {
 		"counts":    map[string]int{"intakes": intakes, "reviews": reviews, "offers": offers, "requests": requests},
 		"scope":     scope,
 		"semester":  semester,
-		"canManage": admissions.MayManage(r) == nil,
+		"canManage": admissions.MaySetUp(r) == nil,
 	}, nil
 }
 

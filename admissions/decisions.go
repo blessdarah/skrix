@@ -89,6 +89,11 @@ func Decide(r *web.Request, verdict Verdict) error {
 				adding[programme.ID]++
 			}
 		}
+		if ours, err := reachesProgrammes(r.WithContext(ctx), decided); err != nil {
+			return err
+		} else if !ours {
+			return invalid("programme_id", "That programme belongs to another faculty. Its own admissions officers decide on it.")
+		}
 		if list, err := frozen(ctx, verdict.IntakeID, applications, decided); err != nil {
 			return err
 		} else if list != nil {

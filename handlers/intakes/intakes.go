@@ -69,7 +69,7 @@ func Index(r *web.Request) *web.Response {
 		"years":     years,
 		"current":   current,
 		"today":     date.Today(r),
-		"canManage": admissions.MayManage(r) == nil,
+		"canManage": admissions.MaySetUp(r) == nil,
 	})
 }
 
@@ -78,7 +78,7 @@ type NewIntake struct {
 	Name           string `json:"name"`
 }
 
-func (NewIntake) Authorize(r *web.Request) error { return admissions.MayManage(r) }
+func (NewIntake) Authorize(r *web.Request) error { return admissions.MaySetUp(r) }
 
 func (f *NewIntake) Rules() validation.Rules {
 	return validation.For(f,
@@ -155,7 +155,7 @@ func Show(r *web.Request) *web.Response {
 		"problems":  admissions.Check(intake, date.Today(r)),
 		"routes":    models.Routes,
 		"today":     date.Today(r),
-		"canManage": admissions.MayManage(r) == nil,
+		"canManage": admissions.MaySetUp(r) == nil,
 	})
 }
 
@@ -173,7 +173,7 @@ type Form struct {
 	Documents     []models.IntakeDocument `json:"documents"`
 }
 
-func (Form) Authorize(r *web.Request) error { return admissions.MayManage(r) }
+func (Form) Authorize(r *web.Request) error { return admissions.MaySetUp(r) }
 
 func (f *Form) Rules() validation.Rules {
 	return validation.For(f,
@@ -253,7 +253,7 @@ func Update(r *web.Request) *web.Response {
 
 // Destroy discards a draft intake.
 func Destroy(r *web.Request) *web.Response {
-	if err := admissions.MayManage(r); err != nil {
+	if err := admissions.MaySetUp(r); err != nil {
 		return web.Fail(err)
 	}
 	intake, err := Find(r)

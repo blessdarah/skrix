@@ -47,6 +47,7 @@ func demoInstitution(ctx context.Context) error {
 	for key, p := range map[string]demoPerson{
 		"admin":     {"Amina Njoya", "admin@example.com", "+237677000010"},
 		"registrar": {"Paul Ekane", "registrar@example.com", "+237677000011"},
+		"officer":   {"Che Divine Neba", "officer@example.com", "+237677000017"},
 		"dean":      {"Grace Fon", "dean@example.com", "+237677000012"},
 		"hodCsc":    {"Test User", "test@example.com", "+237677000001"},
 		"hodMth":    {"Samuel Tabi", "maths@example.com", "+237677000013"},
@@ -72,6 +73,7 @@ func demoInstitution(ctx context.Context) error {
 	}{
 		{"admin", "system_administrator", models.ScopeUniversity, nil},
 		{"registrar", "registrar", models.ScopeUniversity, nil},
+		{"officer", "admissions_officer", models.ScopeFaculty, &science.ID},
 		{"bursar", "bursar", models.ScopeUniversity, nil},
 		{"vc", "vice_chancellor", models.ScopeUniversity, nil},
 		{"hodCsc", "lecturer", models.ScopeCourseOffering, new(int64(1))},

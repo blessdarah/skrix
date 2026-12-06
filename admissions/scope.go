@@ -1,6 +1,7 @@
 package admissions
 
 import (
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
@@ -84,4 +85,38 @@ func VisibleOffers(r *web.Request) (func(*model.Builder[models.Offer]) *model.Bu
 
 		return q.WhereRaw(where, args...)
 	}, nil
+}
+
+// ReachesFaculty reports whether the active role covers a whole faculty: a
+// university role covers every faculty, a faculty role only its own.
+func ReachesFaculty(r *web.Request, facultyID int64) (bool, error) {
+	active, err := access.Active(r)
+	if err != nil || active == nil {
+		return false, err
+	}
+	switch active.ScopeType {
+	case models.ScopeUniversity:
+		return true, nil
+	case models.ScopeFaculty:
+		return active.ScopeID != nil && *active.ScopeID == facultyID, nil
+	default:
+		return false, nil
+	}
+}
+
+// reachesProgrammes reports whether every programme given sits in the active
+// role's reach, so a faculty's officer decides only on its own programmes.
+func reachesProgrammes(r *web.Request, ids []int64) (bool, error) {
+	where, args, err := reach(r, "programmes p", "p.id = q.id")
+	if err != nil || where == "" || len(ids) == 0 {
+		return err == nil, err
+	}
+	rows, err := db.Select[struct{ Outside int }](r,
+		"select count(*) as outside from programmes q where q.id in (?) and not "+where,
+		append([]any{db.In(ids)}, args...)...)
+	if err != nil {
+		return false, err
+	}
+
+	return rows[0].Outside == 0, nil
 }
