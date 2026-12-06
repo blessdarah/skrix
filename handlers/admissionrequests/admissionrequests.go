@@ -43,7 +43,7 @@ type Row struct {
 }
 
 var tabs = map[string][]any{
-	"open":       {models.HelpNew, models.HelpInReview, models.HelpReplied},
+	"open":       {models.HelpNew, models.HelpInReview, models.HelpReplied, models.HelpAwaiting},
 	"needs_info": {models.HelpNeedsInfo},
 	"resolved":   {models.HelpResolved},
 }
@@ -161,9 +161,14 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	correction, err := admissions.ReviewCorrection(r, request)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Students/Request", inertia.Props{
 		"request": request, "thread": thread, "hiddenNotes": hidden, "applicant": applicant,
-		"canManage": canManage, "today": date.Today(r),
+		"canManage": canManage, "today": date.Today(r), "correction": correction,
 	})
 }
 

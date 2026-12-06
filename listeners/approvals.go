@@ -107,3 +107,13 @@ func SyncAdmissionList(ctx context.Context, e events.ApprovalChanged) error {
 
 	return admissions.SyncList(ctx, e)
 }
+
+// SyncHelpRequest changes the applicant's record once the Registrar approves
+// a correction, or hands it back to the officer.
+func SyncHelpRequest(ctx context.Context, e events.ApprovalChanged) error {
+	if e.SubjectType != models.HelpRequestSubject {
+		return nil
+	}
+
+	return admissions.SyncCorrection(ctx, e)
+}

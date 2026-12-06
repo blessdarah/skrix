@@ -1,10 +1,11 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Eye, Inbox, Lock, Paperclip, X } from 'lucide-react';
-import { useRef } from 'react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Check, Clock, Eye, Inbox, Lock, Paperclip, PencilLine, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { CodePill } from '@/components/Catalogue';
+import { type Correction, CorrectionDrawer, useCorrectedValue } from '@/components/CorrectionDrawer';
 import { useDay } from '@/components/Fees';
 import { Field, TextArea, TextInput } from '@/components/Field';
 import { formatBytes } from '@/components/FileUpload';
@@ -17,7 +18,7 @@ import {
     useRequestTitle,
 } from '@/components/HelpRequests';
 import { PageHeader } from '@/components/PageHeader';
-import { formatPhone } from '@/components/Payments';
+import { formatPhone, useWhen } from '@/components/Payments';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Select } from '@/components/Select';
 import { usePlural } from '@/pages/Students/Offers';
@@ -42,12 +43,26 @@ interface Props {
     applicant: Applicant;
     canManage: boolean;
     today: string;
+    correction: Correction | null;
 }
 
 type Next = '' | 'in_review' | 'needs_info' | 'resolved';
 
-export default function Request({ request, thread, hiddenNotes, applicant, canManage, today }: Props) {
+const flashes: Record<string, TranslationKey> = {
+    correctionSent: 'requests.correction.sentFlash',
+    correctionApproved: 'requests.correction.approvedFlash',
+    correctionSentBack: 'requests.correction.sentBackFlash',
+};
+
+export default function Request({ request, thread, hiddenNotes, applicant, canManage, today, correction }: Props) {
     const { t, locale } = useTranslation();
+    const when = useWhen();
+    const shown = useCorrectedValue();
+    const flash = usePage().flash as { status?: string };
+    const [reviewing, setReviewing] = useState(false);
+    const awaiting = request.status === 'awaiting_approval';
+    const mayReview =
+        correction && (correction.can_send || (awaiting && (correction.can_decide || correction.own_correction)));
     const day = useDay();
     const title = useRequestTitle();
     const plural = usePlural();
@@ -61,7 +76,11 @@ export default function Request({ request, thread, hiddenNotes, applicant, canMa
     });
     const change = changeOf(request);
     const resolved = request.status === 'resolved';
-    const statuses: Next[] = form.data.internal ? ['', 'in_review'] : ['', 'in_review', 'needs_info', 'resolved'];
+    const statuses: Next[] = awaiting
+        ? ['']
+        : form.data.internal
+          ? ['', 'in_review']
+          : ['', 'in_review', 'needs_info', 'resolved'];
     const send = () =>
         form.post(`/staff/students/requests/${request.id}/answers`, {
             forceFormData: true,
@@ -99,6 +118,17 @@ export default function Request({ request, thread, hiddenNotes, applicant, canMa
                     ]}
                     moduleIcon={<Inbox className="size-3.5" />}
                     title={title(request)}
+                    actions={
+                        mayReview && (
+                            <Button
+                                variant={awaiting && correction.can_decide ? 'primary' : undefined}
+                                onClick={() => setReviewing(true)}
+                            >
+                                <PencilLine className="size-4" aria-hidden />
+                                {awaiting ? t('requests.correction.approve') : t('requests.correction.review')}
+                            </Button>
+                        )
+                    }
                     meta={
                         <span className="order-last flex flex-wrap items-center gap-3 text-sm text-text-muted">
                             {request.number && <CodePill>{request.number}</CodePill>}
@@ -116,6 +146,27 @@ export default function Request({ request, thread, hiddenNotes, applicant, canMa
                     }
                 />
 
+                {flash.status && flashes[flash.status] && (
+                    <p
+                        role="status"
+                        className="flex items-center gap-2 rounded-md bg-leaf-50 px-4 py-3 text-base text-leaf-700"
+                    >
+                        <Check className="size-4 shrink-0" aria-hidden />
+                        {t(flashes[flash.status])}
+                    </p>
+                )}
+                {awaiting && correction?.checked_by && correction.sent_at && (
+                    <p
+                        role="status"
+                        className="flex items-center gap-2 rounded-md bg-amber-50 px-4 py-3 text-base text-amber-700"
+                    >
+                        <Clock className="size-4 shrink-0" aria-hidden />
+                        {t('requests.correction.banner', {
+                            name: correction.checked_by,
+                            date: when(correction.sent_at),
+                        })}
+                    </p>
+                )}
                 {!canManage && (
                     <p
                         role="status"
@@ -317,7 +368,40 @@ export default function Request({ request, thread, hiddenNotes, applicant, canMa
                                 ))}
                             </dl>
                         </section>
-                        {change && (
+                        {request.corrected_at && correction && (
+                            <section className="flex flex-col gap-3 rounded-xl border border-leaf-500/30 bg-leaf-50/50 p-5">
+                                <h2 className="text-base font-semibold">{t('requests.correction.changedTitle')}</h2>
+                                <p className="flex items-start gap-2 text-sm">
+                                    <PencilLine className="mt-0.5 size-4 shrink-0 text-text-subtle" aria-hidden />
+                                    <span className="flex flex-col">
+                                        <span className="font-semibold">
+                                            {t('requests.correction.changedField', {
+                                                field: t(
+                                                    `requests.correction.fieldLabels.${request.field}` as TranslationKey,
+                                                ),
+                                                was: shown(request.field, request.current_value),
+                                                now: shown(request.field, request.requested_value),
+                                            })}
+                                        </span>
+                                        <span className="text-text-muted">{when(request.corrected_at)}</span>
+                                    </span>
+                                </p>
+                                {correction.record_note && (
+                                    <p className="rounded-md bg-bg px-3 py-2 text-sm whitespace-pre-line">
+                                        {correction.record_note}
+                                    </p>
+                                )}
+                                {correction.checked_by && correction.approved_by && (
+                                    <p className="text-xs text-text-subtle">
+                                        {t('requests.correction.checkedApproved', {
+                                            checked: correction.checked_by,
+                                            approved: correction.approved_by,
+                                        })}
+                                    </p>
+                                )}
+                            </section>
+                        )}
+                        {change && !request.corrected_at && (
                             <section className="flex flex-col gap-3 rounded-xl border border-border bg-bg p-5">
                                 <h2 className="text-base font-semibold">{t('requests.change')}</h2>
                                 <dl className="flex flex-col gap-2.5 text-sm">
@@ -330,12 +414,23 @@ export default function Request({ request, thread, hiddenNotes, applicant, canMa
                                         <dd className="font-semibold">{request.requested_value}</dd>
                                     </div>
                                 </dl>
-                                <p className="text-xs text-text-subtle">{t('requests.changeNote')}</p>
+                                {correction?.can_send && (
+                                    <p className="text-xs text-text-subtle">{t('requests.changeNote')}</p>
+                                )}
                             </section>
                         )}
                     </aside>
                 </div>
             </div>
+            {correction && mayReview && (
+                <CorrectionDrawer
+                    open={reviewing}
+                    onClose={() => setReviewing(false)}
+                    request={request}
+                    correction={correction}
+                    thread={thread}
+                />
+            )}
         </>
     );
 }

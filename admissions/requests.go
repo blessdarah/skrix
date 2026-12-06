@@ -187,6 +187,9 @@ func AnswerRequest(r *web.Request, request models.HelpRequest, answer Answer) er
 		if current.Status == models.HelpResolved {
 			return auth.Deny("This request is resolved and can't change.")
 		}
+		if current.Status == models.HelpAwaiting && answer.Status != "" {
+			return auth.Deny("This correction is waiting for the Registrar. Its status changes once they decide.")
+		}
 		before := current
 		values := db.Values{}
 		if current.AssignedToID == nil {
@@ -251,7 +254,7 @@ func notifyRequest(ctx context.Context, request models.HelpRequest, user *models
 		return err
 	}
 	notice := RequestNotice{
-		Institution: institution.Name, Status: status, ReplyBy: request.ReplyBy, InfoDueOn: request.InfoDueOn,
+		Institution: institution.Name, Status: status, Field: deref(request.Field), ReplyBy: request.ReplyBy, InfoDueOn: request.InfoDueOn,
 		URL: urls.To(ctx, fmt.Sprintf("/apply/requests/%d", request.ID)),
 	}
 	if request.Number != nil {
@@ -267,6 +270,7 @@ type RequestNotice struct {
 	Institution string
 	Number      string
 	Status      models.HelpStatus
+	Field       string
 	ReplyBy     date.Date
 	InfoDueOn   *date.Date
 	URL         string
@@ -287,6 +291,13 @@ func (n RequestNotice) Messages(user *models.User) (notification.Messages, error
 			if n.InfoDueOn != nil {
 				lead += fmt.Sprintf(" Répondez avant le %s.", n.InfoDueOn.Format("02/01"))
 			}
+		case models.HelpCorrected:
+			subject = "Demande " + n.Number + " · dossier corrigé"
+			lead = "Votre nom est corrigé dans votre dossier."
+			if n.Field == "date_of_birth" {
+				lead = "Votre date de naissance est corrigée dans votre dossier."
+			}
+			lead += " Apportez l'original de votre pièce justificative au service de la scolarité."
 		case models.HelpResolved:
 			subject = "Demande " + n.Number + " résolue"
 			lead = fmt.Sprintf("Votre demande %s est résolue. Lisez la note du service des admissions.", n.Number)
@@ -306,6 +317,13 @@ func (n RequestNotice) Messages(user *models.User) (notification.Messages, error
 			if n.InfoDueOn != nil {
 				lead += fmt.Sprintf(" Please reply by %s.", n.InfoDueOn.Format("Mon 2 Jan"))
 			}
+		case models.HelpCorrected:
+			subject = "Request " + n.Number + " · record corrected"
+			lead = "Your name is corrected on your record."
+			if n.Field == "date_of_birth" {
+				lead = "Your date of birth is corrected on your record."
+			}
+			lead += " Bring the original document to the Registry."
 		case models.HelpResolved:
 			subject = "Request " + n.Number + " resolved"
 			lead = fmt.Sprintf("Your request %s is resolved. Read the note from admissions.", n.Number)
@@ -322,6 +340,15 @@ func (n RequestNotice) Messages(user *models.User) (notification.Messages, error
 		}},
 		Channels: []any{sms.Text{Body: n.Institution + ": " + lead + " " + n.URL}},
 	}, nil
+}
+
+// AsApplicantSees hides the approval step from the applicant: a correction
+// waiting for the Registrar is still "in review" to them.
+func AsApplicantSees(request *models.HelpRequest) {
+	if request.Status == models.HelpAwaiting {
+		request.Status = models.HelpInReview
+	}
+	request.CheckedByID, request.RecordNote, request.ApprovalRequestID = nil, nil, nil
 }
 
 // Message is one entry of a request's conversation as a page shows it.

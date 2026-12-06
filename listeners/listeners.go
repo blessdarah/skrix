@@ -7,6 +7,7 @@ var All = []laravel.Listener{
 	laravel.Listen(SyncFeeStructure),
 	laravel.Listen(SyncScholarshipScheme),
 	laravel.Listen(SyncAdmissionList),
+	laravel.Listen(SyncHelpRequest),
 	laravel.Listen(LiftPaidHolds),
 	laravel.Listen(SubmitPaidApplication),
 	laravel.Listen(AcceptPaidOffer),
