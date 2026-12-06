@@ -12,7 +12,7 @@ import (
 type perms = models.Permissions
 
 // The BRD's "who can do what" matrix. Still to add once decided: Dean of
-// Students (D-06), timetable, registry and admissions officers.
+// Students (D-06), timetable and registry officers.
 var roleCatalogue = []models.Role{
 	{Key: "vice_chancellor", Name: "Vice-Chancellor", ScopeType: models.ScopeUniversity, Permissions: db.NewJSON(perms{"foundation": "A", "lifecycle": "V", "teaching": "V", "assessment": "V", "finance": "V", "campus": "V", "people": "A"})},
 	{Key: "deputy_vc_teaching", Name: "Deputy Vice-Chancellor, teaching", ScopeType: models.ScopeUniversity, Permissions: db.NewJSON(perms{"foundation": "A", "lifecycle": "V", "teaching": "A", "assessment": "A", "campus": "V", "people": "V"})},
@@ -24,6 +24,7 @@ var roleCatalogue = []models.Role{
 	{Key: "head_of_department", Name: "Head of Department", ScopeType: models.ScopeDepartment, Permissions: db.NewJSON(perms{"foundation": "E", "lifecycle": "A", "teaching": "EA", "assessment": "A", "people": "V"})},
 	{Key: "course_coordinator", Name: "Course coordinator", ScopeType: models.ScopeCourseOffering, Permissions: db.NewJSON(perms{"foundation": "V", "lifecycle": "V", "teaching": "E", "assessment": "A"})},
 	{Key: "lecturer", Name: "Lecturer", ScopeType: models.ScopeCourseOffering, Permissions: db.NewJSON(perms{"foundation": "V", "lifecycle": "V", "teaching": "E", "assessment": "E", "campus": "V", "people": "E"})},
+	{Key: "admissions_officer", Name: "Admissions officer", ScopeType: models.ScopeFaculty, Permissions: db.NewJSON(perms{"foundation": "V", "lifecycle": "E", "finance": "V"})},
 	{Key: "exams_officer", Name: "Exams officer", ScopeType: models.ScopeFaculty, Permissions: db.NewJSON(perms{"foundation": "V", "lifecycle": "V", "teaching": "V", "assessment": "E"})},
 	{Key: "jury_member", Name: "Jury member", ScopeType: models.ScopeSession, SessionRole: true, Permissions: db.NewJSON(perms{"lifecycle": "V", "assessment": "A"})},
 	{Key: "cashier", Name: "Cashier / bursary clerk", ScopeType: models.ScopeOffice, Permissions: db.NewJSON(perms{"lifecycle": "V", "finance": "E"})},

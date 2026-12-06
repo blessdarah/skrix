@@ -12,7 +12,7 @@ import (
 )
 
 func Store(r *web.Request) *web.Response {
-	if err := admissions.MayManage(r); err != nil {
+	if err := admissions.MaySetUp(r); err != nil {
 		return web.Fail(err)
 	}
 	intake, err := intakes.Find(r)

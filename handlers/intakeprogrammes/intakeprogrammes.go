@@ -31,7 +31,7 @@ type Form struct {
 	Programmes []Entry `json:"programmes"`
 }
 
-func (Form) Authorize(r *web.Request) error { return admissions.MayManage(r) }
+func (Form) Authorize(r *web.Request) error { return admissions.MaySetUp(r) }
 
 func (f *Form) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Programmes, rule.Max(200)))

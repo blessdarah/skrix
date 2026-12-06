@@ -94,6 +94,11 @@ func ListLink(list models.AdmissionList) string {
 // until the Dean returns the list.
 func SendList(r *web.Request, intakeID, facultyID int64, comment *string) (models.AdmissionList, error) {
 	var list models.AdmissionList
+	if ours, err := ReachesFaculty(r, facultyID); err != nil {
+		return list, err
+	} else if !ours {
+		return list, auth.DenyAsNotFound()
+	}
 	err := db.Transaction(r, func(ctx context.Context) error {
 		tx := r.WithContext(ctx)
 		if err := lockDecisions(ctx, intakeID); err != nil {
@@ -270,6 +275,25 @@ func publish(ctx context.Context, listID int64) error {
 
 		return nil
 	})
+}
+
+// ReadinessIn is ReadinessOf for the faculties the active role covers, so a
+// faculty's officer sends only its own list.
+func ReadinessIn(r *web.Request, intakeID int64) ([]Readiness, error) {
+	readiness, err := ReadinessOf(r, intakeID)
+	if err != nil {
+		return nil, err
+	}
+	ours := readiness[:0]
+	for _, faculty := range readiness {
+		if reached, err := ReachesFaculty(r, faculty.FacultyID); err != nil {
+			return nil, err
+		} else if reached {
+			ours = append(ours, faculty)
+		}
+	}
+
+	return ours, nil
 }
 
 // FindList loads the route's admission list for someone who may see it:
