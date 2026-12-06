@@ -17,7 +17,8 @@ export interface CatalogueProgramme {
     code: string;
     name: string;
     entry_requirements: string | null;
-    department?: { id: number; name: string; faculty?: { id: number; name: string } };
+    approved_cap: number | null;
+    department?: { id: number; name: string; faculty_id: number; faculty?: { id: number; name: string; code: string } };
 }
 
 export interface IntakeProgramme {

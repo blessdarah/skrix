@@ -23,6 +23,7 @@ type Programme struct {
 	FirstLevel          int16     `json:"first_level" db:",default"`
 	EntryRequirements   *string   `json:"entry_requirements"`
 	EntryRequirementsFr *string   `json:"entry_requirements_fr"`
+	ApprovedCap         *int32    `json:"approved_cap"`
 	CreatedAt           time.Time `json:"created_at"`
 	UpdatedAt           time.Time `json:"updated_at"`
 

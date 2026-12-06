@@ -117,3 +117,12 @@ func SyncHelpRequest(ctx context.Context, e events.ApprovalChanged) error {
 
 	return admissions.SyncCorrection(ctx, e)
 }
+
+// SyncCapRequest raises a programme's cap once its Dean approves.
+func SyncCapRequest(ctx context.Context, e events.ApprovalChanged) error {
+	if e.SubjectType != models.CapRequestSubject {
+		return nil
+	}
+
+	return admissions.SyncCap(ctx, e)
+}

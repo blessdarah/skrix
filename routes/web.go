@@ -39,6 +39,7 @@ import (
 	"app/handlers/bankslipdecisions"
 	"app/handlers/bankslips"
 	"app/handlers/campuses"
+	"app/handlers/caprequests"
 	"app/handlers/correctionapprovals"
 	"app/handlers/correctionreturns"
 	"app/handlers/courseimportchecks"
@@ -212,6 +213,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/intakes/{intake}/programmes", intakeprogrammes.Update).Name("intake-programmes.update")
 			route.Post("/intakes/{intake}/opening", intakeopenings.Store).Name("intake-openings.store")
 			route.Post("/intakes/{intake}/closure", intakeclosures.Store).Name("intake-closures.store")
+			route.Post("/intakes/{intake}/cap-requests", caprequests.Store).Name("cap-requests.store")
 			route.Get("/applications", admissionapplications.Index).Name("applications.index")
 			route.Get("/applications/{application}", admissionapplications.Show).Name("applications.show")
 			route.Post("/applications/{application}/documents/{document}/verification", documentverifications.Store).Name("document-verifications.store")

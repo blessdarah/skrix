@@ -44,7 +44,7 @@ func demoCatalogue(ctx context.Context, computing, maths models.Department, hod 
 
 	programme := models.Programme{
 		DepartmentID: computing.ID, Code: "BSC-CSC", Name: "BSc Computer Science", NameFr: new("Licence en informatique"),
-		Cycle: models.CycleLicence, DurationYears: 3, FirstLevel: 200,
+		Cycle: models.CycleLicence, DurationYears: 3, FirstLevel: 200, ApprovedCap: new(int32(80)),
 		EntryRequirements:   new("Two GCE A Level passes, including Mathematics."),
 		EntryRequirementsFr: new("Baccalauréat C, D ou E, ou deux GCE A Level dont les mathématiques."),
 	}

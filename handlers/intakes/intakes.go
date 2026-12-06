@@ -147,10 +147,20 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	deans, err := admissions.Deans(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	asks, err := admissions.CapAsks(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Students/Intake", inertia.Props{
 		"intake":    intake,
 		"catalogue": programmes,
+		"deans":     deans,
+		"capAsks":   asks,
 		"window":    window,
 		"problems":  admissions.Check(intake, date.Today(r)),
 		"routes":    models.Routes,
